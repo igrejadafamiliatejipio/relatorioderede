@@ -80,7 +80,7 @@
     .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; display: none; }
     .modal-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 24px; max-width: 580px; width: 100%; max-height: 85vh; overflow-y: auto; }
     .modal-header { font-size: 1.2rem; font-weight: 700; margin-bottom: 16px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
-    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
 
     .btn-salvar { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; }
     .btn-salvar:hover { background: var(--primary-hover); }
@@ -227,7 +227,10 @@
     <div id="conteudoDetalhesRelatorio"></div>
 
     <div class="modal-footer" style="justify-content: space-between;">
-      <button class="btn-salvar" onclick="ativarEdicaoRelatorio()" id="btnAtivarEdicao" style="width:auto;">✏️ Editar Relatório</button>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn-salvar" onclick="ativarEdicaoRelatorio()" id="btnAtivarEdicao" style="width:auto;">✏️ Editar Relatório</button>
+        <button class="btn-delete" onclick="excluirRelatorio()" id="btnExcluirRelatorio" style="padding: 10px 14px;">🗑️ Excluir Relatório</button>
+      </div>
       <div style="display: flex; gap: 10px;">
         <button class="btn-salvar" onclick="salvarEdicaoRelatorio()" id="btnSalvarRelatorio" style="display: none; width:auto;">Salvar</button>
         <button class="btn-cancelar" onclick="fecharModalRelatorio()">Fechar</button>
@@ -570,6 +573,7 @@
 
     document.getElementById('detalheRelId').value = docId;
     document.getElementById('btnAtivarEdicao').style.display = 'inline-block';
+    document.getElementById('btnExcluirRelatorio').style.display = 'inline-block';
     document.getElementById('btnSalvarRelatorio').style.display = 'none';
 
     renderizarDetalhesModoLeitura(rel);
@@ -599,6 +603,7 @@
     if (!rel) return;
 
     document.getElementById('btnAtivarEdicao').style.display = 'none';
+    document.getElementById('btnExcluirRelatorio').style.display = 'none';
     document.getElementById('btnSalvarRelatorio').style.display = 'inline-block';
 
     const presentesStr = rel.presentes ? rel.presentes.toString().toLowerCase() : '';
@@ -765,6 +770,29 @@
       await carregarDadosDashboard();
     } catch (err) {
       alert("Erro ao atualizar relatório.");
+      console.error(err);
+      document.getElementById('loading').style.display = 'none';
+    }
+  }
+
+  async function excluirRelatorio() {
+    const docId = document.getElementById('detalheRelId').value;
+    if (!docId) return;
+
+    const rel = relatoriosLocais.find(r => r.id === docId);
+    const infoRel = rel ? `${rel.tema || 'Relatório'} (${rel.dataEncontro || 'sem data'})` : 'este relatório';
+
+    if (!confirm(`⚠️ Deseja realmente excluir permanentemente "${infoRel}"? Esta ação não pode ser desfeita.`)) return;
+
+    fecharModalRelatorio();
+    document.getElementById('loading').style.display = 'block';
+
+    try {
+      await db.collection('relatorios').doc(docId).delete();
+      alert("🗑️ Relatório excluído com sucesso!");
+      await carregarDadosDashboard();
+    } catch (err) {
+      alert("Erro ao excluir relatório.");
       console.error(err);
       document.getElementById('loading').style.display = 'none';
     }
