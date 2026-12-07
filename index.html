@@ -37,7 +37,7 @@
     .btn:hover { background-color: var(--primary-hover); }
     .btn-secondary { background-color: #21262D; border: 1px solid var(--card-border); margin-top: 8px; }
     .btn-secondary:hover { background-color: #30363D; }
-    .msg-box { padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; display: none; text-align: left; }
+    .msg-box { padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; display: none; text-align: left; line-height: 1.4; }
     .error-msg { background: rgba(229, 83, 75, 0.15); color: var(--danger); border: 1px solid rgba(229, 83, 75, 0.3); }
     .success-msg { background: rgba(35, 209, 96, 0.15); color: var(--success); border: 1px solid rgba(35, 209, 96, 0.3); }
     .links-container { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
@@ -124,6 +124,14 @@
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const auth = firebase.auth();
   const db = firebase.firestore();
+
+  db.enablePersistence().catch(function(err) {
+    if (err.code == 'failed-precondition') {
+      console.log("Múltiplas abas abertas, persistência falhou.");
+    } else if (err.code == 'unimplemented') {
+      console.log("Navegador não suporta persistência.");
+    }
+  });
 
   const EMAIL_MASTER = "seu-email-master@exemplo.com"; 
 
@@ -246,7 +254,6 @@
 
     document.getElementById('msgBox').style.display = 'none';
 
-    // Validação se as senhas conferem
     if (senha !== senhaConf) {
       mostrarMensagem("As senhas digitadas não conferem. Por favor, verifique.", 'erro');
       return;
@@ -301,21 +308,26 @@
   async function esqueciSenha() {
     const email = document.getElementById('inputEmail').value.trim().toLowerCase();
     if (!email) {
-      alert("Por favor, digite o seu e-mail no campo de login acima primeiro e depois clique em 'Esqueceu sua senha'.");
+      mostrarMensagem("Digite o seu e-mail no campo de login acima antes de clicar em 'Esqueceu sua senha'.", 'erro');
       return;
     }
 
     try {
       await auth.sendPasswordResetEmail(email);
-      mostrarMensagem("✅ E-mail de redefinição enviado! Verifique sua caixa de entrada e spam para redefinir sua senha.", 'sucesso');
+      mostrarMensagem(
+        "✅ Se este e-mail tiver conta ativa no sistema, o link de redefinição foi enviado. Verifique a Caixa de Entrada e a pasta de Spam/Lixo Eletrônico. Caso ainda não tenha criado senha, use 'É seu primeiro acesso?'.",
+        'sucesso'
+      );
     } catch (err) {
       console.error(err);
-      let msg = "Erro ao enviar e-mail. Verifique se o e-mail foi digitado corretamente.";
+      let msg = "Não foi possível enviar o e-mail de redefinição.";
       
       if (err.code === 'auth/user-not-found') {
-        msg = "Este e-mail não possui uma conta de acesso ativa. Clique em 'É seu primeiro acesso?' logo abaixo para cadastrar sua senha.";
+        msg = "Este e-mail ainda não possui conta de acesso ativa. Clique em 'É seu primeiro acesso?' logo abaixo para cadastrar sua senha.";
       } else if (err.code === 'auth/invalid-email') {
         msg = "O formato do e-mail digitado é inválido.";
+      } else if (err.code === 'auth/too-many-requests') {
+        msg = "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
       } else if (err.message) {
         msg = err.message;
       }
