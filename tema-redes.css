@@ -1,0 +1,292 @@
+/* ==========================================================================
+   TEMA REDES - IGREJA DA FAMÍLIA TEJIPIÓ
+   Paleta inspirada na logo (creme/lima suave + verde-oliva escuro)
+   ========================================================================== */
+
+:root {
+  --bg: #F4F6EA;
+  --card-bg: #FFFFFF;
+  --card-border: #D8DEC8;
+  --input-bg: #F9FAF5;
+  --text: #242912;
+  --text-muted: #5F6748;
+  --primary: #5B6418;
+  --primary-hover: #464E12;
+  --success: #2F7D3E;
+  --warning: #A67C00;
+  --danger: #B83A35;
+  --info: #3A6B5C;
+}
+
+/* Base e Tipografia */
+body {
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+/* Containers principais e modais */
+.container,
+.modal-card,
+.sanfona-conteudo,
+.redes-list,
+.membro-card {
+  background-color: var(--card-bg) !important;
+  border-color: var(--card-border) !important;
+  color: var(--text) !important;
+}
+
+.container {
+  box-shadow: 0 8px 24px rgba(36, 41, 18, 0.08) !important;
+}
+
+/* Cards internos, tabelas e campos de formulário */
+.metric-card,
+.resumo-card,
+.sanfona-box,
+.supervisao-card,
+.grafico-container,
+.visita-card,
+.relatorio-item,
+.table-container th,
+input,
+select,
+textarea {
+  background-color: var(--input-bg) !important;
+  border-color: var(--card-border) !important;
+  color: var(--text) !important;
+}
+
+.table-container,
+th,
+td,
+.rede-item,
+.actions-group,
+.visita-header {
+  border-color: var(--card-border) !important;
+}
+
+select option {
+  background-color: var(--card-bg) !important;
+  color: var(--text) !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--primary) !important;
+}
+
+/* Textos auxiliares e cabeçalhos */
+label,
+.header p,
+.metric-card h4,
+.resumo-card h3,
+.table-container th,
+.criterio-resumo,
+.relatorio-local,
+.loading-sub,
+.sync-pill {
+  color: var(--text-muted) !important;
+}
+
+.criterio-resumo strong,
+.metric-card .value,
+.resumo-card .valor,
+.header h1,
+.section-title,
+.relatorio-tema,
+.loading-titulo {
+  color: var(--text) !important;
+}
+
+/* Destaques: Líder, Base e Supervisão Informal */
+.lider-evidencia {
+  background: linear-gradient(135deg, rgba(91, 100, 24, 0.10) 0%, var(--input-bg) 100%) !important;
+  border: 1px solid var(--primary) !important;
+}
+
+.lider-evidencia-info h4 {
+  color: var(--primary) !important;
+}
+
+.lider-evidencia-info strong {
+  color: var(--text) !important;
+}
+
+.lider-evidencia-info small {
+  color: var(--text-muted) !important;
+}
+
+.rede-item-lider {
+  background: linear-gradient(135deg, rgba(47, 125, 62, 0.12) 0%, var(--card-bg) 100%) !important;
+  border-color: rgba(47, 125, 62, 0.35) !important;
+  box-shadow: none !important;
+}
+
+.rede-item-lider strong {
+  color: var(--success) !important;
+}
+
+.rede-item-base {
+  background: linear-gradient(135deg, rgba(91, 100, 24, 0.10) 0%, var(--card-bg) 100%) !important;
+  border-color: rgba(91, 100, 24, 0.30) !important;
+}
+
+.rede-item-base strong {
+  color: var(--primary) !important;
+}
+
+.supervisao-card.informal {
+  border-color: rgba(166, 124, 0, 0.45) !important;
+  background: linear-gradient(135deg, rgba(166, 124, 0, 0.06) 0%, var(--input-bg) 100%) !important;
+}
+
+/* Badges e Botões Principais */
+.badge-topo,
+.btn,
+.btn-salvar,
+.btn-cadastrar-mini {
+  background-color: var(--primary) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+}
+
+.btn:hover,
+.btn-salvar:hover,
+.btn-cadastrar-mini:hover {
+  background-color: var(--primary-hover) !important;
+}
+
+/* Botões Secundários / Navegação */
+.btn-voltar,
+.btn-cancelar,
+.btn-carregar-mais,
+.sync-pill {
+  background-color: #EEF1E2 !important;
+  color: var(--text) !important;
+  border: 1px solid var(--card-border) !important;
+}
+
+.btn-voltar:hover,
+.btn-cancelar:hover,
+.btn-carregar-mais:hover {
+  background-color: #E2E7D0 !important;
+}
+
+/* Botões de Ação Específicos */
+.btn-whats,
+.btn-whats-mini {
+  background-color: #23D160 !important;
+  color: #0D1F12 !important;
+}
+
+.btn-detalhes-rede,
+.btn-invite {
+  background-color: rgba(91, 100, 24, 0.12) !important;
+  color: var(--primary) !important;
+  border: 1px solid rgba(91, 100, 24, 0.35) !important;
+}
+
+.btn-detalhes-rede:hover,
+.btn-invite:hover {
+  background-color: var(--primary) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-edit {
+  background-color: rgba(58, 107, 92, 0.12) !important;
+  color: var(--info) !important;
+  border: 1px solid rgba(58, 107, 92, 0.30) !important;
+}
+
+.btn-edit:hover {
+  background-color: var(--info) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-promover,
+.btn-promover-sup {
+  background-color: rgba(47, 125, 62, 0.12) !important;
+  color: var(--success) !important;
+  border: 1px solid rgba(47, 125, 62, 0.30) !important;
+}
+
+.btn-promover:hover,
+.btn-promover-sup:hover {
+  background-color: var(--success) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-transfer {
+  background-color: rgba(166, 124, 0, 0.12) !important;
+  color: var(--warning) !important;
+  border: 1px solid rgba(166, 124, 0, 0.30) !important;
+}
+
+.btn-transfer:hover {
+  background-color: var(--warning) !important;
+  color: #FFFFFF !important;
+}
+
+.btn-delete,
+.btn-excluir-rede {
+  background-color: rgba(184, 58, 53, 0.10) !important;
+  color: var(--danger) !important;
+  border: 1px solid rgba(184, 58, 53, 0.30) !important;
+}
+
+.btn-delete:hover,
+.btn-excluir-rede:hover {
+  background-color: var(--danger) !important;
+  color: #FFFFFF !important;
+}
+
+/* Tags e Cards de Saúde */
+.tag-green,
+.health-card.green {
+  background-color: rgba(47, 125, 62, 0.12) !important;
+  color: var(--success) !important;
+  border-color: rgba(47, 125, 62, 0.35) !important;
+}
+
+.tag-yellow,
+.tag-warning,
+.tag-informal,
+.tag-falta-amarelo,
+.health-card.yellow {
+  background-color: rgba(166, 124, 0, 0.12) !important;
+  color: var(--warning) !important;
+  border-color: rgba(166, 124, 0, 0.35) !important;
+}
+
+.tag-blue,
+.health-card.blue {
+  background-color: rgba(58, 107, 92, 0.12) !important;
+  color: var(--info) !important;
+  border-color: rgba(58, 107, 92, 0.35) !important;
+}
+
+.tag-danger,
+.tag-falta-vermelho {
+  background-color: rgba(184, 58, 53, 0.12) !important;
+  color: var(--danger) !important;
+  border-color: rgba(184, 58, 53, 0.35) !important;
+}
+
+.tag-base {
+  background-color: rgba(91, 100, 24, 0.12) !important;
+  color: var(--primary) !important;
+  border-color: rgba(91, 100, 24, 0.30) !important;
+}
+
+.tag-liderado {
+  background-color: rgba(95, 103, 72, 0.10) !important;
+  color: var(--text-muted) !important;
+  border-color: rgba(95, 103, 72, 0.25) !important;
+}
+
+/* Spinner */
+.spinner {
+  border-color: var(--card-border) !important;
+  border-top-color: var(--primary) !important;
+}
