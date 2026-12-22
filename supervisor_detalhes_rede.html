@@ -6,164 +6,812 @@
   <title>Detalhes da Rede - Supervisor</title>
   <style>
     :root {
-      --bg: #0D0F12;
-      --card-bg: #161B22;
-      --card-border: #30363D;
-      --input-bg: #0D1117;
-      --text: #F0F6FC;
-      --text-muted: #8B949E;
-      --primary: #6E56CF;
-      --primary-hover: #5B45B0;
-      --success: #23D160;
-      --warning: #E3B341;
-      --danger: #E5534B;
-      --info: #388BFD;
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --success: #2F7D3E;
+      --warning: #A67C00;
+      --danger: #B83A35;
+      --info: #3A6B5C;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 16px 8px; display: flex; justify-content: center; min-height: 100vh; }
-    .container { max-width: 850px; width: 100%; background: var(--card-bg); padding: 20px; border-radius: 16px; border: 1px solid var(--card-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; flex-wrap: wrap; }
-    .btn-voltar { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-voltar:hover { background: #30363D; }
-    .sync-pill { font-size: 0.72rem; color: var(--text-muted); background: var(--input-bg); border: 1px solid var(--card-border); padding: 3px 8px; border-radius: 999px; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 44px;
+    }
 
-    .loading-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 44px 16px; text-align: center; }
-    .spinner { width: 28px; height: 28px; border: 3px solid var(--card-border); border-top-color: var(--primary); border-radius: 50%; animation: girar 0.8s linear infinite; }
-    @keyframes girar { to { transform: rotate(360deg); } }
-    .loading-titulo { font-size: 0.98rem; font-weight: 700; color: var(--text); }
-    .loading-sub { font-size: 0.8rem; color: var(--text-muted); }
+    .page-shell {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
-    .header { text-align: center; margin-bottom: 20px; position: relative; }
-    .badge-topo { display: inline-block; background: var(--primary); color: #FFF; padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase; }
-    
-    .header-title-wrapper { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
-    .header h1 { font-size: 1.5rem; font-weight: 800; margin: 0; }
-    
-    .btn-editar-rede-discreto { background: transparent; border: 1px solid var(--card-border); color: var(--text-muted); padding: 3px 8px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: 0.2s; }
-    .btn-editar-rede-discreto:hover { background: rgba(255,255,255,0.05); color: var(--text); border-color: var(--text-muted); }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-    /* Resumo Compacto Lado a Lado */
-    .resumo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
-    .resumo-card { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 6px; text-align: center; }
-    .resumo-card h3 { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
-    .resumo-card .valor { font-size: 1.2rem; font-weight: 800; color: var(--text); }
+    .btn-voltar {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
 
-    .health-card { padding: 14px 16px; border-radius: 12px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; border: 1px solid transparent; }
-    .health-card.green { background: rgba(35, 209, 96, 0.1); border-color: rgba(35, 209, 96, 0.3); color: var(--success); }
-    .health-card.yellow { background: rgba(227, 179, 65, 0.1); border-color: rgba(227, 179, 65, 0.3); color: var(--warning); }
-    .health-card.blue { background: rgba(56, 139, 253, 0.1); border-color: rgba(56, 139, 253, 0.3); color: var(--info); }
-    .health-info h3 { font-size: 1rem; font-weight: 700; margin-bottom: 2px; }
-    .health-info p { font-size: 0.82rem; opacity: 0.9; }
+    .btn-voltar:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
 
-    .lider-evidencia { background: linear-gradient(135deg, rgba(110, 86, 207, 0.15) 0%, var(--input-bg) 100%); border: 1px solid var(--primary); border-radius: 12px; padding: 16px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .lider-evidencia-info h4 { font-size: 0.75rem; text-transform: uppercase; color: #A58BFF; margin-bottom: 4px; font-weight: 700; }
-    .lider-evidencia-info strong { font-size: 1.1rem; color: #FFF; display: block; margin-bottom: 2px; }
-    .lider-evidencia-info small { color: var(--text-muted); font-size: 0.78rem; word-break: break-all; }
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    .sanfona-box { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 20px; overflow: hidden; }
-    .sanfona-header { padding: 14px 16px; font-size: 0.98rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer; background: rgba(255,255,255,0.02); transition: 0.2s; gap: 8px; flex-wrap: wrap; }
-    .sanfona-header:hover { background: rgba(255,255,255,0.05); }
-    .sanfona-conteudo { display: none; padding: 14px; border-top: 1px solid var(--card-border); }
+    .sync-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
 
-    .membro-card { background: var(--card-bg); border: 1px solid var(--card-border); padding: 12px; border-radius: 8px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .membro-main { width: 100%; min-width: 0; }
-    .membro-main strong { font-size: 0.92rem; color: var(--text); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .membro-main small { color: var(--text-muted); font-size: 0.75rem; }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px 4px 6px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
 
-    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
-    .tag { font-size: 0.68rem; padding: 2px 6px; border-radius: 10px; font-weight: 600; }
-    .tag-base { background: rgba(110, 86, 207, 0.2); color: #A58BFF; border: 1px solid rgba(110, 86, 207, 0.4); }
-    .tag-liderado { background: rgba(139, 148, 158, 0.2); color: var(--text-muted); border: 1px solid rgba(139, 148, 158, 0.3); }
-    .tag-falta-amarelo { background: rgba(227, 179, 65, 0.2); color: var(--warning); border: 1px solid rgba(227, 179, 65, 0.4); }
-    .tag-falta-vermelho { background: rgba(229, 83, 75, 0.2); color: var(--danger); border: 1px solid rgba(229, 83, 75, 0.4); }
+    .logo-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
 
-    .actions-group { display: flex; gap: 4px; align-items: center; flex-wrap: nowrap; width: 100%; justify-content: space-between; border-top: 1px solid var(--card-border); padding-top: 8px; overflow-x: auto; }
-    
-    .btn-whats-mini { background: #23D160; color: #000; border: none; padding: 5px 6px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.68rem; text-decoration: none; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; flex: 1; justify-content: center; }
-    .btn-whats-mini:hover { background: #1EBE55; }
-    
-    .btn-edit { background: rgba(56, 139, 253, 0.15); color: var(--info); border: 1px solid rgba(56, 139, 253, 0.3); padding: 5px 6px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.68rem; white-space: nowrap; flex: 1; justify-content: center; display: inline-flex; align-items: center; gap: 2px; }
-    .btn-edit:hover { background: var(--info); color: #FFF; }
-    
-    .btn-transfer { background: rgba(227, 179, 65, 0.15); color: var(--warning); border: 1px solid rgba(227, 179, 65, 0.3); padding: 5px 6px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.68rem; white-space: nowrap; flex: 1; justify-content: center; display: inline-flex; align-items: center; gap: 2px; }
-    .btn-transfer:hover { background: var(--warning); color: #000; }
-    
-    .btn-delete { background: rgba(229, 83, 75, 0.15); color: var(--danger); border: 1px solid rgba(229, 83, 75, 0.3); padding: 5px 6px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.68rem; white-space: nowrap; flex: 1; justify-content: center; display: inline-flex; align-items: center; gap: 2px; }
-    .btn-delete:hover { background: var(--danger); color: #FFF; }
+    .loading-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 48px 16px;
+      text-align: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+    }
 
-    .btn-promover-sup { background: rgba(35, 209, 96, 0.15); color: var(--success); border: 1px solid rgba(35, 209, 96, 0.3); padding: 5px 6px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.68rem; white-space: nowrap; flex: 1; justify-content: center; display: inline-flex; align-items: center; gap: 2px; }
-    .btn-promover-sup:hover { background: var(--success); color: #000; }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--card-border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: girar 0.8s linear infinite;
+    }
 
-    .btn-invite { background: rgba(110, 86, 207, 0.18); color: #B8A3FF; border: 1px solid rgba(110, 86, 207, 0.45); padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
-    .btn-invite:hover { background: var(--primary); color: #FFF; }
+    @keyframes girar {
+      to { transform: rotate(360deg); }
+    }
 
-    .btn-cadastrar-mini { background: var(--primary); color: #FFF; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
-    .btn-cadastrar-mini:hover { background: var(--primary-hover); }
+    .loading-titulo {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
 
-    .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .grafico-container { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; margin-bottom: 20px; }
-    
-    .visita-card { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .visita-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid var(--card-border); padding-bottom: 6px; gap: 8px; flex-wrap: wrap; }
-    .criterio-resumo { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 3px; }
-    .criterio-resumo strong { color: var(--text); }
+    .loading-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
 
-    .relatorios-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .hero-header {
+      text-align: center;
+      padding: 2px 4px;
+    }
+
+    .badge-topo {
+      display: inline-block;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .header-title-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hero-header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .btn-editar-rede-discreto {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.2s;
+    }
+
+    .btn-editar-rede-discreto:hover {
+      background: var(--sage-soft);
+      color: var(--text);
+      border-color: var(--primary);
+    }
+
+    .resumo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .resumo-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .resumo-card h3 {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+    }
+
+    .resumo-card .valor {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .health-card {
+      padding: 15px 18px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--card-border);
+    }
+
+    .health-card.green {
+      background: var(--sage-soft);
+      border-color: rgba(47, 125, 62, 0.35);
+      color: var(--success);
+    }
+
+    .health-card.yellow {
+      background: rgba(166, 124, 0, 0.1);
+      border-color: rgba(166, 124, 0, 0.35);
+      color: var(--warning);
+    }
+
+    .health-card.blue {
+      background: rgba(58, 107, 92, 0.1);
+      border-color: rgba(58, 107, 92, 0.35);
+      color: var(--info);
+    }
+
+    .health-info h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .health-info p {
+      font-size: 0.84rem;
+      color: var(--text);
+      opacity: 0.88;
+    }
+
+    .lider-evidencia {
+      background: linear-gradient(135deg, #EEF2E3 0%, #FFFFFF 100%);
+      border: 1px solid var(--primary);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .lider-evidencia-info h4 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--primary);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .lider-evidencia-info strong {
+      font-size: 1.15rem;
+      color: var(--text);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .lider-evidencia-info small {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      word-break: break-word;
+    }
+
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .sanfona-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .sanfona-header {
+      padding: 15px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      background: var(--card-bg);
+      transition: 0.2s;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sanfona-header:hover {
+      background: var(--sage-soft);
+    }
+
+    .sanfona-conteudo {
+      display: none;
+      padding: 14px 16px;
+      border-top: 1px solid var(--card-border);
+      background: var(--input-bg);
+    }
+
+    .membro-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 13px 14px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .membro-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .membro-main {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .membro-main strong {
+      font-size: 0.95rem;
+      color: var(--text);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .membro-main small {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .tag-base {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border-color: var(--card-border);
+    }
+
+    .tag-liderado {
+      background: var(--input-bg);
+      color: var(--text-muted);
+      border-color: var(--card-border);
+    }
+
+    .tag-falta-amarelo {
+      background: rgba(166, 124, 0, 0.12);
+      color: var(--warning);
+      border-color: rgba(166, 124, 0, 0.3);
+    }
+
+    .tag-falta-vermelho {
+      background: rgba(184, 58, 53, 0.12);
+      color: var(--danger);
+      border-color: rgba(184, 58, 53, 0.3);
+    }
+
+    .actions-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      width: 100%;
+      border-top: 1px solid var(--card-border);
+      padding-top: 10px;
+    }
+
+    .btn-whats-mini, .btn-edit, .btn-transfer, .btn-delete, .btn-promover-sup {
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex: 1 1 auto;
+      min-width: 72px;
+      transition: 0.2s;
+    }
+
+    .btn-whats-mini {
+      background: var(--success);
+      color: #FFFFFF;
+      border: none;
+    }
+
+    .btn-edit {
+      background: var(--sage-soft);
+      color: var(--info);
+      border: 1px solid rgba(58, 107, 92, 0.3);
+    }
+
+    .btn-edit:hover {
+      background: var(--info);
+      color: #FFFFFF;
+    }
+
+    .btn-transfer {
+      background: rgba(166, 124, 0, 0.12);
+      color: var(--warning);
+      border: 1px solid rgba(166, 124, 0, 0.3);
+    }
+
+    .btn-transfer:hover {
+      background: var(--warning);
+      color: #FFFFFF;
+    }
+
+    .btn-delete {
+      background: rgba(184, 58, 53, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(184, 58, 53, 0.3);
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-promover-sup {
+      background: rgba(47, 125, 62, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(47, 125, 62, 0.3);
+    }
+
+    .btn-promover-sup:hover {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-invite {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+
+    .btn-invite:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-cadastrar-mini {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-cadastrar-mini:hover {
+      background: var(--primary-hover);
+    }
+
+    .section-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .grafico-container {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .visita-card {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+
+    .visita-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .visita-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .criterio-resumo {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .criterio-resumo strong {
+      color: var(--text);
+    }
+
+    .relatorios-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
     @media (max-width: 600px) {
-      .relatorios-grid { grid-template-columns: 1fr; }
+      .relatorios-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .relatorio-item { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 10px; cursor: pointer; transition: 0.2s; display: flex; gap: 10px; align-items: center; }
-    .relatorio-item:hover { border-color: var(--primary); transform: translateY(-2px); }
-    .relatorio-foto { width: 50px; height: 50px; border-radius: 6px; object-fit: cover; border: 1px solid var(--card-border); flex-shrink: 0; background: #000; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--text-muted); }
-    .relatorio-meta { flex: 1; min-width: 0; }
-    .relatorio-data-hora { font-size: 0.68rem; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 1px; }
-    .relatorio-tema { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .relatorio-local { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .relatorio-item {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 11px;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      gap: 11px;
+      align-items: center;
+    }
 
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 999; }
-    .modal-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 18px; max-width: 480px; width: 100%; max-height: 85vh; overflow-y: auto; text-align: left; }
-    .modal-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
-    .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-weight: 500; font-size: 0.78rem; margin-bottom: 4px; color: var(--text-muted); text-transform: uppercase; }
-    input, select, textarea { width: 100%; padding: 10px 12px; background-color: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; font-size: 0.9rem; color: var(--text); outline: none; }
-    input:focus, select:focus { border-color: var(--primary); }
-    select option { background-color: var(--card-bg); color: var(--text); }
-    
-    .btn-salvar { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; width: auto; }
-    .btn-salvar:hover { background: var(--primary-hover); }
-    .btn-cancelar { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 10px 16px; border-radius: 8px; cursor: pointer; }
-    .btn-cancelar:hover { background: #30363D; }
+    .relatorio-item:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
 
-    .btn-carregar-mais { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; text-align: center; margin-top: 10px; }
-    .btn-carregar-mais:hover { background: #30363D; }
+    .relatorio-foto {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--card-border);
+      flex-shrink: 0;
+      background: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .relatorio-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .relatorio-data-hora {
+      font-size: 0.7rem;
+      color: var(--primary);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .relatorio-tema {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .relatorio-local {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 41, 18, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 999;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 20px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .modal-header {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.72rem;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background-color: var(--card-bg);
+    }
+
+    .btn-salvar {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-salvar:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-cancelar {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-cancelar:hover {
+      background: var(--sage-soft);
+    }
+
+    .btn-carregar-mais {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 11px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      width: 100%;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .btn-carregar-mais:hover {
+      background: var(--sage-soft);
+    }
+
+    .danger-zone {
+      margin-top: 12px;
+      padding: 20px;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1px solid rgba(184, 58, 53, 0.25);
+      text-align: center;
+    }
   </style>
+  <link rel="stylesheet" href="tema-redes.css?v=1">
 
-  <!-- Firebase SDK Compat -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-<div class="container">
-  <div class="top-nav">
-    <button class="btn-voltar" onclick="voltarParaMacro()">← Voltar ao Painel Macro</button>
-    <span class="sync-pill" id="statusSync">Sincronizando...</span>
-  </div>
+<main class="page-shell">
+  <header class="top-bar">
+    <button type="button" class="btn-voltar" onclick="voltarParaMacro()">← Voltar ao Painel Macro</button>
+    <div class="top-meta">
+      <span class="sync-pill" id="statusSync">Sincronizando...</span>
+      <div class="brand-pill">
+        <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+        <span id="labelSupervisorTopo">Supervisor(a)</span>
+      </div>
+    </div>
+  </header>
 
-  <div class="header">
+  <section class="hero-header">
     <span class="badge-topo" id="badgeMinisterio">PAINEL DE DETALHES DA REDE</span>
     <div class="header-title-wrapper">
       <h1 id="tituloRedeNome">Carregando Rede...</h1>
-      <button class="btn-editar-rede-discreto" onclick="abrirModalEditarRede()" title="Editar Perfil da Rede">⚙️ Editar</button>
+      <button type="button" class="btn-editar-rede-discreto" onclick="abrirModalEditarRede()" title="Editar Perfil da Rede">Editar perfil</button>
     </div>
-  </div>
+  </section>
 
   <div class="loading-box" id="loadingDetalhes">
     <div class="spinner" aria-hidden="true"></div>
@@ -172,8 +820,7 @@
   </div>
 
   <div id="conteudoDetalhes" style="display: none;">
-    <!-- RESUMO E SAÚDE -->
-    <div class="resumo-grid">
+    <section class="resumo-grid">
       <div class="resumo-card">
         <h3>Total Membros</h3>
         <div class="valor" id="txtTotalMembros">0</div>
@@ -186,75 +833,69 @@
         <h3>Média Visitas</h3>
         <div class="valor" id="txtMediaNotas">-.-</div>
       </div>
-    </div>
+    </section>
 
-    <div id="cardSaudeRede" class="health-card green">
+    <section id="cardSaudeRede" class="health-card green">
       <div class="health-info">
         <h3 id="titSaude">Rede Equilibrada</h3>
         <p id="descSaude">Tamanho ideal atingido.</p>
       </div>
-    </div>
+    </section>
 
-    <!-- LÍDER EM DESTAQUE -->
-    <div class="lider-evidencia" id="cardLiderDestaque">
+    <section class="lider-evidencia" id="cardLiderDestaque">
       <div class="lider-evidencia-info">
-        <h4>⭐ Líder da Rede</h4>
+        <h4>Líder da Rede</h4>
         <strong id="liderNome">Não definido</strong>
-        <small id="liderDetalhes">📱 - | ✉️ -</small>
+        <small id="liderDetalhes">- | -</small>
       </div>
-      <div class="actions-group" id="liderAcoesDestaque" style="border:none; padding-top:0;"></div>
-    </div>
+      <div class="actions-group" id="liderAcoesDestaque" style="border:none; padding-top:0; width:auto;"></div>
+    </section>
 
-    <!-- SANFONA COM OS LIDERADOS -->
-    <div class="sanfona-box">
+    <section class="sanfona-box">
       <div class="sanfona-header" onclick="toggleSanfona()">
         <span style="display: flex; align-items: center; gap: 8px;">
-          👥 Membros (<span id="totalMembrosSanfona">0</span>)
+          Membros (<span id="totalMembrosSanfona">0</span>)
         </span>
         <div style="display: flex; align-items: center; gap: 8px;" onclick="event.stopPropagation()">
-          <button class="btn-cadastrar-mini" onclick="abrirModalCadastrarMembro()">➕ Cadastrar</button>
-          <span id="setaSanfona" style="cursor: pointer;">▼</span>
+          <button type="button" class="btn-cadastrar-mini" onclick="abrirModalCadastrarMembro()">+ Cadastrar</button>
+          <span id="setaSanfona" style="cursor: pointer; color: var(--text-muted);">▼</span>
         </div>
       </div>
       <div class="sanfona-conteudo" id="conteudoSanfona">
         <div id="listaLideradosSanfona"></div>
       </div>
-    </div>
+    </section>
 
-    <!-- GRÁFICO DE EVOLUÇÃO DAS NOTAS -->
-    <div style="margin-bottom: 24px;">
-      <div class="section-title">📈 Evolução das Notas de Visita (Supervisor)</div>
+    <section class="section-card">
+      <div class="section-title">Evolução das Notas de Visita (Supervisor)</div>
       <div class="grafico-container">
         <canvas id="graficoEvolucao" style="max-height: 220px;"></canvas>
       </div>
-    </div>
+    </section>
 
-    <!-- RELATÓRIOS DE VISITA DO SUPERVISOR -->
-    <div style="margin-bottom: 24px;">
-      <div class="section-title">⭐ Histórico de Visitas do Supervisor</div>
+    <section class="section-card">
+      <div class="section-title">Histórico de Visitas do Supervisor</div>
       <div id="listaVisitasSupervisor"></div>
-    </div>
+    </section>
 
-    <!-- RELATÓRIOS DO LÍDER -->
-    <div style="margin-bottom: 24px;">
-      <div class="section-title">📜 Últimos Relatórios do Líder</div>
+    <section class="section-card">
+      <div class="section-title">Últimos Relatórios do Líder</div>
       <div id="listaRelatoriosLider" class="relatorios-grid"></div>
-      <button class="btn-carregar-mais" id="btnCarregarMais" onclick="carregarMaisRelatoriosLider()" style="display: none;">Carregar mais relatórios</button>
-    </div>
+      <button type="button" class="btn-carregar-mais" id="btnCarregarMais" onclick="carregarMaisRelatoriosLider()" style="display: none;">Carregar mais relatórios</button>
+    </section>
 
-    <!-- SEÇÃO FINAL: APAGAR REDE -->
-    <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--card-border); text-align: center;">
-      <button onclick="apagarRede()" style="background: rgba(229, 83, 75, 0.15); color: var(--danger); border: 1px solid rgba(229, 83, 75, 0.3); padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-        🗑️ Apagar Definitivamente esta Rede
+    <section class="danger-zone">
+      <button type="button" onclick="apagarRede()" style="background: rgba(184, 58, 53, 0.12); color: var(--danger); border: 1px solid rgba(184, 58, 53, 0.35); padding: 11px 18px; border-radius: 12px; font-size: 0.86rem; font-weight: 700; cursor: pointer;">
+        Apagar Definitivamente esta Rede
       </button>
-    </div>
+    </section>
   </div>
-</div>
+</main>
 
-<!-- Modais (mantidos iguais) -->
+<!-- Modais -->
 <div id="modalEditarRede" class="modal-overlay">
   <div class="modal-card">
-    <div class="modal-header"><span>⚙️ Editar Perfil da Rede</span> <button onclick="fecharModalEditarRede()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
+    <div class="modal-header"><span>Editar Perfil da Rede</span> <button type="button" onclick="fecharModalEditarRede()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
     <div class="form-group"><label>Nome da Rede</label><input type="text" id="editRedeNomeInput"></div>
     <div class="form-group"><label>Data de Início</label><input type="date" id="editRedeDataInicioInput"></div>
     <div class="form-group"><label>Endereço do Encontro</label><input type="text" id="editRedeEnderecoInput" placeholder="Ex: Rua Exemplo, 123"></div>
@@ -267,15 +908,15 @@
       </select>
     </div>
     <div class="modal-footer">
-      <button class="btn-cancelar" onclick="fecharModalEditarRede()">Cancelar</button>
-      <button class="btn-salvar" onclick="salvarPerfilRede()">Salvar Alterações</button>
+      <button type="button" class="btn-cancelar" onclick="fecharModalEditarRede()">Cancelar</button>
+      <button type="button" class="btn-salvar" onclick="salvarPerfilRede()">Salvar Alterações</button>
     </div>
   </div>
 </div>
 
 <div id="modalEdicao" class="modal-overlay">
   <div class="modal-card">
-    <div class="modal-header"><span>✏️ Editar Membro</span> <button onclick="fecharModalEdicao()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
+    <div class="modal-header"><span>Editar Membro</span> <button type="button" onclick="fecharModalEdicao()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
     <input type="hidden" id="editDocId">
     <input type="hidden" id="editEmailAntigo">
 
@@ -287,8 +928,8 @@
     </div>
     <div class="form-group"><label>WhatsApp</label><input type="text" id="editWhatsapp"></div>
     <div class="form-group"><label>E-mail de Acesso (Login)</label><input type="email" id="editEmail"></div>
-    <small id="avisoConviteLider" style="display:none; color:#A58BFF; font-size:0.75rem; margin-top:-8px; margin-bottom:12px;">
-      ✉️ Ao salvar com e-mail para um Líder, o sistema enviará automaticamente um link de criação de senha.
+    <small id="avisoConviteLider" style="display:none; color:var(--primary); font-size:0.76rem; margin-top:-6px; margin-bottom:12px; display:block;">
+      Ao salvar com e-mail para um Líder, o sistema enviará automaticamente um link de criação de senha.
     </small>
     <div class="form-group">
       <label>Batizado?</label>
@@ -304,10 +945,10 @@
     </div>
 
     <div class="modal-footer" style="justify-content: space-between;">
-      <button class="btn-invite" id="btnReenviarConvite" type="button" onclick="reenviarConviteLiderModal()" style="display:none;">✉️ Reenviar Convite</button>
+      <button class="btn-invite" id="btnReenviarConvite" type="button" onclick="reenviarConviteLiderModal()" style="display:none;">Reenviar Convite</button>
       <div style="display:flex; gap:8px;">
-        <button class="btn-cancelar" onclick="fecharModalEdicao()">Cancelar</button>
-        <button class="btn-salvar" onclick="salvarEdicaoMembro()">Salvar Alterações</button>
+        <button type="button" class="btn-cancelar" onclick="fecharModalEdicao()">Cancelar</button>
+        <button type="button" class="btn-salvar" onclick="salvarEdicaoMembro()">Salvar Alterações</button>
       </div>
     </div>
   </div>
@@ -315,7 +956,7 @@
 
 <div id="modalCadastrarMembro" class="modal-overlay">
   <div class="modal-card">
-    <div class="modal-header"><span>➕ Cadastrar Membro na Rede</span> <button onclick="fecharModalCadastrarMembro()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
+    <div class="modal-header"><span>Cadastrar Membro na Rede</span> <button type="button" onclick="fecharModalCadastrarMembro()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
     <div class="form-group"><label>Nome Completo</label><input type="text" id="novoNome" placeholder="Nome do membro"></div>
     <div class="form-group"><label>Data de Nascimento</label><input type="date" id="novoNascimento"></div>
     <div class="form-group">
@@ -331,42 +972,42 @@
       </select>
     </div>
     <div class="modal-footer">
-      <button class="btn-cancelar" onclick="fecharModalCadastrarMembro()">Cancelar</button>
-      <button class="btn-salvar" onclick="salvarNovoMembroRede()">Cadastrar</button>
+      <button type="button" class="btn-cancelar" onclick="fecharModalCadastrarMembro()">Cancelar</button>
+      <button type="button" class="btn-salvar" onclick="salvarNovoMembroRede()">Cadastrar</button>
     </div>
   </div>
 </div>
 
 <div id="modalAlterarLider" class="modal-overlay">
   <div class="modal-card">
-    <div class="modal-header"><span>⭐ Alterar Líder da Rede</span> <button onclick="fecharModalAlterarLider()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
+    <div class="modal-header"><span>Alterar Líder da Rede</span> <button type="button" onclick="fecharModalAlterarLider()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
     <div class="form-group">
       <label>Selecione o Novo Líder</label>
       <select id="selectNovoLiderRede"></select>
     </div>
     <div class="modal-footer">
-      <button class="btn-cancelar" onclick="fecharModalAlterarLider()">Cancelar</button>
-      <button class="btn-salvar" onclick="salvarNovoLiderRede()">Salvar Novo Líder</button>
+      <button type="button" class="btn-cancelar" onclick="fecharModalAlterarLider()">Cancelar</button>
+      <button type="button" class="btn-salvar" onclick="salvarNovoLiderRede()">Salvar Novo Líder</button>
     </div>
   </div>
 </div>
 
 <div id="modalTransferir" class="modal-overlay">
   <div class="modal-card">
-    <div class="modal-header"><span>🔄 Transferir Membro</span> <button onclick="fecharModalTransferir()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
+    <div class="modal-header"><span>Transferir Membro</span> <button type="button" onclick="fecharModalTransferir()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
     <input type="hidden" id="transMembroId">
     <input type="hidden" id="transMembroSexo">
     <div class="form-group">
       <label>Membro</label>
-      <input type="text" id="transMembroNome" readonly style="opacity: 0.7;">
+      <input type="text" id="transMembroNome" readonly style="opacity: 0.72;">
     </div>
     <div class="form-group">
       <label>Rede de Destino (Mesmo Sexo)</label>
       <select id="selectRedeDestino"></select>
     </div>
     <div class="modal-footer">
-      <button class="btn-cancelar" onclick="fecharModalTransferir()">Cancelar</button>
-      <button class="btn-salvar" onclick="executarTransferencia()">Confirmar Transferência</button>
+      <button type="button" class="btn-cancelar" onclick="fecharModalTransferir()">Cancelar</button>
+      <button type="button" class="btn-salvar" onclick="executarTransferencia()">Confirmar Transferência</button>
     </div>
   </div>
 </div>
@@ -374,20 +1015,20 @@
 <div id="modalRelatorioDetalhes" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-header">
-      <span>📋 Relatório do Líder</span>
-      <button onclick="fecharModalRelatorio()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button>
+      <span>Relatório do Líder</span>
+      <button type="button" onclick="fecharModalRelatorio()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button>
     </div>
     <div id="conteudoDetalhesRelatorio"></div>
     <div class="modal-footer">
-      <button class="btn-cancelar" onclick="fecharModalRelatorio()">Fechar</button>
+      <button type="button" class="btn-cancelar" onclick="fecharModalRelatorio()">Fechar</button>
     </div>
   </div>
 </div>
 
-<div id="modalFotoCheia" class="modal-overlay" onclick="fecharFotoCheia()" style="background: rgba(0,0,0,0.9); z-index: 1000;">
+<div id="modalFotoCheia" class="modal-overlay" onclick="fecharFotoCheia()" style="background: rgba(36, 41, 18, 0.88); z-index: 1000;">
   <div style="position: relative; max-width: 90vw; max-height: 90vh; text-align: center;">
-    <img id="imgFotoCheia" src="" style="max-width: 100%; max-height: 85vh; border-radius: 8px; object-fit: contain; border: 1px solid var(--card-border);" alt="Foto em Tela Cheia">
-    <div style="color: #fff; margin-top: 8px; font-size: 0.85rem;">Clique em qualquer lugar para fechar</div>
+    <img id="imgFotoCheia" src="" style="max-width: 100%; max-height: 85vh; border-radius: 14px; object-fit: contain; border: 1px solid var(--card-border);" alt="Foto em Tela Cheia">
+    <div style="color: #FFFFFF; margin-top: 10px; font-size: 0.85rem;">Clique em qualquer lugar para fechar</div>
   </div>
 </div>
 
@@ -401,6 +1042,7 @@
     appId: "1:954529090793:web:6702d102b6e5b178b6b478",
     measurementId: "G-2MJ96WMYQ5"
   };
+
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
@@ -419,6 +1061,14 @@
   let chartInstance = null;
   let perfilRedeCache = {};
   const coordLogado = sessionStorage.getItem('topo_coord_logado');
+
+  function escapeHtml(txt) {
+    return String(txt ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
   function getCacheKey() {
     return `detalhes_rede_cache_${encodeURIComponent(nomeRedeAtiva || '')}`;
@@ -534,6 +1184,8 @@
         supervisorNome = sessionStorage.getItem('topo_sup_nome');
       }
 
+      document.getElementById('labelSupervisorTopo').innerText = supervisorNome || 'Supervisor(a)';
+
       relatoriosLiderCache = [];
       snapRelLider.forEach(doc => relatoriosLiderCache.push({ id: doc.id, ...doc.data() }));
       relatoriosLiderCache.sort((a, b) => (b.dataEncontro || '').localeCompare(a.dataEncontro || ''));
@@ -596,34 +1248,35 @@
     if (totalMembros === 12) {
       cardSaude.className = "health-card green";
       titSaude.innerText = "Rede Equilibrada";
-      descSaude.innerText = "Tamanho ideal atingido (12 membros ativas).";
+      descSaude.innerText = "Tamanho ideal atingido (12 membros ativos).";
     } else if (totalMembros < 12) {
       cardSaude.className = "health-card yellow";
-      titSaude.innerText = "⚠️ Alerta de Crescimento";
+      titSaude.innerText = "Alerta de Crescimento";
       descSaude.innerText = `Necessário +${12 - totalMembros} membros para atingir a meta de 12.`;
     } else {
       cardSaude.className = "health-card blue";
-      titSaude.innerText = "🚀 Alerta de Multiplicação";
-      descSaude.innerText = `A rede ultrapassou 12 membros (${totalMembros}) e está pronta para multiplicar!`;
+      titSaude.innerText = "Alerta de Multiplicação";
+      descSaude.innerText = `A rede ultrapassou 12 membros (${totalMembros}) e está pronta para multiplicar.`;
     }
 
     const acoesLider = document.getElementById('liderAcoesDestaque');
     acoesLider.innerHTML = '';
     if (liderObj) {
       document.getElementById('liderNome').innerText = liderObj.nome;
-      document.getElementById('liderDetalhes').innerText = `📱 ${liderObj.whatsapp || 'Sem WhatsApp'} | ✉️ ${liderObj.email || 'Sem e-mail'} | Batizado: ${liderObj.batizado || 'Não'} | Sexo: ${liderObj.sexo || 'Não inf.'}`;
-      if (liderObj.whatsapp) {
-        acoesLider.innerHTML += `<a href="https://api.whatsapp.com/send?phone=55${liderObj.whatsapp.replace(/\D/g,'')}&text=${encodeURIComponent('Olá pastor/líder ' + liderObj.nome + ', passando para alinhar sobre a rede!')}" target="_blank" class="btn-whats-mini">💬 Wpp</a>`;
+      document.getElementById('liderDetalhes').innerText = `${liderObj.whatsapp || 'Sem WhatsApp'} • ${liderObj.email || 'Sem e-mail'} • Batizado: ${liderObj.batizado || 'Não'} • Sexo: ${liderObj.sexo || 'Não inf.'}`;
+      const whatsDigits = liderObj.whatsapp ? liderObj.whatsapp.replace(/\D/g, '') : '';
+      if (whatsDigits) {
+        acoesLider.innerHTML += `<a href="https://api.whatsapp.com/send?phone=55${whatsDigits}&text=${encodeURIComponent('Olá líder ' + liderObj.nome + ', passando para alinhar sobre a rede!')}" target="_blank" rel="noopener noreferrer" class="btn-whats-mini">WhatsApp</a>`;
       }
-      acoesLider.innerHTML += `<button class="btn-edit" onclick="abrirModalAlterarLider()">⭐ Alterar</button>`;
-      acoesLider.innerHTML += `<button class="btn-edit" onclick="abrirModalEdicao('${liderObj.id}')">✏️ Editar</button>`;
+      acoesLider.innerHTML += `<button type="button" class="btn-edit" onclick="abrirModalAlterarLider()">Alterar</button>`;
+      acoesLider.innerHTML += `<button type="button" class="btn-edit" onclick="abrirModalEdicao('${escapeHtml(liderObj.id)}')">Editar</button>`;
       if (coordLogado) {
-        acoesLider.innerHTML += `<button class="btn-promover-sup" onclick="promoverLiderParaSupervisor('${liderObj.id}', '${liderObj.nome}')">👑 Promover</button>`;
+        acoesLider.innerHTML += `<button type="button" class="btn-promover-sup" onclick="promoverLiderParaSupervisor('${escapeHtml(liderObj.id)}', '${escapeHtml(liderObj.nome)}')">Promover</button>`;
       }
     } else {
       document.getElementById('liderNome').innerText = "Não definido";
       document.getElementById('liderDetalhes').innerText = "Nenhum líder atribuído a esta rede.";
-      acoesLider.innerHTML += `<button class="btn-edit" onclick="abrirModalAlterarLider()">⭐ Definir Líder</button>`;
+      acoesLider.innerHTML += `<button type="button" class="btn-edit" onclick="abrirModalAlterarLider()">Definir Líder</button>`;
     }
 
     const contagemFaltas = {};
@@ -640,23 +1293,33 @@
     } else {
       containerSanfona.innerHTML = membrosCache.map(m => {
         const isLider = m.categoria === 'Líder';
-        let tagsHtml = isLider ? '<span class="tag tag-base">⭐ Líder</span>' : (m.categoria === 'Base da Rede' ? '<span class="tag tag-base">Base da Rede</span>' : '<span class="tag tag-liderado">Liderado</span>');
+        let tagsHtml = isLider
+          ? '<span class="tag tag-base">Líder</span>'
+          : (m.categoria === 'Base da Rede'
+            ? '<span class="tag tag-base">Base da Rede</span>'
+            : '<span class="tag tag-liderado">Liderado</span>');
         const totalFaltas = contagemFaltas[(m.nome || '').trim().toLowerCase()] || 0;
-        if (totalFaltas === 2) tagsHtml += ` <span class="tag tag-falta-amarelo">⚠️ Faltou 2 vezes</span>`;
-        else if (totalFaltas > 2) tagsHtml += ` <span class="tag tag-falta-vermelho">🚨 Faltou ${totalFaltas} vezes</span>`;
-        const linkWhats = m.whatsapp ? `<a href="https://api.whatsapp.com/send?phone=55${m.whatsapp.replace(/\D/g,'')}" target="_blank" class="btn-whats-mini">💬 Wpp</a>` : '';
+        if (totalFaltas === 2) tagsHtml += ` <span class="tag tag-falta-amarelo">Faltou 2 vezes</span>`;
+        else if (totalFaltas > 2) tagsHtml += ` <span class="tag tag-falta-vermelho">Faltou ${totalFaltas} vezes</span>`;
+        const whatsDigits = m.whatsapp ? m.whatsapp.replace(/\D/g, '') : '';
+        const linkWhats = whatsDigits
+          ? `<a href="https://api.whatsapp.com/send?phone=55${whatsDigits}" target="_blank" rel="noopener noreferrer" class="btn-whats-mini">WhatsApp</a>`
+          : '';
+        const idAttr = escapeHtml(m.id);
+        const nomeAttr = escapeHtml(m.nome);
+        const sexoAttr = escapeHtml(m.sexo || '');
         return `
           <div class="membro-card">
             <div class="membro-main">
-              <strong>${isLider ? '👑 ' : (m.categoria === 'Base da Rede' ? '🛡️ ' : '👤 ')}${m.nome}</strong>
-              <small>📱 ${m.whatsapp || 'Sem'} | Sexo: ${m.sexo || 'Não inf.'} | Batiz: ${m.batizado || 'Não'}</small>
+              <strong>${nomeAttr}</strong>
+              <small>${escapeHtml(m.whatsapp || 'Sem WhatsApp')} • Sexo: ${escapeHtml(m.sexo || 'Não inf.')} • Batiz: ${escapeHtml(m.batizado || 'Não')}</small>
               <div class="tags">${tagsHtml}</div>
             </div>
             <div class="actions-group">
               ${linkWhats}
-              <button class="btn-edit" onclick="abrirModalEdicao('${m.id}')">✏️ Editar</button>
-              <button class="btn-transfer" onclick="abrirModalTransferir('${m.id}', '${m.nome}', '${m.sexo || ''}')">🔄 Transf.</button>
-              <button class="btn-delete" onclick="removerMembro('${m.id}', '${m.nome}')">🗑️ Excluir</button>
+              <button type="button" class="btn-edit" onclick="abrirModalEdicao('${idAttr}')">Editar</button>
+              <button type="button" class="btn-transfer" onclick="abrirModalTransferir('${idAttr}', '${nomeAttr}', '${sexoAttr}')">Transferir</button>
+              <button type="button" class="btn-delete" onclick="removerMembro('${idAttr}', '${nomeAttr}')">Excluir</button>
             </div>
           </div>
         `;
@@ -682,16 +1345,16 @@
         return `
           <div class="visita-card">
             <div class="visita-header">
-              <strong>📅 Data: ${dataF} | Supervisor: ${v.supervisor || '-'}</strong>
-              <span style="font-weight: 800; color: var(--warning); font-size: 1.05rem;">⭐ ${v.notaFinal || '-'} / 5.0</span>
+              <strong>Data: ${escapeHtml(dataF)} • Supervisor: ${escapeHtml(v.supervisor || '-')}</strong>
+              <span style="font-weight: 800; color: var(--primary); font-size: 1rem;">${escapeHtml(v.notaFinal || '-')} / 5.0</span>
             </div>
-            <div class="criterio-resumo"><strong>🌟 Acolhimento (${v.criterios?.acolhimento?.nota || '-'}/5):</strong> ${v.criterios?.acolhimento?.comentario || '-'}</div>
-            <div class="criterio-resumo"><strong>📖 Edificação (${v.criterios?.edificacao?.nota || '-'}/5):</strong> ${v.criterios?.edificacao?.comentario || '-'}</div>
-            <div class="criterio-resumo"><strong>👥 Consolidação (${v.criterios?.consolidacao?.nota || '-'}/5):</strong> ${v.criterios?.consolidacao?.comentario || '-'}</div>
-            <div class="criterio-resumo"><strong>🌱 Liderança (${v.criterios?.lideranca?.nota || '-'}/5):</strong> ${v.criterios?.lideranca?.comentario || '-'}</div>
-            <div class="criterio-resumo"><strong>⏰ Organização (${v.criterios?.organizacao?.nota || '-'}/5):</strong> ${v.criterios?.organizacao?.comentario || '-'}</div>
-            <div class="criterio-resumo"><strong>📱 Relatórios (${v.criterios?.relatorios?.nota || '-'}/5):</strong> ${v.criterios?.relatorios?.comentario || '-'}</div>
-            ${v.observacoesGerais ? `<div style="margin-top:6px; font-size:0.82rem; color: #A58BFF;"><strong>Obs Gerais:</strong> ${v.observacoesGerais}</div>` : ''}
+            <div class="criterio-resumo"><strong>Acolhimento (${escapeHtml(v.criterios?.acolhimento?.nota || '-')}/5):</strong> ${escapeHtml(v.criterios?.acolhimento?.comentario || '-')}</div>
+            <div class="criterio-resumo"><strong>Edificação (${escapeHtml(v.criterios?.edificacao?.nota || '-')}/5):</strong> ${escapeHtml(v.criterios?.edificacao?.comentario || '-')}</div>
+            <div class="criterio-resumo"><strong>Consolidação (${escapeHtml(v.criterios?.consolidacao?.nota || '-')}/5):</strong> ${escapeHtml(v.criterios?.consolidacao?.comentario || '-')}</div>
+            <div class="criterio-resumo"><strong>Liderança (${escapeHtml(v.criterios?.lideranca?.nota || '-')}/5):</strong> ${escapeHtml(v.criterios?.lideranca?.comentario || '-')}</div>
+            <div class="criterio-resumo"><strong>Organização (${escapeHtml(v.criterios?.organizacao?.nota || '-')}/5):</strong> ${escapeHtml(v.criterios?.organizacao?.comentario || '-')}</div>
+            <div class="criterio-resumo"><strong>Relatórios (${escapeHtml(v.criterios?.relatorios?.nota || '-')}/5):</strong> ${escapeHtml(v.criterios?.relatorios?.comentario || '-')}</div>
+            ${v.observacoesGerais ? `<div style="margin-top:6px; font-size:0.84rem; color: var(--primary);"><strong>Obs Gerais:</strong> ${escapeHtml(v.observacoesGerais)}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -703,18 +1366,18 @@
   async function promoverLiderParaSupervisor(membroId, nomeMembro) {
     const membrosAtivosNaRede = membrosCache.filter(m => m.id !== membroId && m.status !== 'INATIVO');
     if (membrosAtivosNaRede.length > 0) {
-      alert(`⚠️ Não é possível promover "${nomeMembro}" a supervisor(a).\n\nA rede "${nomeRedeAtiva}" ainda possui ${membrosAtivosNaRede.length} membro(s) ativo(s). Todos os membros precisam ser transferidos para outra rede antes de realizar a promoção.`);
+      alert(`Não é possível promover "${nomeMembro}" a supervisor(a). A rede "${nomeRedeAtiva}" ainda possui ${membrosAtivosNaRede.length} membro(s) ativo(s). Todos os membros precisam ser transferidos antes da promoção.`);
       return;
     }
-    if (!confirm(`⚠️ A rede está vazia.\nDeseja realmente promover "${nomeMembro}" de Líder para Supervisor(a)?`)) return;
+    if (!confirm(`A rede está vazia. Deseja realmente promover "${nomeMembro}" de Líder para Supervisor(a)?`)) return;
     try {
       await db.collection('membros').doc(membroId).update({ categoria: 'Supervisor' });
       limparCacheRede();
-      alert(`🎉 Sucesso! "${nomeMembro}" agora é Supervisor(a) do Ministério ${ministerioAtivo}!`);
+      alert(`"${nomeMembro}" agora é Supervisor(a) do Ministério ${ministerioAtivo}.`);
       await carregarDadosCompletosRede();
     } catch (err) {
       console.error("Erro ao promover membro:", err);
-      alert("Erro ao realizar a promoção. Verifique o console.");
+      alert("Erro ao realizar a promoção.");
     }
   }
 
@@ -745,21 +1408,21 @@
         datasets: [{
           label: 'Nota Final da Visita',
           data: dadosNotas,
-          borderColor: '#6E56CF',
-          backgroundColor: 'rgba(110, 86, 207, 0.1)',
+          borderColor: '#5B6418',
+          backgroundColor: 'rgba(91, 100, 24, 0.14)',
           borderWidth: 3,
           fill: true,
           tension: 0.3,
           pointRadius: 5,
-          pointBackgroundColor: '#6E56CF'
+          pointBackgroundColor: '#5B6418'
         }]
       },
       options: {
         responsive: true,
         plugins: { legend: { display: false } },
         scales: {
-          y: { min: 0, max: 5, ticks: { color: '#8B949E' }, grid: { color: '#30363D' } },
-          x: { ticks: { color: '#8B949E' }, grid: { color: '#30363D' } }
+          y: { min: 0, max: 5, ticks: { color: '#5F6748' }, grid: { color: '#D8DEC8' } },
+          x: { ticks: { color: '#5F6748' }, grid: { color: '#D8DEC8' } }
         }
       }
     });
@@ -777,16 +1440,17 @@
     }
 
     container.innerHTML = relatoriosParaExibir.map(r => {
-      const fotoHtml = r.fotoRede
-        ? `<img src="${r.fotoRede}" class="relatorio-foto" loading="lazy" alt="Foto" onclick="event.stopPropagation(); abrirFotoCheia('${r.fotoRede}')">`
-        : `<div class="relatorio-foto">📷</div>`;
+      const fotoSegura = r.fotoRede ? escapeHtml(r.fotoRede) : '';
+      const fotoHtml = fotoSegura
+        ? `<img src="${fotoSegura}" class="relatorio-foto" loading="lazy" alt="Foto" onclick="event.stopPropagation(); abrirFotoCheia('${fotoSegura}')">`
+        : `<div class="relatorio-foto">Foto</div>`;
       return `
-        <div class="relatorio-item" onclick="abrirDetalhesRelatorioLider('${r.id}')">
+        <div class="relatorio-item" onclick="abrirDetalhesRelatorioLider('${escapeHtml(r.id)}')">
           ${fotoHtml}
           <div class="relatorio-meta">
-            <div class="relatorio-data-hora">📅 ${r.dataEncontro || 'Data inf.'}</div>
-            <div class="relatorio-tema">${r.tema || 'Sem Tema'}</div>
-            <div class="relatorio-local">📍 ${r.local || 'Não inf.'}</div>
+            <div class="relatorio-data-hora">${escapeHtml(r.dataEncontro || 'Data inf.')}</div>
+            <div class="relatorio-tema">${escapeHtml(r.tema || 'Sem Tema')}</div>
+            <div class="relatorio-local">${escapeHtml(r.local || 'Não inf.')}</div>
           </div>
         </div>
       `;
@@ -803,16 +1467,18 @@
   function abrirDetalhesRelatorioLider(relId) {
     const r = relatoriosLiderCache.find(x => x.id === relId);
     if (!r) return;
-    const fotoDetalhe = r.fotoRede ? `<img src="${r.fotoRede}" onclick="abrirFotoCheia('${r.fotoRede}')" style="width:100%; max-height:220px; object-fit:cover; border-radius:8px; margin-bottom:12px; cursor:pointer;" title="Clique para ampliar a foto" alt="Foto da Rede">` : '<div style="background:var(--input-bg); padding:16px; text-align:center; border-radius:8px; margin-bottom:12px; color:var(--text-muted);">Sem foto cadastrada</div>';
+    const fotoDetalhe = r.fotoRede
+      ? `<img src="${escapeHtml(r.fotoRede)}" onclick="abrirFotoCheia('${escapeHtml(r.fotoRede)}')" style="width:100%; max-height:220px; object-fit:cover; border-radius:12px; margin-bottom:12px; cursor:pointer;" title="Clique para ampliar a foto" alt="Foto da Rede">`
+      : '<div style="background:var(--input-bg); padding:16px; text-align:center; border-radius:12px; margin-bottom:12px; color:var(--text-muted);">Sem foto cadastrada</div>';
     document.getElementById('conteudoDetalhesRelatorio').innerHTML = `
       ${fotoDetalhe}
-      <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Data/Horário:</strong> ${r.dataEncontro || '-'} às ${r.horario || '-'}</div>
-      <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Tema:</strong> ${r.tema || '-'}</div>
-      <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Local:</strong> ${r.local || '-'}</div>
-      <div style="margin-bottom:6px;"><strong style="color:var(--success)">Presentes:</strong> ${r.presentes || 'Nenhum'}</div>
-      <div style="margin-bottom:6px;"><strong style="color:var(--danger)">Faltantes:</strong> ${r.faltantes || 'Nenhum'}</div>
-      <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Visitantes:</strong> ${r.visitantes || 'Nenhum'}</div>
-      <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Resumo da Palavra:</strong> ${r.resumoPalavra || '-'}</div>
+      <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Data/Horário:</strong> ${escapeHtml(r.dataEncontro || '-')} às ${escapeHtml(r.horario || '-')}</div>
+      <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Tema:</strong> ${escapeHtml(r.tema || '-')}</div>
+      <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Local:</strong> ${escapeHtml(r.local || '-')}</div>
+      <div style="margin-bottom:6px;"><strong style="color:var(--success)">Presentes:</strong> ${escapeHtml(r.presentes || 'Nenhum')}</div>
+      <div style="margin-bottom:6px;"><strong style="color:var(--danger)">Faltantes:</strong> ${escapeHtml(r.faltantes || 'Nenhum')}</div>
+      <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Visitantes:</strong> ${escapeHtml(r.visitantes || 'Nenhum')}</div>
+      <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Resumo da Palavra:</strong> ${escapeHtml(r.resumoPalavra || '-')}</div>
     `;
     document.getElementById('modalRelatorioDetalhes').style.display = 'flex';
   }
@@ -823,16 +1489,16 @@
 
   async function apagarRede() {
     if (membrosCache.length > 0) {
-      alert(`⚠️ Não é possível apagar a rede "${nomeRedeAtiva}". Ela ainda possui ${membrosCache.length} membro(s) ativo(s) / líder(es) vinculados.`);
+      alert(`Não é possível apagar a rede "${nomeRedeAtiva}". Ela ainda possui ${membrosCache.length} membro(s) ativo(s) / líder(es) vinculados.`);
       return;
     }
-    if (!confirm(`⚠️ ATENÇÃO: Tem certeza absoluta que deseja apagar a rede "${nomeRedeAtiva}"?`)) return;
+    if (!confirm(`Tem certeza absoluta que deseja apagar a rede "${nomeRedeAtiva}"?`)) return;
     if (!confirm(`Confirmação final: Deseja realmente excluir permanentemente a rede "${nomeRedeAtiva}" do sistema?`)) return;
     document.getElementById('conteudoDetalhes').style.display = 'none';
     try {
       await db.collection('perfis_redes').doc(nomeRedeAtiva).delete();
       limparCacheRede();
-      alert(`✅ Rede "${nomeRedeAtiva}" apagada com sucesso!`);
+      alert(`Rede "${nomeRedeAtiva}" apagada com sucesso.`);
       voltarParaMacro();
     } catch (err) {
       console.error(err);
@@ -876,13 +1542,13 @@
         snapVisitas.forEach(docSnap => batch.update(docSnap.ref, { rede: novoNomeRede }));
         await batch.commit();
         limparCacheRede();
-        alert("✅ Perfil e nome da rede atualizados com sucesso!");
+        alert("Perfil e nome da rede atualizados com sucesso.");
         window.location.href = `supervisor_detalhes_rede.html?rede=${encodeURIComponent(novoNomeRede)}`;
         return;
       }
       await db.collection('perfis_redes').doc(nomeRedeAtiva).set(dadosAtualizados, { merge: true });
       limparCacheRede();
-      alert("✅ Perfil da rede atualizado com sucesso!");
+      alert("Perfil da rede atualizado com sucesso.");
       await carregarDadosCompletosRede();
     } catch (err) {
       console.error(err);
@@ -909,7 +1575,7 @@
       const supervisaoResponsavel = supervisorNome || sessionStorage.getItem('topo_sup_nome') || 'Supervisão Geral';
       await db.collection('membros').add({ nome, nascimento, sexo, whatsapp, categoria, rede: nomeRedeAtiva, ministerio: ministerioAtivo, supervisao: supervisaoResponsavel, status: 'ATIVO', criadoEm: new Date().toISOString() });
       limparCacheRede();
-      alert("✅ Membro cadastrado com sucesso!");
+      alert("Membro cadastrado com sucesso.");
       await carregarDadosCompletosRede();
     } catch (err) {
       console.error(err);
@@ -944,7 +1610,7 @@
       });
       await batch.commit();
       limparCacheRede();
-      alert("✅ Líder da rede atualizado com sucesso!");
+      alert("Líder da rede atualizado com sucesso.");
       await carregarDadosCompletosRede();
     } catch (err) {
       console.error(err);
@@ -988,10 +1654,10 @@
     if (!email) return alert("Preencha o e-mail do líder antes de reenviar o convite.");
     try {
       const resultado = await enviarConvitePrimeiroAcesso(email, false);
-      alert(resultado.tipo === 'criado' ? `✉️ Conta criada e convite enviado para ${nome} (${email})!` : `✉️ Convite de definição de senha reenviado para ${nome} (${email}).`);
+      alert(resultado.tipo === 'criado' ? `Conta criada e convite enviado para ${nome} (${email}).` : `Convite de definição de senha reenviado para ${nome} (${email}).`);
     } catch (err) {
       console.error("Erro ao reenviar convite:", err);
-      alert(`⚠️ Não foi possível enviar o convite: ${err.message || err}`);
+      alert(`Não foi possível enviar o convite: ${err.message || err}`);
     }
   }
 
@@ -1011,7 +1677,7 @@
     const ehLiderAgora = categoria === 'Líder';
     const emailMudou = email !== emailAntigo;
     if (eraLider && emailMudou) {
-      if (!confirm(`⚠️ ATENÇÃO REDOBRADA!\n\nAlterar o e-mail de acesso do líder "${nome}" de "${emailAntigo || 'Nenhum'}" para "${email || 'Nenhum'}"?`)) return;
+      if (!confirm(`Alterar o e-mail de acesso do líder "${nome}" de "${emailAntigo || 'Nenhum'}" para "${email || 'Nenhum'}"?`)) return;
     }
     fecharModalEdicao();
     try {
@@ -1020,13 +1686,13 @@
       if (ehLiderAgora && email && (emailMudou || !eraLider)) {
         try {
           const resultado = await enviarConvitePrimeiroAcesso(email, false);
-          if (resultado.ok) avisoConvite = resultado.tipo === 'existente' ? `\n✉️ Link de definição/redefinição de senha enviado para ${email}.` : `\n✉️ Convite de primeiro acesso enviado para ${email}!`;
+          if (resultado.ok) avisoConvite = resultado.tipo === 'existente' ? `\nLink de definição/redefinição de senha enviado para ${email}.` : `\nConvite de primeiro acesso enviado para ${email}.`;
         } catch (authErr) {
-          avisoConvite = `\n⚠️ Membro salvo, mas houve erro ao enviar o e-mail: ${authErr.message || authErr}`;
+          avisoConvite = `\nMembro salvo, mas houve erro ao enviar o e-mail: ${authErr.message || authErr}`;
         }
       }
       limparCacheRede();
-      alert(`✅ Membro atualizado com sucesso!${avisoConvite}`);
+      alert(`Membro atualizado com sucesso.${avisoConvite}`);
       await carregarDadosCompletosRede();
     } catch (err) {
       console.error(err);
@@ -1039,7 +1705,7 @@
     try {
       await db.collection('membros').doc(membroId).update({ status: 'INATIVO' });
       limparCacheRede();
-      alert(`✅ ${nome} removido(a) com sucesso.`);
+      alert(`${nome} removido(a) com sucesso.`);
       await carregarDadosCompletosRede();
     } catch (err) {
       console.error(err);
@@ -1069,7 +1735,7 @@
       let disponiveis = 0;
       for (const [redeNome, sexoLider] of Object.entries(redesComLiderSexo)) {
         if (!membroSexo || sexoLider === '' || sexoLider === membroSexo) {
-          select.innerHTML += `<option value="${redeNome}">${redeNome} ${sexoLider ? '(' + sexoLider + ')' : ''}</option>`;
+          select.innerHTML += `<option value="${escapeHtml(redeNome)}">${escapeHtml(redeNome)} ${sexoLider ? '(' + escapeHtml(sexoLider) + ')' : ''}</option>`;
           disponiveis++;
         }
       }
@@ -1089,7 +1755,7 @@
     try {
       await db.collection('membros').doc(membroId).update({ rede: novaRede });
       limparCacheRede();
-      alert("✅ Membro transferido com sucesso!");
+      alert("Membro transferido com sucesso.");
       await carregarDadosCompletosRede();
     } catch (err) {
       console.error(err);
