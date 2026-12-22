@@ -35,8 +35,6 @@
 
     .btn { background-color: var(--primary); color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; width: 100%; margin-top: 10px; transition: 0.2s; }
     .btn:hover { background-color: var(--primary-hover); }
-    .btn-secondary { background-color: #21262D; border: 1px solid var(--card-border); margin-top: 8px; }
-    .btn-secondary:hover { background-color: #30363D; }
     .msg-box { padding: 10px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; display: none; text-align: left; line-height: 1.4; }
     .error-msg { background: rgba(229, 83, 75, 0.15); color: var(--danger); border: 1px solid rgba(229, 83, 75, 0.3); }
     .success-msg { background: rgba(35, 209, 96, 0.15); color: var(--success); border: 1px solid rgba(35, 209, 96, 0.3); }
@@ -77,35 +75,7 @@
     <button type="submit" class="btn" id="btnLogin">Entrar</button>
   </form>
 
-  <!-- Formulário de Primeiro Acesso (Oculto por padrão) -->
-  <form id="formPrimeiroAcesso" onsubmit="ativarPrimeiroAcesso(event)" style="display: none;">
-    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 14px; text-align: left;">
-      Informe o seu e-mail cadastrado e defina a senha que deseja usar a partir de agora:
-    </p>
-    <div class="form-group">
-      <label>Seu E-mail Cadastrado</label>
-      <input type="email" id="inputPrimeiroEmail" placeholder="seu.email@exemplo.com" required>
-    </div>
-    <div class="form-group">
-      <label>Criar Nova Senha</label>
-      <div class="input-wrapper">
-        <input type="password" id="inputPrimeiroSenha" placeholder="Mínimo de 6 caracteres" minlength="6" required>
-        <button type="button" class="btn-toggle-senha" onclick="toggleSenha('inputPrimeiroSenha', this)">👁️</button>
-      </div>
-    </div>
-    <div class="form-group">
-      <label>Confirmar Nova Senha</label>
-      <div class="input-wrapper">
-        <input type="password" id="inputPrimeiroSenhaConf" placeholder="Repita a senha criada" minlength="6" required>
-        <button type="button" class="btn-toggle-senha" onclick="toggleSenha('inputPrimeiroSenhaConf', this)">👁️</button>
-      </div>
-    </div>
-    <button type="submit" class="btn" id="btnPrimeiroAcesso">Cadastrar Senha e Entrar</button>
-    <button type="button" class="btn btn-secondary" onclick="alternarTela('login')">Voltar ao Login</button>
-  </form>
-
   <div class="links-container" id="linksContainer">
-    <a class="link-ajuda" onclick="alternarTela('primeiroAcesso')">✨ É seu primeiro acesso? Crie sua senha aqui</a>
     <a class="link-ajuda" onclick="esqueciSenha()">🔄 Esqueceu sua senha? Clique aqui</a>
   </div>
 </div>
@@ -140,19 +110,6 @@
     box.className = `msg-box ${tipo === 'sucesso' ? 'success-msg' : 'error-msg'}`;
     box.innerText = texto;
     box.style.display = 'block';
-  }
-
-  function alternarTela(tela) {
-    document.getElementById('msgBox').style.display = 'none';
-    if (tela === 'primeiroAcesso') {
-      document.getElementById('formLogin').style.display = 'none';
-      document.getElementById('linksContainer').style.display = 'none';
-      document.getElementById('formPrimeiroAcesso').style.display = 'block';
-    } else {
-      document.getElementById('formLogin').style.display = 'block';
-      document.getElementById('linksContainer').style.display = 'flex';
-      document.getElementById('formPrimeiroAcesso').style.display = 'none';
-    }
   }
 
   // Função para ver/ocultar senha (olhinho)
@@ -245,66 +202,6 @@
     }
   }
 
-  async function ativarPrimeiroAcesso(e) {
-    e.preventDefault();
-    const emailInput = document.getElementById('inputPrimeiroEmail').value.trim().toLowerCase();
-    const senha = document.getElementById('inputPrimeiroSenha').value;
-    const senhaConf = document.getElementById('inputPrimeiroSenhaConf').value;
-    const btn = document.getElementById('btnPrimeiroAcesso');
-
-    document.getElementById('msgBox').style.display = 'none';
-
-    if (senha !== senhaConf) {
-      mostrarMensagem("As senhas digitadas não conferem. Por favor, verifique.", 'erro');
-      return;
-    }
-
-    btn.disabled = true;
-    btn.innerText = "Verificando cadastro...";
-
-    try {
-      const snapshot = await db.collection('membros').get();
-      let membroEncontrado = false;
-
-      snapshot.forEach(doc => {
-        const data = doc.data();
-        const emailBanco = data.email ? data.email.trim().toLowerCase() : '';
-        const catRaw = data.categoria ? data.categoria.trim().toLowerCase() : '';
-        const catLimpa = catRaw.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-        if (emailBanco === emailInput && data.status !== 'INATIVO') {
-          if (catLimpa === 'coordenador' || catLimpa === 'supervisor' || catLimpa === 'lider') {
-            membroEncontrado = true;
-          }
-        }
-      });
-
-      if (!membroEncontrado && emailInput !== EMAIL_MASTER) {
-        throw new Error("Este e-mail não foi encontrado na base de dados ou não pertence a uma liderança cadastrada.");
-      }
-
-      btn.innerText = "Criando senha...";
-      const userCredential = await auth.createUserWithEmailAndPassword(emailInput, senha);
-      
-      mostrarMensagem("✅ Senha cadastrada com sucesso! Redirecionando...", 'sucesso');
-      setTimeout(async () => {
-        await validarPermissaoRedirecionar(userCredential.user.email);
-      }, 1000);
-
-    } catch (err) {
-      console.error(err);
-      let msg = "Erro ao configurar a senha.";
-      if (err.code === 'auth/email-already-in-use') {
-        msg = "Este e-mail já possui uma senha cadastrada. Utilize a opção 'Esqueceu sua senha' na tela anterior.";
-      } else if (err.message) {
-        msg = err.message;
-      }
-      mostrarMensagem(msg, 'erro');
-      btn.disabled = false;
-      btn.innerText = "Cadastrar Senha e Entrar";
-    }
-  }
-
   async function esqueciSenha() {
     const email = document.getElementById('inputEmail').value.trim().toLowerCase();
     if (!email) {
@@ -315,7 +212,7 @@
     try {
       await auth.sendPasswordResetEmail(email);
       mostrarMensagem(
-        "✅ Se este e-mail tiver conta ativa no sistema, o link de redefinição foi enviado. Verifique a Caixa de Entrada e a pasta de Spam/Lixo Eletrônico. Caso ainda não tenha criado senha, use 'É seu primeiro acesso?'.",
+        "✅ Se este e-mail tiver conta ativa no sistema, o link de redefinição foi enviado. Verifique a Caixa de Entrada e a pasta de Spam/Lixo Eletrônico.",
         'sucesso'
       );
     } catch (err) {
@@ -323,7 +220,7 @@
       let msg = "Não foi possível enviar o e-mail de redefinição.";
       
       if (err.code === 'auth/user-not-found') {
-        msg = "Este e-mail ainda não possui conta de acesso ativa. Clique em 'É seu primeiro acesso?' logo abaixo para cadastrar sua senha.";
+        msg = "Este e-mail ainda não possui conta de acesso ativa. Solicite o envio do convite ao seu Supervisor.";
       } else if (err.code === 'auth/invalid-email') {
         msg = "O formato do e-mail digitado é inválido.";
       } else if (err.code === 'auth/too-many-requests') {
