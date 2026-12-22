@@ -6,33 +6,176 @@
   <title>Simulador Dinâmico de Perfis - Gestão de Redes</title>
   <style>
     :root {
-      --bg: #0D0F12;
-      --card-bg: #161B22;
-      --card-border: #30363D;
-      --input-bg: #0D1117;
-      --text: #F0F6FC;
-      --text-muted: #8B949E;
-      --primary: #6E56CF;
-      --primary-hover: #5B45B0;
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 24px 12px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-    .container { max-width: 520px; width: 100%; background: var(--card-bg); padding: 32px; border-radius: 16px; border: 1px solid var(--card-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
-    
-    .header { text-align: center; margin-bottom: 24px; }
-    .header h1 { font-size: 1.5rem; font-weight: 700; margin-top: 6px; }
-    .badge-topo { display: inline-block; background: var(--primary); color: #FFF; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-    .form-group { margin-bottom: 16px; text-align: left; }
-    label { display: block; font-weight: 500; font-size: 0.82rem; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase; }
-    select { width: 100%; padding: 12px 14px; background-color: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; font-size: 0.95rem; color: var(--text); outline: none; }
-    select:focus { border-color: var(--primary); }
-    select option { background-color: var(--card-bg); color: var(--text); }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 14px;
+    }
 
-    .btn { background-color: var(--primary); color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; width: 100%; margin-top: 10px; transition: 0.2s; }
-    .btn:hover { background-color: var(--primary-hover); }
+    .page-shell {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .logo-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    .container {
+      width: 100%;
+      background: var(--card-bg);
+      padding: 26px 22px;
+      border-radius: 18px;
+      border: 1px solid var(--card-border);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .badge-topo {
+      display: inline-block;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .header p {
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      margin-top: 6px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.74rem;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-size: 0.94rem;
+      color: var(--text);
+      outline: none;
+      transition: 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--primary);
+      background-color: var(--card-bg);
+    }
+
+    select option {
+      background-color: var(--card-bg);
+      color: var(--text);
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.98rem;
+      width: 100%;
+      margin-top: 8px;
+      transition: 0.2s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .status-note {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
   </style>
+  <link rel="stylesheet" href="tema-redes.css?v=2">
 
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -40,43 +183,53 @@
 </head>
 <body>
 
-<div class="container">
-  <div class="header">
-    <span class="badge-topo">MODO DE TESTE / SIMULADOR</span>
-    <h1>🧭 Simulador Dinâmico</h1>
-    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;">Selecione o perfil real diretamente do banco de dados.</p>
-  </div>
+<main class="page-shell">
+  <header class="top-bar">
+    <div class="brand-pill">
+      <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+      <span>IF Tejipió • Ambiente de Teste</span>
+    </div>
+  </header>
 
-  <form onsubmit="entrarComo(event)">
-    <div class="form-group">
-      <label>1. Ministério</label>
-      <select id="selectMinisterio" onchange="atualizarOpcoes()" required>
-        <option value="TOPO">Ministério TOPO</option>
-        <option value="ELAS">Ministério Elas</option>
-        <option value="ELES">Ministério Eles</option>
-      </select>
+  <section class="container">
+    <div class="header">
+      <span class="badge-topo">Modo de Teste / Simulador</span>
+      <h1>Simulador Dinâmico</h1>
+      <p>Selecione o perfil real diretamente do banco de dados.</p>
     </div>
 
-    <div class="form-group">
-      <label>2. Tipo de Perfil</label>
-      <select id="selectPerfil" onchange="atualizarOpcoes()" required>
-        <option value="">Selecione...</option>
-        <option value="Coordenador">Coordenador (Acesso Total)</option>
-        <option value="Supervisor">Supervisor(a)</option>
-        <option value="Lider">Líder de Rede</option>
-      </select>
-    </div>
+    <form onsubmit="entrarComo(event)">
+      <div class="form-group">
+        <label for="selectMinisterio">1. Ministério</label>
+        <select id="selectMinisterio" onchange="atualizarOpcoes()" required>
+          <option value="TOPO">Ministério TOPO</option>
+          <option value="ELAS">Ministério Elas</option>
+          <option value="ELES">Ministério Eles</option>
+        </select>
+      </div>
 
-    <div class="form-group" id="grupoEntidade" style="display: none;">
-      <label id="labelEntidade">3. Selecione a Pessoa</label>
-      <select id="selectEntidade">
-        <option value="">Primeiro selecione o perfil...</option>
-      </select>
-    </div>
+      <div class="form-group">
+        <label for="selectPerfil">2. Tipo de Perfil</label>
+        <select id="selectPerfil" onchange="atualizarOpcoes()" required>
+          <option value="">Selecione...</option>
+          <option value="Coordenador">Coordenador (Acesso Total)</option>
+          <option value="Supervisor">Supervisor(a)</option>
+          <option value="Lider">Líder de Rede</option>
+        </select>
+      </div>
 
-    <button type="submit" class="btn" id="btnEntrar">Acessar Sistema</button>
-  </form>
-</div>
+      <div class="form-group" id="grupoEntidade" style="display: none;">
+        <label id="labelEntidade" for="selectEntidade">3. Selecione a Pessoa</label>
+        <select id="selectEntidade">
+          <option value="">Primeiro selecione o perfil...</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn" id="btnEntrar" disabled>Carregando perfis...</button>
+      <p class="status-note" id="statusBanco">Sincronizando membros ativos...</p>
+    </form>
+  </section>
+</main>
 
 <script>
   const firebaseConfig = {
@@ -95,6 +248,9 @@
   let dadosMembros = [];
 
   document.addEventListener("DOMContentLoaded", async () => {
+    const btn = document.getElementById('btnEntrar');
+    const statusEl = document.getElementById('statusBanco');
+
     try {
       const snapshot = await db.collection('membros').get();
       dadosMembros = [];
@@ -104,8 +260,12 @@
           dadosMembros.push({ id: doc.id, ...d });
         }
       });
+      btn.disabled = false;
+      btn.innerText = "Acessar Sistema";
+      statusEl.innerText = `${dadosMembros.length} membros ativos carregados.`;
     } catch (err) {
       console.error("Erro ao carregar dados do Firebase:", err);
+      statusEl.innerText = "Falha ao carregar dados do banco.";
       alert("Erro ao carregar dados do banco.");
     }
   });
@@ -125,7 +285,6 @@
 
     grupoEntidade.style.display = 'block';
     selectEntidade.required = true;
-    selectEntidade.innerHTML = '<option value="">Carregando...</option>';
 
     let filtrados = [];
 
@@ -158,12 +317,14 @@
     }
 
     selectEntidade.innerHTML = '<option value="">Selecione...</option>';
-    filtrados.sort((a, b) => (a.nome || '').localeCompare(b.nome || '')).forEach(m => {
-      const opt = document.createElement('option');
-      opt.value = JSON.stringify({ nome: m.nome, rede: m.rede, supervisao: m.supervisao });
-      opt.textContent = perfil === 'Lider' ? `${m.nome} (Rede: ${m.rede || 'Geral'})` : m.nome;
-      selectEntidade.appendChild(opt);
-    });
+    filtrados
+      .sort((a, b) => (a.nome || '').localeCompare(b.nome || '', 'pt-BR'))
+      .forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = JSON.stringify({ nome: m.nome, rede: m.rede, supervisao: m.supervisao });
+        opt.textContent = perfil === 'Lider' ? `${m.nome} (Rede: ${m.rede || 'Geral'})` : m.nome;
+        selectEntidade.appendChild(opt);
+      });
   }
 
   function entrarComo(e) {
@@ -182,13 +343,11 @@
       sessionStorage.setItem('topo_coord_logado', 'true');
       sessionStorage.setItem('topo_coord_nome', dados.nome);
       window.location.href = 'coordenador_menu.html';
-    } 
-    else if (perfil === 'Supervisor') {
+    } else if (perfil === 'Supervisor') {
       sessionStorage.setItem('topo_sup_nome', dados.nome);
       sessionStorage.setItem('topo_sup_responsavel', 'Supervisor(a) do Ministério');
       window.location.href = 'supervisor_menu.html';
-    } 
-    else if (perfil === 'Lider') {
+    } else if (perfil === 'Lider') {
       sessionStorage.setItem('topo_rede', dados.rede || 'Rede Geral');
       sessionStorage.setItem('topo_supervisao', dados.supervisao || 'Supervisão Geral');
       sessionStorage.setItem('topo_lider', dados.nome);
