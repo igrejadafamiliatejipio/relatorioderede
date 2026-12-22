@@ -22,6 +22,7 @@
     .container { max-width: 420px; width: 100%; background: var(--card-bg); padding: 32px; border-radius: 16px; border: 1px solid var(--card-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); text-align: center; }
     .header { margin-bottom: 24px; }
     .header h1 { font-size: 1.5rem; font-weight: 700; margin-top: 6px; }
+    .header p { color: var(--text-muted); font-size: 0.85rem; margin-top: 6px; }
     .badge-topo { display: inline-block; background: var(--primary); color: #FFF; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
     .form-group { margin-bottom: 16px; text-align: left; }
     label { display: block; font-weight: 500; font-size: 0.82rem; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase; }
@@ -42,6 +43,7 @@
     .link-ajuda { font-size: 0.82rem; color: var(--text-muted); text-decoration: none; cursor: pointer; }
     .link-ajuda:hover { color: var(--primary); text-decoration: underline; }
   </style>
+  <link rel="stylesheet" href="tema-redes.css?v=1">
 
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -54,12 +56,11 @@
   <div class="header">
     <span class="badge-topo">IGREJA DA FAMÍLIA - TEJIPIÓ</span>
     <h1>🔐 Acesso ao Sistema</h1>
-    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;">Entre com suas credenciais de Líder, Supervisor ou Coordenador.</p>
+    <p>Entre com suas credenciais de Líder, Supervisor ou Coordenador.</p>
   </div>
 
   <div id="msgBox" class="msg-box"></div>
 
-  <!-- Formulário de Login -->
   <form id="formLogin" onsubmit="realizarLogin(event)">
     <div class="form-group">
       <label>E-mail</label>
@@ -95,7 +96,7 @@
   const auth = firebase.auth();
   const db = firebase.firestore();
 
-  db.enablePersistence().catch(function(err) {
+  db.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
     if (err.code == 'failed-precondition') {
       console.log("Múltiplas abas abertas, persistência falhou.");
     } else if (err.code == 'unimplemented') {
@@ -103,7 +104,7 @@
     }
   });
 
-  const EMAIL_MASTER = "seu-email-master@exemplo.com"; 
+  const EMAIL_MASTER = "seu-email-master@exemplo.com";
 
   function mostrarMensagem(texto, tipo = 'erro') {
     const box = document.getElementById('msgBox');
@@ -112,7 +113,6 @@
     box.style.display = 'block';
   }
 
-  // Função para ver/ocultar senha (olhinho)
   function toggleSenha(inputId, btnEl) {
     const input = document.getElementById(inputId);
     if (input.type === 'password') {
@@ -124,8 +124,37 @@
     }
   }
 
+  function limparSessaoTopo() {
+    ['topo_ministerio', 'topo_coord_logado', 'topo_coord_nome', 'topo_sup_nome', 'topo_sup_responsavel', 'topo_rede', 'topo_supervisao', 'topo_lider']
+      .forEach(k => sessionStorage.removeItem(k));
+  }
+
+  async function buscarMembroPorEmail(userEmail) {
+    const alvo = (userEmail || '').trim().toLowerCase();
+
+    // 1. Consulta direta (mais rápida)
+    const snapDireto = await db.collection('membros').where('email', '==', alvo).get();
+    let encontrado = null;
+    snapDireto.forEach(doc => {
+      const d = doc.data();
+      if (d.status !== 'INATIVO') encontrado = d;
+    });
+    if (encontrado) return encontrado;
+
+    // 2. Fallback caso o e-mail no banco tenha maiúsculas ou espaços extras
+    const snapGeral = await db.collection('membros').get();
+    snapGeral.forEach(doc => {
+      const d = doc.data();
+      const emailBanco = d.email ? d.email.trim().toLowerCase() : '';
+      if (emailBanco === alvo && d.status !== 'INATIVO') {
+        encontrado = d;
+      }
+    });
+    return encontrado;
+  }
+
   async function validarPermissaoRedirecionar(userEmail) {
-    sessionStorage.clear();
+    limparSessaoTopo();
 
     if (userEmail === EMAIL_MASTER) {
       sessionStorage.setItem('topo_ministerio', 'TOPO');
@@ -135,17 +164,7 @@
       return;
     }
 
-    const snapshot = await db.collection('membros').get();
-    let membroDoc = null;
-
-    snapshot.forEach(doc => {
-      const data = doc.data();
-      const emailBanco = data.email ? data.email.trim().toLowerCase() : '';
-      if (emailBanco === userEmail.toLowerCase() && data.status !== 'INATIVO') {
-        membroDoc = data;
-      }
-    });
-
+    const membroDoc = await buscarMembroPorEmail(userEmail);
     if (!membroDoc) {
       throw new Error("Este e-mail não está vinculado a nenhum membro ativo no sistema.");
     }
@@ -160,19 +179,16 @@
       sessionStorage.setItem('topo_coord_nome', membroDoc.nome);
       sessionStorage.setItem('topo_coord_logado', 'true');
       window.location.href = 'coordenador_menu.html';
-    }
-    else if (categoriaLimpa === 'supervisor') {
+    } else if (categoriaLimpa === 'supervisor') {
       sessionStorage.setItem('topo_sup_nome', membroDoc.nome);
       sessionStorage.setItem('topo_sup_responsavel', 'Supervisor(a)');
       window.location.href = 'supervisor_menu.html';
-    } 
-    else if (categoriaLimpa === 'lider') {
+    } else if (categoriaLimpa === 'lider') {
       sessionStorage.setItem('topo_rede', membroDoc.rede || 'Rede Geral');
       sessionStorage.setItem('topo_supervisao', membroDoc.supervisao || membroDoc.nome);
       sessionStorage.setItem('topo_lider', membroDoc.nome);
       window.location.href = 'lider.html';
-    } 
-    else {
+    } else {
       throw new Error("Acesso negado. Apenas Líderes, Supervisores e Coordenadores podem acessar o sistema.");
     }
   }
@@ -195,7 +211,7 @@
       let msg = "E-mail ou senha incorretos.";
       if (err.code === 'auth/invalid-credential') msg = "E-mail ou senha incorretos.";
       else if (err.message) msg = err.message;
-      
+
       mostrarMensagem(msg, 'erro');
       btn.disabled = false;
       btn.innerText = "Entrar";
@@ -218,7 +234,6 @@
     } catch (err) {
       console.error(err);
       let msg = "Não foi possível enviar o e-mail de redefinição.";
-      
       if (err.code === 'auth/user-not-found') {
         msg = "Este e-mail ainda não possui conta de acesso ativa. Solicite o envio do convite ao seu Supervisor.";
       } else if (err.code === 'auth/invalid-email') {
@@ -228,7 +243,6 @@
       } else if (err.message) {
         msg = err.message;
       }
-      
       mostrarMensagem(msg, 'erro');
     }
   }
