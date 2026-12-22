@@ -6,115 +6,567 @@
   <title>Painel Macro do Coordenador - Ministério</title>
   <style>
     :root {
-      --bg: #0D0F12; --card-bg: #161B22; --card-border: #30363D;
-      --input-bg: #0D1117; --text: #F0F6FC; --text-muted: #8B949E;
-      --primary: #6E56CF; --primary-hover: #5B45B0;
-      --success: #23D160; --warning: #E3B341; --danger: #E5534B; --info: #388BFD;
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --success: #2F7D3E;
+      --warning: #A67C00;
+      --danger: #B83A35;
+      --info: #3A6B5C;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 16px 8px; display: flex; justify-content: center; min-height: 100vh; }
-    .container { max-width: 960px; width: 100%; background: var(--card-bg); padding: 20px; border-radius: 16px; border: 1px solid var(--card-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
-    
-    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
-    .btn-voltar { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-voltar:hover { background: #30363D; }
-    
-    .header { text-align: center; margin-bottom: 20px; }
-    .header h1 { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
-    .badge-topo { display: inline-block; background: var(--primary); color: #FFF; padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase; }
 
-    /* Métricas Responsivas */
-    .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
-    .metric-card { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 8px; text-align: center; }
-    .metric-card h4 { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
-    .metric-card .value { font-size: 1.2rem; font-weight: 800; color: var(--text); }
-    
-    .section-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    
-    /* Sanfona */
-    .sanfona-box { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
-    .sanfona-header { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; font-size: 0.95rem; font-weight: 600; color: var(--text); gap: 8px; }
-    .sanfona-header:hover { background: rgba(255,255,255,0.02); }
-    .sanfona-conteudo { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease-out; padding: 0 14px; background: var(--card-bg); border-top: 0px solid var(--card-border); }
-    .sanfona-box.ativo .sanfona-conteudo { max-height: 1500px; padding: 14px; border-top: 1px solid var(--card-border); overflow-y: auto; }
-    .seta-sanfona { transition: transform 0.3s; font-size: 0.75rem; color: var(--text-muted); flex-shrink: 0; }
-    .sanfona-box.ativo .seta-sanfona { transform: rotate(180deg); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Topo editorial */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-voltar {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .btn-voltar:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px 4px 6px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .logo-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    /* Cabeçalho */
+    .hero-header {
+      padding: 2px 2px 0;
+    }
+
+    .badge-topo {
+      display: inline-block;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero-header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    /* Métricas Responsivas (todos os 11 indicadores) */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .metric-card h4 {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .metric-card .value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .section-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
 
     /* Tabelas */
-    .table-container { width: 100%; overflow-x: auto; margin-bottom: 10px; border: 1px solid var(--card-border); border-radius: 10px; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; white-space: nowrap; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--card-border); }
-    th { background: var(--input-bg); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
-    tr:last-child td { border-bottom: none; }
-    
-    .tag { font-size: 0.7rem; padding: 2px 6px; border-radius: 12px; font-weight: 600; display: inline-block; }
-    .tag-green { background: rgba(35, 209, 96, 0.2); color: var(--success); border: 1px solid rgba(35, 209, 96, 0.4); }
-    .tag-yellow { background: rgba(227, 179, 65, 0.2); color: var(--warning); border: 1px solid rgba(227, 179, 65, 0.4); }
-    .tag-blue { background: rgba(56, 139, 253, 0.2); color: var(--info); border: 1px solid rgba(56, 139, 253, 0.3); }
-    
-    .btn-whats { background: #23D160; color: #000; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-    .btn-detalhes-sup { background: rgba(110, 86, 207, 0.2); color: #A58BFF; border: 1px solid rgba(110, 86, 207, 0.4); padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap; }
-    .btn-detalhes-sup:hover { background: var(--primary); color: #FFF; }
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 12px;
+    }
 
-    /* Botão Transferir Super Compacto */
-    .btn-transferir-mini { background: rgba(56, 139, 253, 0.15); color: var(--info); border: 1px solid rgba(56, 139, 253, 0.3); padding: 3px 6px; border-radius: 4px; font-size: 0.65rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; transition: 0.2s; }
-    .btn-transferir-mini:hover { background: var(--info); color: #FFF; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th {
+      background: var(--sage-soft);
+      color: var(--text);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .tag-green {
+      background: rgba(47, 125, 62, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(47, 125, 62, 0.28);
+    }
+
+    .tag-yellow {
+      background: rgba(166, 124, 0, 0.12);
+      color: var(--warning);
+      border: 1px solid rgba(166, 124, 0, 0.28);
+    }
+
+    .tag-blue {
+      background: rgba(58, 107, 92, 0.12);
+      color: var(--info);
+      border: 1px solid rgba(58, 107, 92, 0.28);
+    }
+
+    /* Árvore de Supervisão inline */
+    .tree-toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .tree-count-pill {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .supervisao-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .supervisao-header {
+      padding: 12px 14px;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: 0.15s;
+    }
+
+    .supervisao-header:hover {
+      background: var(--input-bg);
+    }
+
+    .sup-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sup-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sup-meta {
+      min-width: 0;
+    }
+
+    .sup-meta strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sup-meta small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .sup-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-detalhes-sup {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-detalhes-sup:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .seta-sanfona {
+      transition: transform 0.25s;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 4px;
+    }
+
+    .supervisao-card.ativo .seta-sanfona {
+      transform: rotate(180deg);
+    }
+
+    .redes-list {
+      padding: 0 14px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+      background: var(--input-bg);
+      border-top: 0 solid var(--card-border);
+    }
+
+    .supervisao-card.ativo .redes-list {
+      max-height: 1200px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--card-border);
+      overflow-y: auto;
+    }
+
+    .rede-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border: 1px solid var(--card-border);
+      border-left: 3px solid rgba(91, 100, 24, 0.45);
+      font-size: 0.85rem;
+      background: var(--card-bg);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .rede-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .btn-transferir-mini {
+      background: var(--input-bg);
+      color: var(--info);
+      border: 1px solid rgba(58, 107, 92, 0.32);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-transferir-mini:hover {
+      background: var(--info);
+      color: #FFFFFF;
+    }
 
     /* Modal de Transferência */
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.75); display: flex; align-items: center; justify-content: center; z-index: 1000; display: none; }
-    .modal-box { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 24px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-    .modal-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: var(--text); display: flex; align-items: center; gap: 6px; }
-    .modal-desc { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.4; }
-    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
-    .btn-modal-cancel { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; }
-    .btn-modal-cancel:hover { background: #30363D; }
-    .btn-modal-confirm { background: var(--primary); color: #FFF; border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-    .btn-modal-confirm:hover { background: var(--primary-hover); }
-    .modal-select { width: 100%; padding: 10px 12px; background-color: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; font-size: 0.9rem; color: var(--text); outline: none; }
-    .modal-select:focus { border-color: var(--primary); }
-    .modal-select option { background-color: var(--card-bg); color: var(--text); }
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(36, 41, 18, 0.50);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
 
-    /* Cards da Árvore de Supervisão */
-    .supervisao-card { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
-    .supervisao-header { padding: 12px 14px; cursor: pointer; user-select: none; }
-    .supervisao-header:hover { background: rgba(255,255,255,0.02); }
-    
-    .redes-list { padding: 0 12px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease-out; background: var(--card-bg); border-top: 0px solid var(--card-border); }
-    .supervisao-card.ativo .redes-list { max-height: 1000px; padding: 12px; border-top: 1px solid var(--card-border); overflow-y: auto; }
-    
-    .rede-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--card-border); font-size: 0.85rem; background: rgba(255,255,255,0.01); border-radius: 8px; margin-bottom: 6px; gap: 6px; }
-    .rede-item:last-child { margin-bottom: 0; }
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 22px;
+      width: 100%;
+      max-width: 420px;
+    }
 
-    .loading-box { text-align: center; padding: 40px; color: var(--text-muted); }
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
 
-    @media (max-width: 650px) { 
-      body { padding: 8px 4px; }
-      .container { padding: 14px; border-radius: 12px; }
-      .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
-      .header h1 { font-size: 1.3rem; }
+    .modal-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .modal-select {
+      width: 100%;
+      padding: 11px 12px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .btn-modal-cancel {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm:hover {
+      background: var(--primary-hover);
+    }
+
+    .loading-box {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+    }
+
+    @media (max-width: 650px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .hero-header h1 {
+        font-size: 1.45rem;
+      }
+
+      .sup-actions {
+        gap: 4px;
+      }
+
+      .btn-detalhes-sup {
+        padding: 5px 9px;
+        font-size: 0.7rem;
+      }
     }
   </style>
+  <link rel="stylesheet" href="tema-redes.css?v=1">
+
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<div class="container">
-  <div class="top-nav">
-    <a href="coordenador_menu.html" class="btn-voltar">← Voltar ao Menu</a>
-    <span id="labelCoordenadorLogado" style="font-size: 0.8rem; color: var(--text-muted);"></span>
-  </div>
 
-  <div class="header">
-    <span class="badge-topo" id="badgeMinisterioMacro">PAINEL MACRO - COORDENAÇÃO</span>
+<main class="page-shell">
+  <header class="top-bar">
+    <a href="coordenador_menu.html" class="btn-voltar">← Voltar ao Menu</a>
+    <div class="brand-pill">
+      <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+      <span id="labelCoordenadorLogado"></span>
+    </div>
+  </header>
+
+  <section class="hero-header">
+    <span class="badge-topo" id="badgeMinisterioMacro">PAINEL MACRO • COORDENAÇÃO</span>
     <h1>Raio-X do Ministério</h1>
-  </div>
+  </section>
 
   <div id="painelMacroCoord" style="display: none;">
-    <!-- MÉTRICAS DO MINISTÉRIO -->
-    <div class="metrics-grid">
+    <!-- 11 MÉTRICAS DO MINISTÉRIO -->
+    <section class="metrics-grid">
       <div class="metric-card"><h4>Total de Redes</h4><div class="value" id="mTotalRedes">0</div></div>
-      <div class="metric-card" id="cardRedesMF" style="display: none;"><h4>Redes (Homens / Mulheres)</h4><div class="value" id="mRedesMF" style="font-size: 1rem;">0 / 0</div></div>
-      <div class="metric-card" id="cardMembrosMF" style="display: none;"><h4>Membros (Homens / Mulheres)</h4><div class="value" id="mMembrosMF" style="font-size: 1rem;">0 / 0</div></div>
+      <div class="metric-card" id="cardRedesMF" style="display: none;"><h4>Redes (Homens / Mulheres)</h4><div class="value" id="mRedesMF" style="font-size: 1.05rem;">0 / 0</div></div>
+      <div class="metric-card" id="cardMembrosMF" style="display: none;"><h4>Membros (Homens / Mulheres)</h4><div class="value" id="mMembrosMF" style="font-size: 1.05rem;">0 / 0</div></div>
       <div class="metric-card"><h4>Total Membros</h4><div class="value" id="mTotalMembros">0</div></div>
       <div class="metric-card"><h4>Total Base (c/ Líder/Sup)</h4><div class="value" id="mTotalBase" style="color: var(--info);">0</div></div>
       <div class="metric-card"><h4>Batizados</h4><div class="value" id="mBatizados" style="color: var(--success);">0</div></div>
@@ -123,65 +575,62 @@
       <div class="metric-card"><h4>Redes Oficiais</h4><div class="value" id="mRedesOficiais" style="color: var(--success);">0</div></div>
       <div class="metric-card"><h4>Redes Informais</h4><div class="value" id="mRedesInformais" style="color: var(--warning);">0</div></div>
       <div class="metric-card"><h4>Total Supervisores</h4><div class="value" id="mTotalSupervisores">0</div></div>
-    </div>
+    </section>
 
     <!-- RAIO-X DOS SUPERVISORES -->
-    <div class="section-title">📊 Raio-X dos Supervisores</div>
-    <div class="table-container">
-      <table>
-        <thead>
-          <tr>
-            <th>Supervisão</th>
-            <th>Total Redes</th>
-            <th>Membros</th>
-            <th>Base (c/ Líder)</th>
-            <th>Batizados</th>
-            <th>Não Batizados</th>
-            <th>Batiz. (Não Base)</th>
-          </tr>
-        </thead>
-        <tbody id="tabelaSupervisoresBody"></tbody>
-      </table>
-    </div>
+    <section>
+      <div class="section-row">
+        <div class="section-title">Raio-X dos Supervisores</div>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Supervisão</th>
+              <th>Total Redes</th>
+              <th>Membros</th>
+              <th>Base (c/ Líder)</th>
+              <th>Batizados</th>
+              <th>Não Batizados</th>
+              <th>Batiz. (Não Base)</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaSupervisoresBody"></tbody>
+        </table>
+      </div>
+    </section>
 
-    <!-- SANFONA: ANIVERSARIANTES DO MÊS -->
-    <div class="sanfona-box" id="boxSanfonaNiverCoord">
-      <div class="sanfona-header" onclick="toggleSanfonaGeral('boxSanfonaNiverCoord')">
-        <span>🎂 Aniversariantes do Mês (Supervisores & Líderes)</span>
-        <span class="seta-sanfona">▼</span>
+    <!-- ÁRVORE DE SUPERVISÃO (EXPLORAÇÃO INLINE) -->
+    <section>
+      <div class="section-row">
+        <div class="section-title">Árvore de Supervisão do Ministério</div>
+        <span class="tree-count-pill" id="pillTotalArvore">0 Supervisores</span>
       </div>
-      <div class="sanfona-conteudo">
-        <div class="table-container">
-          <table>
-            <thead><tr><th>Nome</th><th>Cargo / Rede</th><th>Data Nasc.</th><th>Ação</th></tr></thead>
-            <tbody id="tabelaNiverCoordBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
 
-    <!-- SANFONA: ÁRVORE DE SUPERVISÃO -->
-    <div class="sanfona-box" id="boxSanfonaArvore">
-      <div class="sanfona-header" onclick="toggleSanfonaGeral('boxSanfonaArvore')">
-        <span>🌳 Árvore de Supervisão do Ministério</span>
-        <span class="seta-sanfona">▼</span>
+      <div class="tree-toolbar">
+        <input
+          type="search"
+          id="inputBuscaArvore"
+          class="search-input"
+          placeholder="Buscar supervisão pelo nome..."
+          oninput="renderizarArvoreSupervisao()"
+        >
       </div>
-      <div class="sanfona-conteudo">
-        <div id="treeContainerSupervisores"></div>
-      </div>
-    </div>
+
+      <div id="treeContainerSupervisores"></div>
+    </section>
   </div>
 
   <div id="loading" class="loading-box">Carregando dados consolidados do Ministério...</div>
-</div>
+</main>
 
 <!-- MODAL DE TRANSFERÊNCIA DE REDE -->
 <div id="modalTransferencia" class="modal-overlay">
   <div class="modal-box">
-    <div class="modal-title">🔄 Transferir Rede</div>
+    <div class="modal-title">Transferir Rede</div>
     <div class="modal-desc" id="modalDescRede">Selecione a nova supervisão para a rede.</div>
-    <div class="form-group" style="margin-bottom: 0;">
-      <label style="display: block; font-weight: 500; font-size: 0.78rem; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase;">Nova Supervisão</label>
+    <div>
+      <label for="selectNovaSupervisao" style="display: block; font-weight: 600; font-size: 0.72rem; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase;">Nova Supervisão</label>
       <select id="selectNovaSupervisao" class="modal-select"></select>
     </div>
     <div class="modal-actions">
@@ -201,12 +650,11 @@
     appId: "1:954529090793:web:6702d102b6e5b178b6b478",
     measurementId: "G-2MJ96WMYQ5"
   };
-  
+
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
-  // ATIVA O CACHE NATIVO DO FIREBASE PARA CARREGAMENTO INSTANTÂNEO
-  db.enablePersistence().catch(function(err) {
+  db.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
     if (err.code == 'failed-precondition') {
       console.log("Múltiplas abas abertas, persistência falhou.");
     } else if (err.code == 'unimplemented') {
@@ -220,8 +668,11 @@
   let perfisRedesMinisterio = [];
   let supervisoresSexoMap = {};
   let listaSupervisoresGlobal = [];
+  let supervisoesExpandidas = new Set();
   let redeParaTransferir = '';
   let supervisaoAtualRede = '';
+
+  const categoriasBase = ['Base da Rede', 'Líder', 'Supervisor', 'Coordenador'];
 
   document.addEventListener('DOMContentLoaded', async () => {
     const logado = sessionStorage.getItem('topo_coord_logado');
@@ -234,15 +685,29 @@
     ministerioAtivo = sessionStorage.getItem('topo_ministerio') || 'TOPO';
     nomeCoord = sessionStorage.getItem('topo_coord_nome') || 'Coordenador(a)';
 
-    document.getElementById('badgeMinisterioMacro').innerText = `PAINEL MACRO - MINISTÉRIO ${ministerioAtivo}`;
-    document.getElementById('labelCoordenadorLogado').innerText = `${nomeCoord} (${ministerioAtivo})`;
+    document.getElementById('badgeMinisterioMacro').innerText = `PAINEL MACRO • MINISTÉRIO ${ministerioAtivo}`;
+    document.getElementById('labelCoordenadorLogado').innerText = `${nomeCoord} • ${ministerioAtivo}`;
 
     await carregarDadosConsolidados();
   });
 
+  function escapeHtml(txt) {
+    return String(txt ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function iniciaisNome(nome) {
+    const partes = (nome || '').trim().split(/\s+/).filter(Boolean);
+    if (partes.length === 0) return 'S';
+    if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+    return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+  }
+
   async function carregarDadosConsolidados() {
     try {
-      // 1. Carregar membros filtrando direto no Firebase
       const snapMembros = await db.collection('membros')
         .where('ministerio', '==', ministerioAtivo)
         .get();
@@ -253,17 +718,15 @@
         if (d.status !== 'INATIVO') membrosMinisterio.push({ id: doc.id, ...d });
       });
 
-      // 2. Carregar redes filtrando direto no Firebase (Aumenta a velocidade drasticamente)
       const snapPerfis = await db.collection('perfis_redes')
         .where('ministerio', '==', ministerioAtivo)
         .get();
-        
+
       perfisRedesMinisterio = [];
       snapPerfis.forEach(doc => {
         perfisRedesMinisterio.push({ nome: doc.id, ...doc.data() });
       });
 
-      // Mapear sexo dos supervisores
       supervisoresSexoMap = {};
       membrosMinisterio.forEach(m => {
         if (m.categoria === 'Supervisor' && m.nome && m.sexo) {
@@ -283,8 +746,8 @@
 
   function renderizarPainelCoordenador() {
     const totalRedes = perfisRedesMinisterio.length;
-    let redesOficiais = perfisRedesMinisterio.filter(r => r.status !== 'informal').length;
-    let redesInformais = perfisRedesMinisterio.filter(r => r.status === 'informal').length;
+    const redesOficiais = perfisRedesMinisterio.filter(r => r.status !== 'informal').length;
+    const redesInformais = perfisRedesMinisterio.filter(r => r.status === 'informal').length;
 
     if (ministerioAtivo === 'TOPO') {
       let redesHomens = 0, redesMulheres = 0;
@@ -312,23 +775,20 @@
     }
 
     const totalMembros = membrosMinisterio.length;
-    const categoriasBase = ['Base da Rede', 'Líder', 'Supervisor', 'Coordenador'];
     const totalBase = membrosMinisterio.filter(m => categoriasBase.includes(m.categoria)).length;
-
     const batizados = membrosMinisterio.filter(m => m.batizado === 'Sim').length;
     const naoBatizados = membrosMinisterio.filter(m => m.batizado !== 'Sim').length;
     const batizadosNaoBase = membrosMinisterio.filter(m => m.batizado === 'Sim' && !categoriasBase.includes(m.categoria)).length;
 
     const supervisoresSet = new Set();
     membrosMinisterio.forEach(m => {
-      if (m.categoria === 'Supervisor' && m.nome) supervisoresSet.add(m.nome);
+      if (m.categoria === 'Supervisor' && m.nome) supervisoresSet.add(m.nome.trim());
     });
     perfisRedesMinisterio.forEach(r => {
-      if (r.supervisao) supervisoresSet.add(r.supervisao);
+      if (r.supervisao) supervisoresSet.add(r.supervisao.trim());
     });
-    const totalSupervisores = supervisoresSet.size;
 
-    listaSupervisoresGlobal = Array.from(supervisoresSet).sort();
+    listaSupervisoresGlobal = Array.from(supervisoresSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
 
     document.getElementById('mTotalRedes').innerText = totalRedes;
     document.getElementById('mTotalMembros').innerText = totalMembros;
@@ -338,7 +798,8 @@
     document.getElementById('mBatizadosNaoBase').innerText = batizadosNaoBase;
     document.getElementById('mRedesOficiais').innerText = redesOficiais;
     document.getElementById('mRedesInformais').innerText = redesInformais;
-    document.getElementById('mTotalSupervisores').innerText = totalSupervisores;
+    document.getElementById('mTotalSupervisores').innerText = listaSupervisoresGlobal.length;
+    document.getElementById('pillTotalArvore').innerText = `${listaSupervisoresGlobal.length} Supervisores`;
 
     const tabelaSup = document.getElementById('tabelaSupervisoresBody');
     tabelaSup.innerHTML = '';
@@ -349,7 +810,7 @@
       listaSupervisoresGlobal.forEach(supNome => {
         const redesSup = perfisRedesMinisterio.filter(r => r.supervisao === supNome).map(r => r.nome);
         const membrosSup = membrosMinisterio.filter(m => m.supervisao === supNome || redesSup.includes(m.rede));
-        
+
         const tRedes = redesSup.length;
         const tMembros = membrosSup.length;
         const tBase = membrosSup.filter(m => categoriasBase.includes(m.categoria)).length;
@@ -359,7 +820,7 @@
 
         tabelaSup.innerHTML += `
           <tr>
-            <td><strong>${supNome}</strong></td>
+            <td><strong>${escapeHtml(supNome)}</strong></td>
             <td>${tRedes}</td>
             <td>${tMembros}</td>
             <td>${tBase}</td>
@@ -371,110 +832,133 @@
       });
     }
 
-    const tabelaNiver = document.getElementById('tabelaNiverCoordBody');
-    tabelaNiver.innerHTML = '';
-    const hoje = new Date();
-    const mesAtual = hoje.getMonth() + 1;
-    const diaAtual = hoje.getDate();
-    let qtdNivers = 0;
+    renderizarArvoreSupervisao();
+  }
 
-    membrosMinisterio.forEach(m => {
-      const cat = m.categoria ? m.categoria.trim() : '';
-      const isSupervisor = (cat === 'Supervisor');
-      const isLider = (cat === 'Líder' || cat === 'Lider');
+  function renderizarArvoreSupervisao() {
+    const treeContainer = document.getElementById('treeContainerSupervisores');
+    const termo = (document.getElementById('inputBuscaArvore')?.value || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
 
-      if (isSupervisor || isLider) {
-        const nasc = m.nascimento;
-        if (nasc) {
-          const partes = nasc.toString().split('-');
-          if (partes.length === 3 && parseInt(partes[1]) === mesAtual) {
-            qtdNivers++;
-            const diaNasc = parseInt(partes[2]);
-            const isHoje = (diaNasc === diaAtual);
-            const whats = m.whatsapp ? m.whatsapp.trim() : '';
-            let acaoHtml = `<span style="color:var(--text-muted); font-size:0.82rem;">Dia ${partes[2]}</span>`;
-
-            if (isHoje && whats !== '') {
-              acaoHtml = `<a href="https://api.whatsapp.com/send?phone=55${whats.replace(/\D/g,'')}&text=${encodeURIComponent('Parabéns ' + m.nome + '!')}" target="_blank" class="btn-whats">🎂 Dar Parabéns</a>`;
-            }
-
-            const cargoTexto = isSupervisor ? '👑 Supervisor(a)' : `🛡️ Líder (${m.rede || 'Rede'})`;
-
-            tabelaNiver.innerHTML += `
-              <tr>
-                <td><strong>${m.nome}</strong></td>
-                <td>${cargoTexto}</td>
-                <td>${partes[2]}/${partes[1]}</td>
-                <td>${acaoHtml}</td>
-              </tr>
-            `;
-          }
-        }
-      }
+    const filtrados = listaSupervisoresGlobal.filter(supNome => {
+      if (!termo) return true;
+      const limpo = supNome.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      return limpo.includes(termo);
     });
 
-    if (qtdNivers === 0) {
-      tabelaNiver.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum supervisor ou líder aniversariante neste mês.</td></tr>`;
-    }
-
-    const treeContainer = document.getElementById('treeContainerSupervisores');
     treeContainer.innerHTML = '';
 
-    if (listaSupervisoresGlobal.length === 0) {
-      treeContainer.innerHTML = `<div style="color:var(--text-muted); text-align:center; padding: 20px;">Nenhuma supervisão cadastrada.</div>`;
-    } else {
-      listaSupervisoresGlobal.forEach(supNome => {
-        const redesSup = perfisRedesMinisterio.filter(r => r.supervisao === supNome);
-        redesSup.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-
-        let redesHtml = '';
-        if (redesSup.length === 0) {
-          redesHtml = `<div style="color:var(--text-muted); padding:6px 0; font-size:0.82rem;">Nenhuma rede vinculada a esta supervisão.</div>`;
-        } else {
-          redesSup.forEach(r => {
-            const membrosRede = membrosMinisterio.filter(m => m.rede === r.nome);
-            const liderObj = membrosRede.find(m => m.categoria && m.categoria.trim() === 'Líder');
-            const nomeLider = liderObj ? liderObj.nome : (r.lider && r.lider !== 'A definir' ? r.lider : 'A definir');
-
-            redesHtml += `
-              <div class="rede-item">
-                <div style="display:flex; align-items:center; gap:8px; min-width: 0; flex: 1;">
-                  <span>📍</span>
-                  <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
-                    <strong>${r.nome}</strong>
-                    <small style="color: var(--text-muted); display: block; font-size: 0.75rem;">👑 Líder: <span style="color: var(--success);">${nomeLider}</span></small>
-                  </div>
-                </div>
-                <div onclick="event.stopPropagation()">
-                  <button class="btn-transferir-mini" onclick="abrirModalTransferencia('${r.nome}', '${supNome}')" title="Transferir para outra supervisão">🔄 Transf.</button>
-                </div>
-              </div>
-            `;
-          });
-        }
-
-        treeContainer.innerHTML += `
-          <div class="supervisao-card">
-            <div class="supervisao-header" onclick="toggleSanfonaCard(this)">
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                <h3 style="font-size: 0.98rem; margin: 0;">🛡️ Supervisão: <strong>${supNome}</strong></h3>
-                <div onclick="event.stopPropagation()">
-                  <a href="supervisor_macro.html?supervisor=${encodeURIComponent(supNome)}" class="btn-detalhes-sup">🔍 Ver Detalhes</a>
-                </div>
-              </div>
-            </div>
-            <div class="redes-list">${redesHtml}</div>
-          </div>
-        `;
-      });
+    if (filtrados.length === 0) {
+      treeContainer.innerHTML = `<div class="loading-box">Nenhuma supervisão encontrada para este filtro.</div>`;
+      return;
     }
+
+    filtrados.forEach(supNome => {
+      const redesSup = perfisRedesMinisterio
+        .filter(r => r.supervisao === supNome)
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+      const membrosSup = membrosMinisterio.filter(
+        m => m.supervisao === supNome || redesSup.some(r => r.nome === m.rede)
+      );
+
+      const estaAberta = supervisoesExpandidas.has(supNome);
+
+      const card = document.createElement('div');
+      card.className = `supervisao-card ${estaAberta ? 'ativo' : ''}`;
+
+      const header = document.createElement('div');
+      header.className = 'supervisao-header';
+      header.onclick = () => alternarSupervisao(supNome);
+
+      const left = document.createElement('div');
+      left.className = 'sup-left';
+      left.innerHTML = `
+        <div class="sup-avatar">${escapeHtml(iniciaisNome(supNome))}</div>
+        <div class="sup-meta">
+          <strong>${escapeHtml(supNome)}</strong>
+          <small>${redesSup.length} ${redesSup.length === 1 ? 'rede' : 'redes'} • ${membrosSup.length} ${membrosSup.length === 1 ? 'membro' : 'membros'}</small>
+        </div>
+      `;
+
+      const actions = document.createElement('div');
+      actions.className = 'sup-actions';
+      actions.onclick = e => e.stopPropagation();
+
+      const linkDet = document.createElement('a');
+      linkDet.href = `supervisor_macro.html?supervisor=${encodeURIComponent(supNome)}`;
+      linkDet.className = 'btn-detalhes-sup';
+      linkDet.textContent = 'Mais detalhes →';
+
+      const seta = document.createElement('span');
+      seta.className = 'seta-sanfona';
+      seta.textContent = '▼';
+      seta.onclick = () => alternarSupervisao(supNome);
+
+      actions.appendChild(linkDet);
+      actions.appendChild(seta);
+
+      header.appendChild(left);
+      header.appendChild(actions);
+
+      const listaRedes = document.createElement('div');
+      listaRedes.className = 'redes-list';
+
+      if (redesSup.length === 0) {
+        listaRedes.innerHTML = `<div style="color:var(--text-muted); padding:4px 0; font-size:0.82rem;">Nenhuma rede vinculada a esta supervisão.</div>`;
+      } else {
+        redesSup.forEach(r => {
+          const membrosRede = membrosMinisterio.filter(m => m.rede === r.nome);
+          const liderObj = membrosRede.find(m => m.categoria && m.categoria.trim() === 'Líder');
+          const nomeLider = liderObj ? liderObj.nome : (r.lider && r.lider !== 'A definir' ? r.lider : 'A definir');
+
+          const item = document.createElement('div');
+          item.className = 'rede-item';
+
+          const info = document.createElement('div');
+          info.style.minWidth = '0';
+          info.style.flex = '1';
+          info.innerHTML = `
+            <strong style="display:block; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(r.nome)}</strong>
+            <small style="color:var(--text-muted); font-size:0.75rem;">Líder: <span style="color:var(--success); font-weight:600;">${escapeHtml(nomeLider)}</span> • ${membrosRede.length} membros</small>
+          `;
+
+          const btnTransf = document.createElement('button');
+          btnTransf.type = 'button';
+          btnTransf.className = 'btn-transferir-mini';
+          btnTransf.textContent = 'Transf.';
+          btnTransf.onclick = () => abrirModalTransferencia(r.nome, supNome);
+
+          item.appendChild(info);
+          item.appendChild(btnTransf);
+          listaRedes.appendChild(item);
+        });
+      }
+
+      card.appendChild(header);
+      card.appendChild(listaRedes);
+      treeContainer.appendChild(card);
+    });
+  }
+
+  function alternarSupervisao(supNome) {
+    if (supervisoesExpandidas.has(supNome)) {
+      supervisoesExpandidas.delete(supNome);
+    } else {
+      supervisoesExpandidas.add(supNome);
+    }
+    renderizarArvoreSupervisao();
   }
 
   function abrirModalTransferencia(nomeRede, supervisaoAtual) {
     redeParaTransferir = nomeRede;
     supervisaoAtualRede = supervisaoAtual;
 
-    document.getElementById('modalDescRede').innerHTML = `Selecione a nova supervisão para a rede <strong>${nomeRede}</strong> (Atual: ${supervisaoAtual}):`;
+    document.getElementById('modalDescRede').innerHTML =
+      `Selecione a nova supervisão para a rede <strong>${escapeHtml(nomeRede)}</strong> (Atual: ${escapeHtml(supervisaoAtual)}):`;
 
     const selectEl = document.getElementById('selectNovaSupervisao');
     selectEl.innerHTML = '';
@@ -512,40 +996,30 @@
     document.getElementById('loading').style.display = 'block';
 
     try {
-      // 1. Atualizar na coleção perfis_redes garantindo a permanência no ministério ativo
       await db.collection('perfis_redes').doc(redeParaTransferir).update({
         supervisao: novaSupervisao,
         ministerio: ministerioAtivo
       });
 
-      // 2. Atualizar todos os membros pertencentes a essa rede na coleção membros
       const batch = db.batch();
       const snapMembrosRede = await db.collection('membros').where('rede', '==', redeParaTransferir).get();
-      
+
       snapMembrosRede.forEach(docMembro => {
-        batch.update(docMembro.ref, { 
+        batch.update(docMembro.ref, {
           supervisao: novaSupervisao,
-          ministerio: ministerioAtivo 
+          ministerio: ministerioAtivo
         });
       });
 
       await batch.commit();
 
-      alert(`✅ Rede "${redeParaTransferir}" transferida com sucesso para "${novaSupervisao}"!`);
+      alert(`Rede "${redeParaTransferir}" transferida com sucesso para "${novaSupervisao}".`);
       await carregarDadosConsolidados();
     } catch (err) {
       console.error("Erro ao transferir rede:", err);
       alert("Erro ao realizar a transferência. Verifique o console.");
       document.getElementById('loading').style.display = 'none';
     }
-  }
-
-  function toggleSanfonaGeral(boxId) {
-    document.getElementById(boxId).classList.toggle('ativo');
-  }
-
-  function toggleSanfonaCard(headerEl) {
-    headerEl.parentElement.classList.toggle('ativo');
   }
 </script>
 </body>
