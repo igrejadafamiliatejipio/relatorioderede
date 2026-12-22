@@ -89,6 +89,9 @@
     .btn-promover-sup { background: rgba(35, 209, 96, 0.15); color: var(--success); border: 1px solid rgba(35, 209, 96, 0.3); padding: 5px 6px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.68rem; white-space: nowrap; flex: 1; justify-content: center; display: inline-flex; align-items: center; gap: 2px; }
     .btn-promover-sup:hover { background: var(--success); color: #000; }
 
+    .btn-invite { background: rgba(110, 86, 207, 0.18); color: #B8A3FF; border: 1px solid rgba(110, 86, 207, 0.45); padding: 10px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+    .btn-invite:hover { background: var(--primary); color: #FFF; }
+
     .btn-cadastrar-mini { background: var(--primary); color: #FFF; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.75rem; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
     .btn-cadastrar-mini:hover { background: var(--primary-hover); }
 
@@ -135,6 +138,7 @@
 
   <!-- Firebase SDK Compat -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -273,22 +277,28 @@
     </div>
     <div class="form-group"><label>WhatsApp</label><input type="text" id="editWhatsapp"></div>
     <div class="form-group"><label>E-mail de Acesso (Login)</label><input type="email" id="editEmail"></div>
+    <small id="avisoConviteLider" style="display:none; color:#A58BFF; font-size:0.75rem; margin-top:-8px; margin-bottom:12px;">
+      ✉️ Ao salvar com e-mail para um Líder, o sistema enviará automaticamente um link de criação de senha.
+    </small>
     <div class="form-group">
       <label>Batizado?</label>
       <select id="editBatizado"><option value="Sim">Sim</option><option value="Não">Não</option></select>
     </div>
     <div class="form-group">
       <label>Categoria</label>
-      <select id="editCategoria">
+      <select id="editCategoria" onchange="atualizarAvisoConviteModal()">
         <option value="Liderado">Liderado</option>
         <option value="Base da Rede">Base da Rede</option>
         <option value="Líder">Líder</option>
       </select>
     </div>
 
-    <div class="modal-footer">
-      <button class="btn-cancelar" onclick="fecharModalEdicao()">Cancelar</button>
-      <button class="btn-salvar" onclick="salvarEdicaoMembro()">Salvar Alterações</button>
+    <div class="modal-footer" style="justify-content: space-between;">
+      <button class="btn-invite" id="btnReenviarConvite" type="button" onclick="reenviarConviteLiderModal()" style="display:none;">✉️ Reenviar Convite</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-cancelar" onclick="fecharModalEdicao()">Cancelar</button>
+        <button class="btn-salvar" onclick="salvarEdicaoMembro()">Salvar Alterações</button>
+      </div>
     </div>
   </div>
 </div>
@@ -427,6 +437,37 @@
 
     await carregarDadosCompletosRede();
   });
+
+  // Instância secundária para criar/enviar convite de Auth sem deslogar o supervisor/coordenador
+  async function enviarConvitePrimeiroAcesso(email, apenasReenviar = false) {
+    const emailLimpo = (email || '').trim().toLowerCase();
+    if (!emailLimpo) {
+      return { ok: false, motivo: 'E-mail vazio.' };
+    }
+
+    const secondaryApp = firebase.apps.find(app => app.name === 'SecondaryInviteApp')
+      || firebase.initializeApp(firebaseConfig, 'SecondaryInviteApp');
+    const secondaryAuth = secondaryApp.auth();
+
+    try {
+      if (apenasReenviar) {
+        await secondaryAuth.sendPasswordResetEmail(emailLimpo);
+        return { ok: true, tipo: 'reenvio' };
+      }
+
+      const senhaTemp = `${Math.random().toString(36).slice(-10)}A1!`;
+      await secondaryAuth.createUserWithEmailAndPassword(emailLimpo, senhaTemp);
+      await secondaryAuth.sendPasswordResetEmail(emailLimpo);
+      await secondaryAuth.signOut();
+      return { ok: true, tipo: 'criado' };
+    } catch (err) {
+      if (err.code === 'auth/email-already-in-use') {
+        await secondaryAuth.sendPasswordResetEmail(emailLimpo);
+        return { ok: true, tipo: 'existente' };
+      }
+      throw err;
+    }
+  }
 
   // Lógica de Retorno Inteligente
   function voltarParaMacro() {
@@ -993,6 +1034,17 @@
     }
   }
 
+  function atualizarAvisoConviteModal() {
+    const categoria = document.getElementById('editCategoria').value;
+    const emailAtual = (document.getElementById('editEmail').value || '').trim().toLowerCase();
+    const aviso = document.getElementById('avisoConviteLider');
+    const btnReenviar = document.getElementById('btnReenviarConvite');
+
+    const ehLider = categoria === 'Líder';
+    aviso.style.display = ehLider ? 'block' : 'none';
+    btnReenviar.style.display = (ehLider && emailAtual) ? 'inline-block' : 'none';
+  }
+
   function abrirModalEdicao(docId) {
     const m = membrosCache.find(x => x.id === docId);
     if (!m) return;
@@ -1007,11 +1059,35 @@
     document.getElementById('editBatizado').value = m.batizado || 'Não';
     document.getElementById('editCategoria').value = m.categoria || 'Liderado';
 
+    document.getElementById('editEmail').oninput = atualizarAvisoConviteModal;
+    atualizarAvisoConviteModal();
+
     document.getElementById('modalEdicao').style.display = 'flex';
   }
 
   function fecharModalEdicao() {
     document.getElementById('modalEdicao').style.display = 'none';
+  }
+
+  async function reenviarConviteLiderModal() {
+    const categoria = document.getElementById('editCategoria').value;
+    const email = document.getElementById('editEmail').value.trim().toLowerCase();
+    const nome = document.getElementById('editNome').value.trim() || 'líder';
+
+    if (categoria !== 'Líder') {
+      return alert("O envio de convite é permitido apenas para Líderes.");
+    }
+    if (!email) {
+      return alert("Preencha o e-mail do líder antes de reenviar o convite.");
+    }
+
+    try {
+      await enviarConvitePrimeiroAcesso(email, true);
+      alert(`✉️ Convite de definição de senha reenviado para ${nome} (${email}).`);
+    } catch (err) {
+      console.error("Erro ao reenviar convite:", err);
+      alert(`⚠️ Não foi possível reenviar o convite: ${err.message || err}`);
+    }
   }
 
   async function salvarEdicaoMembro() {
@@ -1028,9 +1104,11 @@
     if (!nome) return alert("Informe o nome.");
 
     const membroAtual = membrosCache.find(x => x.id === docId);
-    const ehLider = membroAtual && membroAtual.categoria === 'Líder';
+    const eraLider = membroAtual && membroAtual.categoria === 'Líder';
+    const ehLiderAgora = categoria === 'Líder';
+    const emailMudou = email !== emailAntigo;
 
-    if (ehLider && email !== emailAntigo) {
+    if (eraLider && emailMudou) {
       const confirmou = confirm(
         `⚠️ ATENÇÃO REDOBRADA!\n\nVocê está alterando o e-mail de acesso do líder "${nome}".\n\nDe: "${emailAntigo || 'Nenhum'}"\nPara: "${email || 'Nenhum'}"\n\nO e-mail é a credencial de login do líder no sistema. Se você alterar, o acesso anterior deixará de funcionar imediatamente. Deseja realmente prosseguir com esta alteração?`
       );
@@ -1041,7 +1119,23 @@
 
     try {
       await db.collection('membros').doc(docId).update({ nome, nascimento, sexo, whatsapp, email, batizado, categoria });
-      alert("✅ Membro atualizado com sucesso!");
+
+      let avisoConvite = "";
+      if (ehLiderAgora && email && (emailMudou || !eraLider)) {
+        try {
+          const resultado = await enviarConvitePrimeiroAcesso(email, false);
+          if (resultado.ok) {
+            avisoConvite = resultado.tipo === 'existente'
+              ? `\n✉️ Link de definição/redefinição de senha enviado para ${email} (conta já existente).`
+              : `\n✉️ Convite de primeiro acesso enviado para ${email}!`;
+          }
+        } catch (authErr) {
+          console.error("Erro ao enviar convite de primeiro acesso:", authErr);
+          avisoConvite = `\n⚠️ Membro salvo, mas houve erro ao enviar o e-mail de convite: ${authErr.message || authErr}`;
+        }
+      }
+
+      alert(`✅ Membro atualizado com sucesso!${avisoConvite}`);
       await carregarDadosCompletosRede();
     } catch (err) {
       console.error(err);
