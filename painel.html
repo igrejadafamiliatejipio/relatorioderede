@@ -6,185 +6,744 @@
   <title>Painel da Rede - Gestão de Redes</title>
   <style>
     :root {
-      --bg: #0D0F12;
-      --card-bg: #161B22;
-      --card-border: #30363D;
-      --input-bg: #0D1117;
-      --text: #F0F6FC;
-      --text-muted: #8B949E;
-      --primary: #6E56CF;
-      --primary-hover: #5B45B0;
-      --success: #23D160;
-      --warning: #E3B341;
-      --danger: #E5534B;
-      --info: #388BFD;
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --success: #2F7D3E;
+      --warning: #A67C00;
+      --danger: #B83A35;
+      --info: #3A6B5C;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 24px 12px; display: flex; justify-content: center; min-height: 100vh; }
-    .container { max-width: 800px; width: 100%; background: var(--card-bg); padding: 28px; border-radius: 16px; border: 1px solid var(--card-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .btn-voltar { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-voltar:hover { background: #30363D; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
 
-    .header { text-align: center; margin-bottom: 24px; }
-    .badge-topo { display: inline-block; background: var(--primary); color: #FFF; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
+    .page-shell {
+      width: 100%;
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
 
-    .health-card { padding: 18px; border-radius: 12px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; border: 1px solid transparent; }
-    .health-card.green { background: rgba(35, 209, 96, 0.1); border-color: rgba(35, 209, 96, 0.3); color: var(--success); }
-    .health-card.yellow { background: rgba(227, 179, 65, 0.1); border-color: rgba(227, 179, 65, 0.3); color: var(--warning); }
-    .health-card.blue { background: rgba(56, 139, 253, 0.1); border-color: rgba(56, 139, 253, 0.3); color: var(--info); }
-
-    .health-info h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
-    .health-info p { font-size: 0.88rem; opacity: 0.9; }
-    .health-count { font-size: 2rem; font-weight: 800; }
-
-    .section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-
-    .niver-hoje-card {
-      background: linear-gradient(135deg, rgba(35, 209, 96, 0.2) 0%, var(--input-bg) 100%);
-      border: 2px solid var(--success);
-      padding: 16px 20px;
-      border-radius: 12px;
-      margin-bottom: 16px;
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 4px 20px rgba(35, 209, 96, 0.2);
+      gap: 10px;
     }
-    .niver-hoje-info strong { font-size: 1.15rem; color: #FFF; display: block; margin-bottom: 2px; }
-    .niver-hoje-info small { color: var(--success); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 
-    .membro-card { background: var(--input-bg); border: 1px solid var(--card-border); padding: 14px 16px; border-radius: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .membro-main strong { font-size: 1rem; color: var(--text); display: block; }
-    .membro-main small { color: var(--text-muted); font-size: 0.82rem; }
+    .btn-voltar {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
 
-    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-    .tag { font-size: 0.72rem; padding: 3px 8px; border-radius: 12px; font-weight: 600; }
-    .tag-base { background: rgba(110, 86, 207, 0.2); color: #A58BFF; border: 1px solid rgba(110, 86, 207, 0.4); }
-    .tag-liderado { background: rgba(139, 148, 158, 0.2); color: var(--text-muted); border: 1px solid rgba(139, 148, 158, 0.3); }
-    .tag-green { background: rgba(35, 209, 96, 0.2); color: var(--success); border: 1px solid rgba(35, 209, 96, 0.4); }
-    .tag-warning { background: rgba(227, 179, 65, 0.2); color: var(--warning); border: 1px solid rgba(227, 179, 65, 0.4); }
-    .tag-danger { background: rgba(229, 83, 75, 0.2); color: var(--danger); border: 1px solid rgba(229, 83, 75, 0.4); }
-    .tag-niver { background: rgba(35, 209, 96, 0.2); color: var(--success); border: 1px solid rgba(35, 209, 96, 0.4); }
+    .btn-voltar:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
 
-    .actions-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .btn-whats-mini { background: #23D160; color: #000; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
-    .btn-whats-mini:hover { background: #1EBE55; }
-    .btn-edit { background: rgba(56, 139, 253, 0.15); color: var(--info); border: 1px solid rgba(56, 139, 253, 0.3); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
-    .btn-edit:hover { background: var(--info); color: #FFF; }
-    .btn-delete { background: rgba(229, 83, 75, 0.15); color: var(--danger); border: 1px solid rgba(229, 83, 75, 0.3); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.8rem; }
-    .btn-delete:hover { background: var(--danger); color: #FFF; }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px 4px 6px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
 
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999; display: none; }
-    .modal-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 24px; max-width: 580px; width: 100%; max-height: 85vh; overflow-y: auto; }
-    .modal-header { font-size: 1.2rem; font-weight: 700; margin-bottom: 16px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
-    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+    .logo-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
 
-    .btn-salvar { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; }
-    .btn-salvar:hover { background: var(--primary-hover); }
-    .btn-cancelar { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 10px 16px; border-radius: 8px; cursor: pointer; }
-    .btn-cancelar:hover { background: #30363D; }
+    .hero-header {
+      text-align: center;
+      padding: 2px 4px;
+    }
 
-    .form-group { margin-bottom: 14px; text-align: left; }
-    label { display: block; font-weight: 500; font-size: 0.82rem; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase; }
-    input, select, textarea { width: 100%; padding: 10px 14px; background-color: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; font-size: 0.95rem; color: var(--text); outline: none; }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
-    select option { background-color: var(--card-bg); color: var(--text); }
-    input[type="file"] { padding: 9px; cursor: pointer; }
+    .badge-topo {
+      display: inline-block;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
 
-    /* Relatórios */
-    .relatorio-item { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 18px; margin-bottom: 16px; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; gap: 12px; }
-    .relatorio-item:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(110, 86, 207, 0.15); }
-    
-    .relatorio-header-grid { display: flex; gap: 16px; align-items: flex-start; }
-    .relatorio-foto { width: 90px; height: 90px; border-radius: 8px; object-fit: cover; border: 1px solid var(--card-border); flex-shrink: 0; background: #000; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--text-muted); }
-    .relatorio-meta { flex: 1; }
-    .relatorio-data-hora { font-size: 0.8rem; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
-    .relatorio-tema { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
-    .relatorio-local { font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+    .hero-header h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-top: 2px;
+    }
 
-    .relatorio-chamada-resumo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; background: rgba(0,0,0,0.2); padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; border: 1px solid rgba(255,255,255,0.03); }
-    .presenca-col h5 { font-size: 0.75rem; text-transform: uppercase; margin-bottom: 4px; font-weight: 700; }
-    .presenca-col.presentes h5 { color: var(--success); }
-    .presenca-col.faltantes h5 { color: var(--danger); }
-    .presenca-col p { color: var(--text-muted); line-height: 1.3; font-size: 0.82rem; }
+    .hero-header p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
 
-    .relatorio-detalhe-bloco { margin-bottom: 14px; background: var(--input-bg); padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); }
-    .relatorio-detalhe-bloco label { font-size: 0.75rem; color: var(--primary); font-weight: bold; margin-bottom: 4px; text-transform: uppercase; display: block; }
-    .relatorio-detalhe-bloco p { font-size: 0.9rem; color: var(--text); line-height: 1.4; word-break: break-word; }
+    /* Card de saúde da rede */
+    .health-card {
+      padding: 18px 20px;
+      border-radius: 18px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+    }
 
-    .chamada-container { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 16px; margin-bottom: 16px; max-height: 280px; overflow-y: auto; }
-    .chamada-item { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--card-border); }
-    .chamada-item:last-child { border-bottom: none; }
-    .chamada-info { display: flex; justify-content: space-between; align-items: center; }
-    .chamada-info label { display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text); font-size: 0.95rem; text-transform: none; font-weight: 600; margin-bottom: 0; }
-    .chamada-info input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
-    .justificativa-box { display: none; margin-left: 26px; }
+    .health-card.green {
+      background: linear-gradient(135deg, #EEF5EE 0%, #FFFFFF 100%);
+      border-color: rgba(47, 125, 62, 0.35);
+      color: var(--success);
+    }
 
-    .btn-whats { background: #23D160; color: #000; padding: 6px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
-    .btn-whats:hover { background: #1EBE55; }
-    .loading-box { text-align: center; padding: 40px; color: var(--text-muted); }
+    .health-card.yellow {
+      background: linear-gradient(135deg, #FDF8EA 0%, #FFFFFF 100%);
+      border-color: rgba(166, 124, 0, 0.35);
+      color: var(--warning);
+    }
 
-    @media (max-width: 500px) { 
-      .membro-card, .niver-hoje-card { flex-direction: column; align-items: flex-start; gap: 10px; } 
-      .actions-group { width: 100%; justify-content: flex-end; margin-top: 8px; } 
-      .relatorio-header-grid { flex-direction: column; }
-      .relatorio-foto { width: 100%; height: 140px; }
-      .relatorio-chamada-resumo { grid-template-columns: 1fr; }
+    .health-card.blue {
+      background: linear-gradient(135deg, #EEF2E3 0%, #FFFFFF 100%);
+      border-color: rgba(91, 100, 24, 0.35);
+      color: var(--primary);
+    }
+
+    .health-info h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .health-info p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .health-count {
+      font-size: 2rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Aniversariantes */
+    .niver-hoje-card {
+      background: linear-gradient(135deg, #EEF5EE 0%, #FFFFFF 100%);
+      border: 1.5px solid var(--success);
+      padding: 14px 16px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .niver-hoje-info strong {
+      font-size: 1.05rem;
+      color: var(--text);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .niver-hoje-info small {
+      color: var(--success);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.7rem;
+    }
+
+    /* Liderados */
+    .membro-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 14px 16px;
+      border-radius: 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .membro-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .membro-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .membro-main strong {
+      font-size: 0.98rem;
+      color: var(--text);
+      display: block;
+    }
+
+    .membro-main small {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 0.7rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .tag-base {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+    }
+
+    .tag-liderado {
+      background: var(--input-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+    }
+
+    .tag-green, .tag-niver {
+      background: rgba(47, 125, 62, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(47, 125, 62, 0.28);
+    }
+
+    .tag-warning {
+      background: rgba(166, 124, 0, 0.12);
+      color: var(--warning);
+      border: 1px solid rgba(166, 124, 0, 0.28);
+    }
+
+    .tag-danger {
+      background: rgba(184, 58, 53, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(184, 58, 53, 0.28);
+    }
+
+    .actions-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-whats-mini {
+      background: var(--sage-soft);
+      color: var(--success);
+      border: 1px solid rgba(47, 125, 62, 0.3);
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.76rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-whats-mini:hover {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-edit {
+      background: var(--input-bg);
+      color: var(--info);
+      border: 1px solid rgba(58, 107, 92, 0.3);
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    .btn-edit:hover {
+      background: var(--info);
+      color: #FFFFFF;
+    }
+
+    .btn-delete {
+      background: var(--input-bg);
+      color: var(--danger);
+      border: 1px solid rgba(184, 58, 53, 0.3);
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    /* Relatórios modernizados */
+    .relatorio-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .relatorio-item:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .relatorio-banner {
+      width: 100%;
+      height: 148px;
+      object-fit: cover;
+      display: block;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .relatorio-banner-placeholder {
+      width: 100%;
+      height: 76px;
+      background: var(--sage-soft);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .relatorio-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .relatorio-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .relatorio-chip {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .relatorio-local-chip {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .relatorio-tema {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .relatorio-presenca-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .presenca-box {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .presenca-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .presenca-box.presentes .presenca-box-header {
+      color: var(--success);
+    }
+
+    .presenca-box.faltantes .presenca-box-header {
+      color: var(--danger);
+    }
+
+    .chip-lista {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .nome-chip {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+    }
+
+    /* Modais */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(36, 41, 18, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 22px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn-salvar {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-salvar:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-cancelar {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.75rem;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .relatorio-detalhe-bloco {
+      margin-bottom: 12px;
+      background: var(--input-bg);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+
+    .relatorio-detalhe-bloco label {
+      font-size: 0.72rem;
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .relatorio-detalhe-bloco p {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .chamada-container {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .chamada-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .chamada-item:last-child {
+      border-bottom: none;
+    }
+
+    .chamada-info label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.9rem;
+      text-transform: none;
+      margin-bottom: 0;
+    }
+
+    .chamada-info input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .justificativa-box {
+      display: none;
+      margin-left: 26px;
+    }
+
+    .btn-whats {
+      background: var(--success);
+      color: #FFFFFF;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .loading-box {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .membro-card, .niver-hoje-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .actions-group {
+        width: 100%;
+        justify-content: flex-end;
+      }
+
+      .relatorio-presenca-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
+  <link rel="stylesheet" href="tema-redes.css?v=1">
 
-  <!-- Firebase SDK Compat -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
 
-<div class="container">
-  <div class="top-nav">
+<main class="page-shell">
+  <header class="top-bar">
     <button class="btn-voltar" onclick="voltarPagina()">← Voltar</button>
-  </div>
+    <div class="brand-pill">
+      <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+      <span id="pillRedeTopo">Rede</span>
+    </div>
+  </header>
 
-  <div class="header">
+  <section class="hero-header">
     <span class="badge-topo" id="badgeMinisterio">MINISTÉRIO TOPO</span>
-    <h1 id="tituloNomeRede" style="font-size: 2rem; font-weight: 800; color: var(--text); margin-top: 4px;">Carregando Rede...</h1>
-    <p id="subtituloLiderRede" style="color: var(--text-muted); font-size: 0.9rem; margin-top: 4px;"></p>
-  </div>
+    <h1 id="tituloNomeRede">Carregando Rede...</h1>
+    <p id="subtituloLiderRede">Líder: Carregando...</p>
+  </section>
 
   <div id="conteudoPainel" style="display: none;">
-    <div id="cardSaude" class="health-card green">
+    <section id="cardSaude" class="health-card green">
       <div class="health-info">
         <h3 id="tituloSaude">Rede Equilibrada</h3>
-        <p id="descSaude">Tamanho ideal atingido (12 membros ativas)</p>
+        <p id="descSaude">Tamanho ideal atingido</p>
       </div>
-      <div class="health-count" id="qtdMembrosMembro">12</div>
-    </div>
+      <div class="health-count" id="qtdMembrosMembro">0</div>
+    </section>
 
-    <!-- ANIVERSARIANTES -->
-    <div id="secaoAniversariantesRede" style="margin-bottom: 32px;"></div>
+    <section id="secaoAniversariantesRede" style="margin-bottom: 24px;"></section>
 
-    <div style="margin-bottom: 32px;">
+    <section style="margin-bottom: 24px;">
       <div class="section-title">
-        <span>👥 Liderados da Rede (<span id="totalMembrosLista">0</span>)</span>
+        <span>Liderados da Rede (<span id="totalMembrosLista">0</span>)</span>
       </div>
       <div id="listaMembros"></div>
-    </div>
+    </section>
 
-    <div>
-      <div class="section-title">📜 Últimos Relatórios Enviados <small style="font-size:0.75rem; color:var(--text-muted); font-weight:normal;">(Clique em um relatório para ver ou editar)</small></div>
+    <section>
+      <div class="section-title">
+        <span>Últimos Relatórios Enviados</span>
+        <small style="font-size:0.76rem; color:var(--text-muted); font-weight:500;">Toque para ver ou editar</small>
+      </div>
       <div id="listaRelatorios"></div>
-    </div>
+    </section>
   </div>
 
-  <div id="loading" class="loading-box" style="display: block;">Carregando dados da rede do Firebase...</div>
-</div>
+  <div id="loading" class="loading-box">Carregando dados da rede do Firebase...</div>
+</main>
 
 <!-- Modal de Edição de Membro -->
 <div id="modalEdicao" class="modal-overlay">
   <div class="modal-card">
-    <div class="modal-header">✏️ Editar Membro</div>
+    <div class="modal-header">Editar Membro</div>
     <input type="hidden" id="editDocId">
 
     <div class="form-group"><label>Nome Completo</label><input type="text" id="editNome"></div>
@@ -210,7 +769,7 @@
 
     <div class="modal-footer">
       <button class="btn-cancelar" onclick="fecharModalEdicao()">Cancelar</button>
-      <button class="btn-salvar" onclick="salvarEdicaoMembro()" style="width:auto;">Salvar</button>
+      <button class="btn-salvar" onclick="salvarEdicaoMembro()">Salvar</button>
     </div>
   </div>
 </div>
@@ -219,20 +778,19 @@
 <div id="modalRelatorioDetalhes" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-header">
-      <span>📋 Detalhes do Relatório</span>
+      <span>Detalhes do Relatório</span>
       <button onclick="fecharModalRelatorio()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button>
     </div>
     <input type="hidden" id="detalheRelId">
-    
     <div id="conteudoDetalhesRelatorio"></div>
 
     <div class="modal-footer" style="justify-content: space-between;">
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn-salvar" onclick="ativarEdicaoRelatorio()" id="btnAtivarEdicao" style="width:auto;">✏️ Editar Relatório</button>
-        <button class="btn-delete" onclick="excluirRelatorio()" id="btnExcluirRelatorio" style="padding: 10px 14px;">🗑️ Excluir Relatório</button>
+        <button class="btn-salvar" onclick="ativarEdicaoRelatorio()" id="btnAtivarEdicao">Editar Relatório</button>
+        <button class="btn-delete" onclick="excluirRelatorio()" id="btnExcluirRelatorio" style="padding: 10px 14px;">Excluir</button>
       </div>
-      <div style="display: flex; gap: 10px;">
-        <button class="btn-salvar" onclick="salvarEdicaoRelatorio()" id="btnSalvarRelatorio" style="display: none; width:auto;">Salvar</button>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-salvar" onclick="salvarEdicaoRelatorio()" id="btnSalvarRelatorio" style="display: none;">Salvar</button>
         <button class="btn-cancelar" onclick="fecharModalRelatorio()">Fechar</button>
       </div>
     </div>
@@ -250,9 +808,7 @@
     measurementId: "G-2MJ96WMYQ5"
   };
 
-  if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-  }
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
   let dadosSessao = {};
@@ -283,22 +839,33 @@
 
     dadosSessao = { supervisao, rede };
     document.getElementById('tituloNomeRede').innerText = rede;
+    document.getElementById('pillRedeTopo').innerText = rede;
     document.getElementById('subtituloLiderRede').innerText = `Líder: Carregando...`;
 
     await carregarDadosDashboard();
   });
 
+  function escapeHtml(txt) {
+    return String(txt ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function iniciaisNome(nome) {
+    const partes = (nome || '').trim().split(/\s+/).filter(Boolean);
+    if (partes.length === 0) return 'M';
+    if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+    return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+  }
+
   function voltarPagina() {
     const isCoordenador = sessionStorage.getItem('topo_coord_logado');
     const isSupervisor = sessionStorage.getItem('topo_sup_nome');
-    
-    if (isCoordenador) {
-      window.location.href = "coordenador_selecionar_rede.html";
-    } else if (isSupervisor) {
-      window.location.href = "supervisor_selecionar_rede.html";
-    } else {
-      window.location.href = "lider.html";
-    }
+    if (isCoordenador) window.location.href = "coordenador_selecionar_rede.html";
+    else if (isSupervisor) window.location.href = "supervisor_selecionar_rede.html";
+    else window.location.href = "lider.html";
   }
 
   async function carregarDadosDashboard() {
@@ -321,9 +888,7 @@
         const data = doc.data();
         if (data.status !== 'INATIVO') {
           membrosLocais.push({ id: doc.id, ...data });
-          if (data.categoria === 'Líder') {
-            nomeLiderEncontrado = data.nome;
-          }
+          if (data.categoria === 'Líder') nomeLiderEncontrado = data.nome;
         }
       });
 
@@ -338,30 +903,25 @@
       renderizarPainel(membrosLocais, relatoriosLocais);
     } catch (err) {
       console.error("Erro ao carregar dados do Firebase:", err);
-      document.getElementById('loading').innerHTML = `
-        <div style="color: var(--danger); text-align: center; padding: 20px;">
-          ⚠️ Erro ao carregar os dados da rede do Firebase.<br>
-          <small style="color: var(--text-muted);">${err.message}</small>
-        </div>
-      `;
+      const box = document.getElementById('loading');
+      box.style.color = 'var(--danger)';
+      box.textContent = `Erro ao carregar os dados da rede: ${err.message}`;
     }
   }
 
   function formatarNomeSobrenome(nomeCompleto) {
     if (!nomeCompleto) return '';
-    const partes = nomeCompleto.trim().split(' ');
+    const partes = nomeCompleto.trim().split(/\s+/);
     if (partes.length === 1) return partes[0];
     return `${partes[0]} ${partes[partes.length - 1]}`;
   }
 
-  function limparFaltantesResumo(textoFaltantes) {
-    if (!textoFaltantes) return 'Nenhum';
-    const itens = textoFaltantes.split(',');
-    const nomesLimpos = itens.map(item => {
-      const nomePuro = item.split('(')[0].trim();
-      return formatarNomeSobrenome(nomePuro);
-    });
-    return nomesLimpos.join(', ');
+  function listaNomesLimpos(texto) {
+    if (!texto) return [];
+    return texto
+      .split(',')
+      .map(item => formatarNomeSobrenome(item.split('(')[0].trim()))
+      .filter(Boolean);
   }
 
   function renderizarPainel(membrosRede, relatoriosRede) {
@@ -374,15 +934,15 @@
     if (total === 12) {
       cardSaude.className = "health-card green";
       titSaude.innerText = "Rede Equilibrada";
-      descSaude.innerText = "Tamanho ideal atingido (12 membros ativas).";
+      descSaude.innerText = "Tamanho ideal atingido (12 membros ativos).";
     } else if (total < 12) {
       cardSaude.className = "health-card yellow";
-      titSaude.innerText = "⚠️ Alerta de Crescimento";
+      titSaude.innerText = "Alerta de Crescimento";
       descSaude.innerText = `Necessário +${12 - total} membros para atingir a meta de 12.`;
     } else {
       cardSaude.className = "health-card blue";
-      titSaude.innerText = "🚀 Alerta de Multiplicação";
-      descSaude.innerText = `A rede ultrapassou 12 membros (${total}) e está pronta para multiplicar!`;
+      titSaude.innerText = "Alerta de Multiplicação";
+      descSaude.innerText = `A rede ultrapassou 12 membros (${total}) e está pronta para multiplicar.`;
     }
 
     const containerMembros = document.getElementById('listaMembros');
@@ -397,7 +957,7 @@
     const isCoordenadorLogado = sessionStorage.getItem('topo_coord_logado');
 
     if (total === 0) {
-      containerMembros.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem;">Nenhum membro cadastrado nesta rede ainda.</div>`;
+      containerMembros.innerHTML = `<div class="loading-box">Nenhum membro cadastrado nesta rede ainda.</div>`;
     } else {
       membrosRede.forEach(m => {
         const nome = m.nome;
@@ -421,51 +981,40 @@
         let isNiverMes = false;
         if (nascimento) {
           const partesNasc = nascimento.toString().split('-');
-          if (partesNasc.length === 3 && parseInt(partesNasc[1]) === mesAtual) {
-            isNiverMes = true;
-          }
+          if (partesNasc.length === 3 && parseInt(partesNasc[1]) === mesAtual) isNiverMes = true;
         }
+
+        let tagsHTML = `<span class="tag ${isLider ? 'tag-green' : (categoria === 'Base da Rede' ? 'tag-base' : 'tag-liderado')}">${isLider ? 'Líder' : escapeHtml(categoria)}</span>`;
+        if (isNiverMes) tagsHTML += `<span class="tag tag-niver">Aniversariante do Mês</span>`;
+        if (faltasSeguidas === 2) tagsHTML += `<span class="tag tag-warning">2 faltas</span>`;
+        if (faltasSeguidas >= 3) tagsHTML += `<span class="tag tag-danger">${faltasSeguidas} faltas</span>`;
+
+        const linkWhatsMembro = whats !== ''
+          ? `<a href="https://api.whatsapp.com/send?phone=55${whats.replace(/\D/g,'')}&text=${encodeURIComponent('Olá ' + nome + ', tudo bem?')}" target="_blank" class="btn-whats-mini">WhatsApp</a>`
+          : `<span style="font-size: 0.78rem; color: var(--text-muted);">Sem WhatsApp</span>`;
+
+        const botoesAcao = ehProprioLiderLogado
+          ? `${linkWhatsMembro}<span style="font-size: 0.75rem; color: var(--text-muted);">Meu Perfil</span>`
+          : `${linkWhatsMembro}<button class="btn-edit" onclick="abrirModalEdicao('${m.id}')">Editar</button><button class="btn-delete" onclick="inativarMembro('${m.id}', '${escapeHtml(nome)}')">Remover</button>`;
 
         const div = document.createElement('div');
         div.className = 'membro-card';
-
-        let tagsHTML = `<span class="tag ${isLider ? 'tag-green' : (categoria === 'Base da Rede' ? 'tag-base' : 'tag-liderado')}">${isLider ? '⭐ Líder' : categoria}</span>`;
-        if (isNiverMes) tagsHTML += `<span class="tag tag-niver">🎂 Aniversariante do Mês</span>`;
-        if (faltasSeguidas === 2) tagsHTML += `<span class="tag tag-warning">⚠️ Alerta (2 faltas)</span>`;
-        if (faltasSeguidas >= 3) tagsHTML += `<span class="tag tag-danger">⛔ ${faltasSeguidas} faltas</span>`;
-
-        const linkWhatsMembro = whats !== '' 
-          ? `<a href="https://api.whatsapp.com/send?phone=55${whats.replace(/\D/g,'')}&text=${encodeURIComponent('Olá ' + nome + ', tudo bem? Passando para saber como você está e dizer que oro por sua vida!')}" target="_blank" class="btn-whats-mini">💬 WhatsApp</a>` 
-          : `<span style="font-size: 0.8rem; color: var(--text-muted);">Sem WhatsApp</span>`;
-
-        let botoesAcao = `
-          ${linkWhatsMembro}
-          <button class="btn-edit" onclick="abrirModalEdicao('${m.id}')">✏️ Editar</button>
-          <button class="btn-delete" onclick="inativarMembro('${m.id}', '${nome}')">Remover</button>
-        `;
-
-        if (ehProprioLiderLogado) {
-          botoesAcao = `
-            ${linkWhatsMembro}
-            <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">(Gerencie no "Meu Perfil")</span>
-          `;
-        }
-
         div.innerHTML = `
-          <div class="membro-main">
-            <strong style="${isLider ? 'color: var(--success); font-size: 1.05rem;' : ''}">${isLider ? '⭐ ' : ''}${nome}</strong>
-            <small>Sexo: ${sexo} | 📱 ${whats !== '' ? whats : 'Sem WhatsApp'} ${email ? '| ✉️ ' + email : ''} | Batizado: ${batizado}</small>
-            <div class="tags">${tagsHTML}</div>
+          <div class="membro-left">
+            <div class="membro-avatar">${escapeHtml(iniciaisNome(nome))}</div>
+            <div class="membro-main">
+              <strong style="${isLider ? 'color: var(--success);' : ''}">${escapeHtml(nome)}</strong>
+              <small>${escapeHtml(sexo)} • ${whats !== '' ? escapeHtml(whats) : 'Sem WhatsApp'}${email ? ' • ' + escapeHtml(email) : ''} • Batizado: ${escapeHtml(batizado)}</small>
+              <div class="tags">${tagsHTML}</div>
+            </div>
           </div>
-          <div class="actions-group">
-            ${botoesAcao}
-          </div>
+          <div class="actions-group">${botoesAcao}</div>
         `;
         containerMembros.appendChild(div);
       });
     }
 
-    // ANIVERSARIANTES
+    // Aniversariantes
     const secaoNivers = document.getElementById('secaoAniversariantesRede');
     let aniversariantesHojeHtml = '';
     let aniversariantesMesHtml = '';
@@ -481,15 +1030,15 @@
           const whatsNiver = m.whatsapp ? m.whatsapp.trim() : '';
 
           if (diaNasc === diaAtual) {
-            const linkWhats = whatsNiver !== '' 
-              ? `<a href="https://api.whatsapp.com/send?phone=55${whatsNiver.replace(/\D/g,'')}&text=${encodeURIComponent('Parabéns ' + m.nome + '! Que o Senhor te abençoe muito em seu aniversário, com muita paz e alegria. Estamos muito felizes por ter você em nossa rede!')}" target="_blank" class="btn-whats">🎂 Dar os Parabéns</a>` 
+            const linkWhats = whatsNiver !== ''
+              ? `<a href="https://api.whatsapp.com/send?phone=55${whatsNiver.replace(/\D/g,'')}&text=${encodeURIComponent('Parabéns ' + m.nome + '!')}" target="_blank" class="btn-whats">Dar Parabéns</a>`
               : '<small style="color:var(--text-muted)">Sem WhatsApp</small>';
-            
+
             aniversariantesHojeHtml += `
               <div class="niver-hoje-card">
                 <div class="niver-hoje-info">
-                  <small>🎉 ANIVERSARIANTE DE HOJE 🎉</small>
-                  <strong>${m.nome}</strong>
+                  <small>Aniversariante de Hoje</small>
+                  <strong>${escapeHtml(m.nome)}</strong>
                 </div>
                 <div>${linkWhats}</div>
               </div>
@@ -497,11 +1046,14 @@
           } else {
             aniversariantesMesHtml += `
               <div class="membro-card">
-                <div class="membro-main">
-                  <strong>🎂 ${m.nome}</strong>
-                  <small>Data: ${partes[2]}/${partes[1]}</small>
+                <div class="membro-left">
+                  <div class="membro-avatar">${escapeHtml(iniciaisNome(m.nome))}</div>
+                  <div class="membro-main">
+                    <strong>${escapeHtml(m.nome)}</strong>
+                    <small>Aniversário: ${partes[2]}/${partes[1]}</small>
+                  </div>
                 </div>
-                <div style="color: var(--text-muted); font-size: 0.8rem;">Dia ${partes[2]}</div>
+                <span class="tag tag-niver">Dia ${partes[2]}</span>
               </div>
             `;
           }
@@ -510,52 +1062,61 @@
     });
 
     if (qtdNiverMes > 0) {
-      secaoNivers.innerHTML = `<div class="section-title">🎂 Aniversariantes do Mês</div>${aniversariantesHojeHtml}${aniversariantesMesHtml}`;
+      secaoNivers.innerHTML = `<div class="section-title"><span>Aniversariantes do Mês</span></div>${aniversariantesHojeHtml}${aniversariantesMesHtml}`;
       secaoNivers.style.display = 'block';
     } else {
       secaoNivers.innerHTML = '';
       secaoNivers.style.display = 'none';
     }
 
-    // RELATÓRIOS MODERNIZADOS
+    // Relatórios modernizados
     const containerRel = document.getElementById('listaRelatorios');
     containerRel.innerHTML = '';
     if (relatoriosRede.length === 0) {
-      containerRel.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem;">Nenhum relatório enviado para esta rede até o momento.</div>`;
+      containerRel.innerHTML = `<div class="loading-box">Nenhum relatório enviado para esta rede até o momento.</div>`;
     } else {
       relatoriosRede.slice(-5).reverse().forEach(r => {
-        let presentesFormatados = '-';
-        if (r.presentes) {
-          presentesFormatados = r.presentes.split(',').map(p => formatarNomeSobrenome(p.trim())).join(', ');
-        }
+        const presentesArr = listaNomesLimpos(r.presentes);
+        const faltantesArr = listaNomesLimpos(r.faltantes);
 
-        let faltantesFormatados = limparFaltantesResumo(r.faltantes);
+        const bannerHtml = r.fotoRede
+          ? `<img src="${r.fotoRede}" class="relatorio-banner" alt="Foto da Rede">`
+          : `<div class="relatorio-banner-placeholder">Sem foto anexada</div>`;
 
-        const fotoHtml = r.fotoRede 
-          ? `<img src="${r.fotoRede}" class="relatorio-foto" alt="Foto da Rede">` 
-          : `<div class="relatorio-foto">📷</div>`;
+        const presentesChips = presentesArr.length
+          ? presentesArr.map(n => `<span class="nome-chip">${escapeHtml(n)}</span>`).join('')
+          : `<span class="nome-chip" style="color:var(--text-muted)">Nenhum</span>`;
+
+        const faltantesChips = faltantesArr.length
+          ? faltantesArr.map(n => `<span class="nome-chip">${escapeHtml(n)}</span>`).join('')
+          : `<span class="nome-chip" style="color:var(--text-muted)">Nenhum</span>`;
 
         const div = document.createElement('div');
         div.className = 'relatorio-item';
-        div.setAttribute('onclick', `abrirDetalhesRelatorio('${r.id}')`);
+        div.onclick = () => abrirDetalhesRelatorio(r.id);
         div.innerHTML = `
-          <div class="relatorio-header-grid">
-            ${fotoHtml}
-            <div class="relatorio-meta">
-              <div class="relatorio-data-hora">📅 ${r.dataEncontro || 'Data não informada'} às ${r.horario || ''}</div>
-              <div class="relatorio-tema">📌 ${r.tema || 'Sem Tema'}</div>
-              <div class="relatorio-local">📍 Local: ${r.local || 'Não informado'}</div>
+          ${bannerHtml}
+          <div class="relatorio-body">
+            <div class="relatorio-top-meta">
+              <span class="relatorio-chip">${escapeHtml(r.dataEncontro || 'Sem data')} • ${escapeHtml(r.horario || '--:--')}</span>
+              <span class="relatorio-local-chip">${escapeHtml(r.local || 'Local não informado')}</span>
             </div>
-          </div>
-
-          <div class="relatorio-chamada-resumo">
-            <div class="presenca-col presentes">
-              <h5>✅ Presentes</h5>
-              <p>${presentesFormatados}</p>
-            </div>
-            <div class="presenca-col faltantes">
-              <h5>❌ Faltantes</h5>
-              <p>${faltantesFormatados}</p>
+            <div class="relatorio-tema">${escapeHtml(r.tema || 'Sem Tema')}</div>
+            <div class="relatorio-presenca-grid">
+              <div class="presenca-box presentes">
+                <div class="presenca-box-header">
+                  <span>Presentes</span>
+                  <span>${presentesArr.length}</span>
+                </div>
+                <div class="chip-lista">${presentesChips}</div>
+              </div>
+              <div class="presenca-box faltantes">
+                <div class="presenca-box-header">
+                  <span>Faltantes</span>
+                  <span>${faltantesArr.length}</span>
+                </div>
+                <div class="chip-lista">${faltantesChips}</div>
+              </div>
             </div>
           </div>
         `;
@@ -582,18 +1143,20 @@
 
   function renderizarDetalhesModoLeitura(rel) {
     const conteudo = document.getElementById('conteudoDetalhesRelatorio');
-    const fotoDetalhe = rel.fotoRede ? `<img src="${rel.fotoRede}" style="width:100%; max-height:220px; object-fit:cover; border-radius:8px; margin-bottom:12px;" alt="Foto da Rede">` : '';
+    const fotoDetalhe = rel.fotoRede
+      ? `<img src="${rel.fotoRede}" style="width:100%; max-height:220px; object-fit:cover; border-radius:12px; margin-bottom:12px;" alt="Foto da Rede">`
+      : '';
 
     conteudo.innerHTML = `
       ${fotoDetalhe}
-      <div class="relatorio-detalhe-bloco"><label>Data e Horário</label><p>${rel.dataEncontro || '-'} às ${rel.horario || '-'}</p></div>
-      <div class="relatorio-detalhe-bloco"><label>Local do Encontro</label><p>${rel.local || '-'}</p></div>
-      <div class="relatorio-detalhe-bloco"><label>Tema Ministrado</label><p>${rel.tema || '-'}</p></div>
-      <div class="relatorio-detalhe-bloco"><label>Presentes (Membros e/ou Líder)</label><p>${rel.presentes || 'Nenhum registrado'}</p></div>
-      <div class="relatorio-detalhe-bloco"><label>Visitantes</label><p>${rel.visitantes || 'Nenhum'}</p></div>
-      <div class="relatorio-detalhe-bloco"><label>Faltantes e Justificativas</label><p style="color: var(--danger);">${rel.faltantes || 'Nenhum'}</p></div>
-      <div class="relatorio-detalhe-bloco"><label>Resumo da Palavra</label><p>${rel.resumoPalavra || '-'}</p></div>
-      <div class="relatorio-detalhe-bloco"><label>Atividades / Dinâmicas</label><p>${rel.atividades || '-'}</p></div>
+      <div class="relatorio-detalhe-bloco"><label>Data e Horário</label><p>${escapeHtml(rel.dataEncontro || '-')} às ${escapeHtml(rel.horario || '-')}</p></div>
+      <div class="relatorio-detalhe-bloco"><label>Local do Encontro</label><p>${escapeHtml(rel.local || '-')}</p></div>
+      <div class="relatorio-detalhe-bloco"><label>Tema Ministrado</label><p>${escapeHtml(rel.tema || '-')}</p></div>
+      <div class="relatorio-detalhe-bloco"><label>Presentes</label><p>${escapeHtml(rel.presentes || 'Nenhum registrado')}</p></div>
+      <div class="relatorio-detalhe-bloco"><label>Visitantes</label><p>${escapeHtml(rel.visitantes || 'Nenhum')}</p></div>
+      <div class="relatorio-detalhe-bloco"><label>Faltantes e Justificativas</label><p style="color: var(--danger);">${escapeHtml(rel.faltantes || 'Nenhum')}</p></div>
+      <div class="relatorio-detalhe-bloco"><label>Resumo da Palavra</label><p>${escapeHtml(rel.resumoPalavra || '-')}</p></div>
+      <div class="relatorio-detalhe-bloco"><label>Atividades / Dinâmicas</label><p>${escapeHtml(rel.atividades || '-')}</p></div>
     `;
   }
 
@@ -634,45 +1197,41 @@
         <div class="chamada-item">
           <div class="chamada-info">
             <label>
-              <input type="checkbox" id="edit_membro_${index}" value="${nome}" ${marcado} onchange="toggleJustificativaEdit(${index})">
-              <span style="${isLider ? 'color: var(--success); font-weight: 700;' : ''}">${isLider ? '⭐ ' + nome + ' (Líder da Rede)' : nome}</span>
+              <input type="checkbox" id="edit_membro_${index}" value="${escapeHtml(nome)}" ${marcado} onchange="toggleJustificativaEdit(${index})">
+              <span style="${isLider ? 'color: var(--success); font-weight: 700;' : ''}">${escapeHtml(nome)}${isLider ? ' (Líder)' : ''}</span>
             </label>
           </div>
           <div class="justificativa-box" id="edit_box_just_${index}" style="display: ${displayBox};">
-            <input type="text" id="edit_just_${index}" placeholder="Justificativa da falta..." value="${justificativaTexto}">
+            <input type="text" id="edit_just_${index}" placeholder="Justificativa da falta..." value="${escapeHtml(justificativaTexto)}">
           </div>
         </div>
       `;
     });
 
     const conteudo = document.getElementById('conteudoDetalhesRelatorio');
-    const fotoPreview = rel.fotoRede ? `<img src="${rel.fotoRede}" id="previewFotoEdit" style="width:100%; max-height:180px; object-fit:cover; border-radius:8px; margin-bottom:8px;" alt="Foto Atual">` : `<p id="previewFotoEdit" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;">Nenhuma foto cadastrada neste relatório.</p>`;
+    const fotoPreview = rel.fotoRede
+      ? `<img src="${rel.fotoRede}" id="previewFotoEdit" style="width:100%; max-height:180px; object-fit:cover; border-radius:10px; margin-bottom:8px;" alt="Foto Atual">`
+      : `<p id="previewFotoEdit" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;">Nenhuma foto cadastrada neste relatório.</p>`;
 
     conteudo.innerHTML = `
       <div class="relatorio-detalhe-bloco">
         <label>Foto da Rede</label>
         ${fotoPreview}
         <input type="file" id="editInputFotoRede" accept="image/*" style="margin-top: 6px;">
-        <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 4px;">Selecione um arquivo apenas se desejar alterar a foto atual.</small>
       </div>
-
       <div style="display:flex; gap:10px; margin-bottom:12px;">
-        <div class="relatorio-detalhe-bloco" style="flex:1; margin-bottom:0;"><label>Data</label><input type="date" id="editRelData" value="${rel.dataEncontro || ''}"></div>
-        <div class="relatorio-detalhe-bloco" style="flex:1; margin-bottom:0;"><label>Horário</label><input type="time" id="editRelHorario" value="${rel.horario || ''}"></div>
+        <div class="relatorio-detalhe-bloco" style="flex:1; margin-bottom:0;"><label>Data</label><input type="date" id="editRelData" value="${escapeHtml(rel.dataEncontro || '')}"></div>
+        <div class="relatorio-detalhe-bloco" style="flex:1; margin-bottom:0;"><label>Horário</label><input type="time" id="editRelHorario" value="${escapeHtml(rel.horario || '')}"></div>
       </div>
-      <div class="relatorio-detalhe-bloco"><label>Local do Encontro</label><input type="text" id="editRelLocal" value="${rel.local || ''}"></div>
-      
+      <div class="relatorio-detalhe-bloco"><label>Local do Encontro</label><input type="text" id="editRelLocal" value="${escapeHtml(rel.local || '')}"></div>
       <div class="relatorio-detalhe-bloco">
-        <label>Chamada (Membros e Líder)</label>
-        <div class="chamada-container" style="max-height: 200px; overflow-y: auto;">
-          ${chamadaHtml}
-        </div>
+        <label>Chamada</label>
+        <div class="chamada-container">${chamadaHtml}</div>
       </div>
-
-      <div class="relatorio-detalhe-bloco"><label>Visitantes</label><input type="text" id="editRelVisitantes" value="${rel.visitantes || ''}"></div>
-      <div class="relatorio-detalhe-bloco"><label>Tema Ministrado</label><input type="text" id="editRelTema" value="${rel.tema || ''}"></div>
-      <div class="relatorio-detalhe-bloco"><label>Resumo da Palavra</label><textarea id="editRelResumo">${rel.resumoPalavra || ''}</textarea></div>
-      <div class="relatorio-detalhe-bloco"><label>Atividades / Dinâmicas</label><textarea id="editRelAtividades">${rel.atividades || ''}</textarea></div>
+      <div class="relatorio-detalhe-bloco"><label>Visitantes</label><input type="text" id="editRelVisitantes" value="${escapeHtml(rel.visitantes || '')}"></div>
+      <div class="relatorio-detalhe-bloco"><label>Tema Ministrado</label><input type="text" id="editRelTema" value="${escapeHtml(rel.tema || '')}"></div>
+      <div class="relatorio-detalhe-bloco"><label>Resumo da Palavra</label><textarea id="editRelResumo">${escapeHtml(rel.resumoPalavra || '')}</textarea></div>
+      <div class="relatorio-detalhe-bloco"><label>Atividades / Dinâmicas</label><textarea id="editRelAtividades">${escapeHtml(rel.atividades || '')}</textarea></div>
     `;
   }
 
@@ -680,42 +1239,38 @@
     const chk = document.getElementById(`edit_membro_${index}`);
     const box = document.getElementById(`edit_box_just_${index}`);
     if (!chk.checked) box.style.display = 'block';
-    else { box.style.display = 'none'; document.getElementById(`edit_just_${index}`).value = ''; }
+    else {
+      box.style.display = 'none';
+      document.getElementById(`edit_just_${index}`).value = '';
+    }
   }
 
   function comprimirEConverterImagem(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = function (event) {
+      reader.onload = function(event) {
         const img = new Image();
-        img.onload = function () {
+        img.onload = function() {
           const canvas = document.createElement('canvas');
           let width = img.width;
           let height = img.height;
-          const MAX_WIDTH = 800;
-          const MAX_HEIGHT = 800;
-          if (width > height) {
-            if (width > MAX_WIDTH) {
-              height *= MAX_WIDTH / width;
-              width = MAX_WIDTH;
-            }
-          } else {
-            if (height > MAX_HEIGHT) {
-              width *= MAX_HEIGHT / height;
-              height = MAX_HEIGHT;
-            }
+          const MAX = 800;
+          if (width > height && width > MAX) {
+            height *= MAX / width;
+            width = MAX;
+          } else if (height > MAX) {
+            width *= MAX / height;
+            height = MAX;
           }
           canvas.width = width;
           canvas.height = height;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
-          resolve(dataUrl);
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', 0.7));
         };
-        img.onerror = (err) => reject(err);
+        img.onerror = reject;
         img.src = event.target.result;
       };
-      reader.onerror = (error) => reject(error);
+      reader.onerror = reject;
       reader.readAsDataURL(file);
     });
   }
@@ -723,8 +1278,8 @@
   async function salvarEdicaoRelatorio() {
     const docId = document.getElementById('detalheRelId').value;
     const relAtual = relatoriosLocais.find(r => r.id === docId);
-    let presentesArr = [];
-    let faltantesArr = [];
+    const presentesArr = [];
+    const faltantesArr = [];
 
     membrosLocais.forEach((m, index) => {
       const chk = document.getElementById(`edit_membro_${index}`);
@@ -732,8 +1287,7 @@
         if (chk.checked) presentesArr.push(m.nome);
         else {
           const txtJust = document.getElementById(`edit_just_${index}`).value.trim();
-          const textoFalta = txtJust ? `${m.nome} (Justificativa: ${txtJust})` : `${m.nome} (Não justificou)`;
-          faltantesArr.push(textoFalta);
+          faltantesArr.push(txtJust ? `${m.nome} (Justificativa: ${txtJust})` : `${m.nome} (Não justificou)`);
         }
       }
     });
@@ -744,7 +1298,7 @@
       try {
         fotoBase64 = await comprimirEConverterImagem(fileInput.files[0]);
       } catch (err) {
-        console.error("Erro ao comprimir nova foto na edição:", err);
+        console.error("Erro ao comprimir nova foto:", err);
       }
     }
 
@@ -766,7 +1320,7 @@
 
     try {
       await db.collection('relatorios').doc(docId).update(atualizacao);
-      alert("✅ Relatório atualizado com sucesso!");
+      alert("Relatório atualizado com sucesso.");
       await carregarDadosDashboard();
     } catch (err) {
       alert("Erro ao atualizar relatório.");
@@ -781,15 +1335,14 @@
 
     const rel = relatoriosLocais.find(r => r.id === docId);
     const infoRel = rel ? `${rel.tema || 'Relatório'} (${rel.dataEncontro || 'sem data'})` : 'este relatório';
-
-    if (!confirm(`⚠️ Deseja realmente excluir permanentemente "${infoRel}"? Esta ação não pode ser desfeita.`)) return;
+    if (!confirm(`Deseja realmente excluir "${infoRel}"?`)) return;
 
     fecharModalRelatorio();
     document.getElementById('loading').style.display = 'block';
 
     try {
       await db.collection('relatorios').doc(docId).delete();
-      alert("🗑️ Relatório excluído com sucesso!");
+      alert("Relatório excluído com sucesso.");
       await carregarDadosDashboard();
     } catch (err) {
       alert("Erro ao excluir relatório.");
@@ -811,7 +1364,7 @@
     const isCoordenadorLogado = sessionStorage.getItem('topo_coord_logado');
 
     if (!isSupervisorLogado && !isCoordenadorLogado && liderLogadoNome && liderLogadoNome.toLowerCase() === membro.nome.toLowerCase()) {
-      alert("⚠️ Você não pode editar suas próprias informações por esta tela. Utilize a opção 'Meu Perfil' no menu principal.");
+      alert("Você não pode editar suas próprias informações por esta tela. Utilize 'Meu Perfil'.");
       return;
     }
 
@@ -823,7 +1376,6 @@
     document.getElementById('editEmail').value = membro.email || '';
     document.getElementById('editBatizado').value = membro.batizado || 'Não';
     document.getElementById('editCategoria').value = membro.categoria || 'Liderado';
-
     document.getElementById('modalEdicao').style.display = 'flex';
   }
 
@@ -848,7 +1400,7 @@
 
     try {
       await db.collection('membros').doc(docId).update({ nome, nascimento, sexo, whatsapp, email, batizado, categoria });
-      alert("✅ Membro atualizado!");
+      alert("Membro atualizado.");
       await carregarDadosDashboard();
     } catch (err) {
       alert("Erro ao atualizar membro.");
@@ -863,7 +1415,7 @@
     const isCoordenadorLogado = sessionStorage.getItem('topo_coord_logado');
 
     if (!isSupervisorLogado && !isCoordenadorLogado && liderLogadoNome && liderLogadoNome.toLowerCase() === nome.toLowerCase()) {
-      alert("⚠️ Você não pode remover seu próprio cadastro.");
+      alert("Você não pode remover seu próprio cadastro.");
       return;
     }
 
@@ -872,7 +1424,7 @@
     document.getElementById('loading').style.display = 'block';
     try {
       await db.collection('membros').doc(docId).update({ status: 'INATIVO' });
-      alert(`✅ ${nome} removido(a) com sucesso.`);
+      alert(`${nome} removido(a) com sucesso.`);
       await carregarDadosDashboard();
     } catch (err) {
       alert("Erro ao remover membro.");
