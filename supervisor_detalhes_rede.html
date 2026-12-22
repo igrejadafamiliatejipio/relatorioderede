@@ -24,9 +24,16 @@
     body { background-color: var(--bg); color: var(--text); padding: 16px 8px; display: flex; justify-content: center; min-height: 100vh; }
     .container { max-width: 850px; width: 100%; background: var(--card-bg); padding: 20px; border-radius: 16px; border: 1px solid var(--card-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
 
-    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; flex-wrap: wrap; }
     .btn-voltar { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
     .btn-voltar:hover { background: #30363D; }
+    .sync-pill { font-size: 0.72rem; color: var(--text-muted); background: var(--input-bg); border: 1px solid var(--card-border); padding: 3px 8px; border-radius: 999px; }
+
+    .loading-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 44px 16px; text-align: center; }
+    .spinner { width: 28px; height: 28px; border: 3px solid var(--card-border); border-top-color: var(--primary); border-radius: 50%; animation: girar 0.8s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    .loading-titulo { font-size: 0.98rem; font-weight: 700; color: var(--text); }
+    .loading-sub { font-size: 0.8rem; color: var(--text-muted); }
 
     .header { text-align: center; margin-bottom: 20px; position: relative; }
     .badge-topo { display: inline-block; background: var(--primary); color: #FFF; padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase; }
@@ -116,7 +123,7 @@
     .relatorio-tema { font-size: 0.85rem; font-weight: 700; color: var(--text); margin-bottom: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .relatorio-local { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 999; display: none; }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 999; }
     .modal-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 18px; max-width: 480px; width: 100%; max-height: 85vh; overflow-y: auto; text-align: left; }
     .modal-header { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
     .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
@@ -133,7 +140,6 @@
 
     .btn-carregar-mais { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; text-align: center; margin-top: 10px; }
     .btn-carregar-mais:hover { background: #30363D; }
-
   </style>
 
   <!-- Firebase SDK Compat -->
@@ -148,6 +154,7 @@
 <div class="container">
   <div class="top-nav">
     <button class="btn-voltar" onclick="voltarParaMacro()">← Voltar ao Painel Macro</button>
+    <span class="sync-pill" id="statusSync">Sincronizando...</span>
   </div>
 
   <div class="header">
@@ -158,8 +165,13 @@
     </div>
   </div>
 
+  <div class="loading-box" id="loadingDetalhes">
+    <div class="spinner" aria-hidden="true"></div>
+    <div class="loading-titulo">Estamos carregando o seu painel...</div>
+    <div class="loading-sub">Buscando membros, visitas e relatórios da rede.</div>
+  </div>
+
   <div id="conteudoDetalhes" style="display: none;">
-    
     <!-- RESUMO E SAÚDE -->
     <div class="resumo-grid">
       <div class="resumo-card">
@@ -183,7 +195,7 @@
       </div>
     </div>
 
-    <!-- LÍDER EM DESTAQUE COM OPÇÃO DE ALTERAR E PROMOVER -->
+    <!-- LÍDER EM DESTAQUE -->
     <div class="lider-evidencia" id="cardLiderDestaque">
       <div class="lider-evidencia-info">
         <h4>⭐ Líder da Rede</h4>
@@ -193,7 +205,7 @@
       <div class="actions-group" id="liderAcoesDestaque" style="border:none; padding-top:0;"></div>
     </div>
 
-    <!-- SANFONA COM OS LIDERADOS E BOTÃO DE CADASTRAR -->
+    <!-- SANFONA COM OS LIDERADOS -->
     <div class="sanfona-box">
       <div class="sanfona-header" onclick="toggleSanfona()">
         <span style="display: flex; align-items: center; gap: 8px;">
@@ -236,11 +248,10 @@
         🗑️ Apagar Definitivamente esta Rede
       </button>
     </div>
-
   </div>
 </div>
 
-<!-- Modal de Edição de Perfil da Rede -->
+<!-- Modais (mantidos iguais) -->
 <div id="modalEditarRede" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-header"><span>⚙️ Editar Perfil da Rede</span> <button onclick="fecharModalEditarRede()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
@@ -262,7 +273,6 @@
   </div>
 </div>
 
-<!-- Modal de Edição de Membro -->
 <div id="modalEdicao" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-header"><span>✏️ Editar Membro</span> <button onclick="fecharModalEdicao()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
@@ -303,7 +313,6 @@
   </div>
 </div>
 
-<!-- Modal de Cadastro Direto na Rede -->
 <div id="modalCadastrarMembro" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-header"><span>➕ Cadastrar Membro na Rede</span> <button onclick="fecharModalCadastrarMembro()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
@@ -328,7 +337,6 @@
   </div>
 </div>
 
-<!-- Modal Alterar Líder -->
 <div id="modalAlterarLider" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-header"><span>⭐ Alterar Líder da Rede</span> <button onclick="fecharModalAlterarLider()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
@@ -343,7 +351,6 @@
   </div>
 </div>
 
-<!-- Modal Transferir Membro -->
 <div id="modalTransferir" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-header"><span>🔄 Transferir Membro</span> <button onclick="fecharModalTransferir()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer;">✕</button></div>
@@ -364,7 +371,6 @@
   </div>
 </div>
 
-<!-- Modal de Detalhes do Relatório do Líder -->
 <div id="modalRelatorioDetalhes" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-header">
@@ -378,7 +384,6 @@
   </div>
 </div>
 
-<!-- Modal Foto em Tela Cheia -->
 <div id="modalFotoCheia" class="modal-overlay" onclick="fecharFotoCheia()" style="background: rgba(0,0,0,0.9); z-index: 1000;">
   <div style="position: relative; max-width: 90vw; max-height: 90vh; text-align: center;">
     <img id="imgFotoCheia" src="" style="max-width: 100%; max-height: 85vh; border-radius: 8px; object-fit: contain; border: 1px solid var(--card-border);" alt="Foto em Tela Cheia">
@@ -399,13 +404,9 @@
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
-  // ATIVA O CACHE NATIVO DO FIREBASE PARA CARREGAMENTO INSTANTÂNEO
-  db.enablePersistence().catch(function(err) {
-    if (err.code == 'failed-precondition') {
-      console.log("Múltiplas abas abertas, persistência falhou.");
-    } else if (err.code == 'unimplemented') {
-      console.log("Navegador não suporta persistência.");
-    }
+  db.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
+    if (err.code == 'failed-precondition') console.log("Múltiplas abas abertas, persistência falhou.");
+    else if (err.code == 'unimplemented') console.log("Navegador não suporta persistência.");
   });
 
   let nomeRedeAtiva = '';
@@ -413,12 +414,55 @@
   let supervisorNome = '';
   let membrosCache = [];
   let relatoriosLiderCache = [];
+  let visitasCache = [];
   let limiteRelatoriosExibidos = 4;
   let chartInstance = null;
   let perfilRedeCache = {};
-  
-  // VERIFICA SE O COORDENADOR ESTÁ LOGADO
   const coordLogado = sessionStorage.getItem('topo_coord_logado');
+
+  function getCacheKey() {
+    return `detalhes_rede_cache_${encodeURIComponent(nomeRedeAtiva || '')}`;
+  }
+
+  function limparCacheRede() {
+    try { sessionStorage.removeItem(getCacheKey()); } catch (_) {}
+  }
+
+  function restaurarCacheRapido() {
+    try {
+      const raw = sessionStorage.getItem(getCacheKey());
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || (Date.now() - parsed.ts) > 5 * 60 * 1000) return false;
+
+      perfilRedeCache = parsed.perfil || { status: 'oficial' };
+      supervisorNome = parsed.supervisorNome || sessionStorage.getItem('topo_sup_nome');
+      membrosCache = parsed.membros || [];
+      relatoriosLiderCache = parsed.relatorios || [];
+      visitasCache = parsed.visitas || [];
+
+      renderizarDetalhesRede();
+      document.getElementById('loadingDetalhes').style.display = 'none';
+      document.getElementById('conteudoDetalhes').style.display = 'block';
+      document.getElementById('statusSync').innerText = 'Cache rápido • Atualizando...';
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function salvarCacheRapido() {
+    try {
+      sessionStorage.setItem(getCacheKey(), JSON.stringify({
+        ts: Date.now(),
+        perfil: perfilRedeCache,
+        supervisorNome,
+        membros: membrosCache,
+        relatorios: relatoriosLiderCache,
+        visitas: visitasCache
+      }));
+    } catch (_) {}
+  }
 
   document.addEventListener("DOMContentLoaded", async () => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -431,19 +475,16 @@
     }
 
     ministerioAtivo = sessionStorage.getItem('topo_ministerio') || 'TOPO';
-    
     document.getElementById('badgeMinisterio').innerText = `DETALHES DA REDE - ${ministerioAtivo}`;
     document.getElementById('tituloRedeNome').innerText = nomeRedeAtiva;
 
+    restaurarCacheRapido();
     await carregarDadosCompletosRede();
   });
 
-  // Instância secundária para criar/enviar convite de Auth sem deslogar o supervisor/coordenador
   async function enviarConvitePrimeiroAcesso(email, apenasReenviar = false) {
     const emailLimpo = (email || '').trim().toLowerCase();
-    if (!emailLimpo) {
-      return { ok: false, motivo: 'E-mail vazio.' };
-    }
+    if (!emailLimpo) return { ok: false, motivo: 'E-mail vazio.' };
 
     const secondaryApp = firebase.apps.find(app => app.name === 'SecondaryInviteApp')
       || firebase.initializeApp(firebaseConfig, 'SecondaryInviteApp');
@@ -454,7 +495,6 @@
         await secondaryAuth.sendPasswordResetEmail(emailLimpo);
         return { ok: true, tipo: 'reenvio' };
       }
-
       const senhaTemp = `${Math.random().toString(36).slice(-10)}A1!`;
       await secondaryAuth.createUserWithEmailAndPassword(emailLimpo, senhaTemp);
       await secondaryAuth.sendPasswordResetEmail(emailLimpo);
@@ -469,7 +509,6 @@
     }
   }
 
-  // Lógica de Retorno Inteligente
   function voltarParaMacro() {
     if (coordLogado && supervisorNome) {
       window.location.href = `supervisor_macro.html?supervisor=${encodeURIComponent(supervisorNome)}`;
@@ -480,7 +519,13 @@
 
   async function carregarDadosCompletosRede() {
     try {
-      const docPerfil = await db.collection('perfis_redes').doc(nomeRedeAtiva).get();
+      const [docPerfil, snapRelLider, snapMembros, snapVisitas] = await Promise.all([
+        db.collection('perfis_redes').doc(nomeRedeAtiva).get(),
+        db.collection('relatorios').where('rede', '==', nomeRedeAtiva).get(),
+        db.collection('membros').where('rede', '==', nomeRedeAtiva).get(),
+        db.collection('visitas_supervisao').where('rede', '==', nomeRedeAtiva).get()
+      ]);
+
       if (docPerfil.exists) {
         perfilRedeCache = docPerfil.data();
         supervisorNome = perfilRedeCache.supervisao || sessionStorage.getItem('topo_sup_nome');
@@ -489,37 +534,14 @@
         supervisorNome = sessionStorage.getItem('topo_sup_nome');
       }
 
-      // 1. Carregar relatórios do líder
-      const snapRelLider = await db.collection('relatorios')
-        .where('rede', '==', nomeRedeAtiva)
-        .get();
-
       relatoriosLiderCache = [];
-      snapRelLider.forEach(doc => {
-        relatoriosLiderCache.push({ id: doc.id, ...doc.data() });
-      });
+      snapRelLider.forEach(doc => relatoriosLiderCache.push({ id: doc.id, ...doc.data() }));
       relatoriosLiderCache.sort((a, b) => (b.dataEncontro || '').localeCompare(a.dataEncontro || ''));
 
-      // 2. Carregar membros
-      const snapMembros = await db.collection('membros')
-        .where('rede', '==', nomeRedeAtiva)
-        .get();
-
       membrosCache = [];
-      let liderObj = null;
-      let totalBase = 0;
-
       snapMembros.forEach(doc => {
         const d = doc.data();
-        if (d.status !== 'INATIVO') {
-          membrosCache.push({ id: doc.id, ...d });
-          if (d.categoria === 'Líder') {
-            liderObj = { id: doc.id, ...d };
-            totalBase++;
-          } else if (d.categoria === 'Base da Rede') {
-            totalBase++;
-          }
-        }
+        if (d.status !== 'INATIVO') membrosCache.push({ id: doc.id, ...d });
       });
 
       membrosCache.sort((a, b) => {
@@ -533,89 +555,98 @@
         const pesoA = getPeso(a.categoria);
         const pesoB = getPeso(b.categoria);
         if (pesoA !== pesoB) return pesoA - pesoB;
-        return a.nome.localeCompare(b.nome);
+        return (a.nome || '').localeCompare(b.nome || '');
       });
 
-      const totalMembros = membrosCache.length;
-      document.getElementById('txtTotalMembros').innerText = totalMembros;
-      document.getElementById('txtTotalBase').innerText = totalBase;
-      document.getElementById('totalMembrosSanfona').innerText = totalMembros;
+      visitasCache = [];
+      snapVisitas.forEach(doc => visitasCache.push({ id: doc.id, ...doc.data() }));
+      visitasCache.sort((a, b) => (a.dataVisita || '').localeCompare(b.dataVisita || ''));
 
-      const cardSaude = document.getElementById('cardSaudeRede');
-      const titSaude = document.getElementById('titSaude');
-      const descSaude = document.getElementById('descSaude');
+      salvarCacheRapido();
+      renderizarDetalhesRede();
+      document.getElementById('statusSync').innerText = 'Atualizado agora';
+    } catch (err) {
+      console.error(err);
+      document.getElementById('statusSync').innerText = 'Erro ao sincronizar';
+      alert("Erro ao carregar os detalhes da rede.");
+    } finally {
+      document.getElementById('loadingDetalhes').style.display = 'none';
+      document.getElementById('conteudoDetalhes').style.display = 'block';
+    }
+  }
 
-      if (totalMembros === 12) {
-        cardSaude.className = "health-card green";
-        titSaude.innerText = "Rede Equilibrada";
-        descSaude.innerText = "Tamanho ideal atingido (12 membros ativas).";
-      } else if (totalMembros < 12) {
-        cardSaude.className = "health-card yellow";
-        titSaude.innerText = "⚠️ Alerta de Crescimento";
-        descSaude.innerText = `Necessário +${12 - totalMembros} membros para atingir a meta de 12.`;
-      } else {
-        cardSaude.className = "health-card blue";
-        titSaude.innerText = "🚀 Alerta de Multiplicação";
-        descSaude.innerText = `A rede ultrapassou 12 membros (${totalMembros}) e está pronta para multiplicar!`;
+  function renderizarDetalhesRede() {
+    let liderObj = null;
+    let totalBase = 0;
+
+    membrosCache.forEach(m => {
+      if (m.categoria === 'Líder') { liderObj = m; totalBase++; }
+      else if (m.categoria === 'Base da Rede') { totalBase++; }
+    });
+
+    const totalMembros = membrosCache.length;
+    document.getElementById('txtTotalMembros').innerText = totalMembros;
+    document.getElementById('txtTotalBase').innerText = totalBase;
+    document.getElementById('totalMembrosSanfona').innerText = totalMembros;
+
+    const cardSaude = document.getElementById('cardSaudeRede');
+    const titSaude = document.getElementById('titSaude');
+    const descSaude = document.getElementById('descSaude');
+
+    if (totalMembros === 12) {
+      cardSaude.className = "health-card green";
+      titSaude.innerText = "Rede Equilibrada";
+      descSaude.innerText = "Tamanho ideal atingido (12 membros ativas).";
+    } else if (totalMembros < 12) {
+      cardSaude.className = "health-card yellow";
+      titSaude.innerText = "⚠️ Alerta de Crescimento";
+      descSaude.innerText = `Necessário +${12 - totalMembros} membros para atingir a meta de 12.`;
+    } else {
+      cardSaude.className = "health-card blue";
+      titSaude.innerText = "🚀 Alerta de Multiplicação";
+      descSaude.innerText = `A rede ultrapassou 12 membros (${totalMembros}) e está pronta para multiplicar!`;
+    }
+
+    const acoesLider = document.getElementById('liderAcoesDestaque');
+    acoesLider.innerHTML = '';
+    if (liderObj) {
+      document.getElementById('liderNome').innerText = liderObj.nome;
+      document.getElementById('liderDetalhes').innerText = `📱 ${liderObj.whatsapp || 'Sem WhatsApp'} | ✉️ ${liderObj.email || 'Sem e-mail'} | Batizado: ${liderObj.batizado || 'Não'} | Sexo: ${liderObj.sexo || 'Não inf.'}`;
+      if (liderObj.whatsapp) {
+        acoesLider.innerHTML += `<a href="https://api.whatsapp.com/send?phone=55${liderObj.whatsapp.replace(/\D/g,'')}&text=${encodeURIComponent('Olá pastor/líder ' + liderObj.nome + ', passando para alinhar sobre a rede!')}" target="_blank" class="btn-whats-mini">💬 Wpp</a>`;
       }
-
-      const acoesLider = document.getElementById('liderAcoesDestaque');
-      acoesLider.innerHTML = '';
-      if (liderObj) {
-        document.getElementById('liderNome').innerText = liderObj.nome;
-        document.getElementById('liderDetalhes').innerText = `📱 ${liderObj.whatsapp || 'Sem WhatsApp'} | ✉️ ${liderObj.email || 'Sem e-mail'} | Batizado: ${liderObj.batizado || 'Não'} | Sexo: ${liderObj.sexo || 'Não inf.'}`;
-        
-        if (liderObj.whatsapp) {
-          acoesLider.innerHTML += `<a href="https://api.whatsapp.com/send?phone=55${liderObj.whatsapp.replace(/\D/g,'')}&text=${encodeURIComponent('Olá pastor/líder ' + liderObj.nome + ', passando para alinhar sobre a rede!')}" target="_blank" class="btn-whats-mini">💬 Wpp</a>`;
-        }
-        acoesLider.innerHTML += `<button class="btn-edit" onclick="abrirModalAlterarLider()">⭐ Alterar</button>`;
-        acoesLider.innerHTML += `<button class="btn-edit" onclick="abrirModalEdicao('${liderObj.id}')">✏️ Editar</button>`;
-
-        // BOTÃO DE PROMOVER A SUPERVISOR (Exibido apenas se for Coordenador logado)
-        if (coordLogado) {
-          acoesLider.innerHTML += `<button class="btn-promover-sup" onclick="promoverLiderParaSupervisor('${liderObj.id}', '${liderObj.nome}')">👑 Promover</button>`;
-        }
-
-      } else {
-        document.getElementById('liderNome').innerText = "Não definido";
-        document.getElementById('liderDetalhes').innerText = "Nenhum líder atribuído a esta rede.";
-        acoesLider.innerHTML += `<button class="btn-edit" onclick="abrirModalAlterarLider()">⭐ Definir Líder</button>`;
+      acoesLider.innerHTML += `<button class="btn-edit" onclick="abrirModalAlterarLider()">⭐ Alterar</button>`;
+      acoesLider.innerHTML += `<button class="btn-edit" onclick="abrirModalEdicao('${liderObj.id}')">✏️ Editar</button>`;
+      if (coordLogado) {
+        acoesLider.innerHTML += `<button class="btn-promover-sup" onclick="promoverLiderParaSupervisor('${liderObj.id}', '${liderObj.nome}')">👑 Promover</button>`;
       }
+    } else {
+      document.getElementById('liderNome').innerText = "Não definido";
+      document.getElementById('liderDetalhes').innerText = "Nenhum líder atribuído a esta rede.";
+      acoesLider.innerHTML += `<button class="btn-edit" onclick="abrirModalAlterarLider()">⭐ Definir Líder</button>`;
+    }
 
-      // Contabilizar faltas
-      let contagemFaltas = {};
-      relatoriosLiderCache.forEach(r => {
-        if (r.faltantes) {
-          const lista = r.faltantes.split(/[,;\n]/).map(n => n.trim().toLowerCase()).filter(n => n.length > 0);
-          lista.forEach(nomeFaltante => {
-            contagemFaltas[nomeFaltante] = (contagemFaltas[nomeFaltante] || 0) + 1;
-          });
-        }
+    const contagemFaltas = {};
+    relatoriosLiderCache.forEach(r => {
+      if (!r.faltantes) return;
+      r.faltantes.split(/[,;\n]/).map(n => n.trim().toLowerCase()).filter(Boolean).forEach(nomeFaltante => {
+        contagemFaltas[nomeFaltante] = (contagemFaltas[nomeFaltante] || 0) + 1;
       });
+    });
 
-      const containerSanfona = document.getElementById('listaLideradosSanfona');
-      containerSanfona.innerHTML = '';
-      if (membrosCache.length === 0) {
-        containerSanfona.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem;">Nenhum membro cadastrado.</div>';
-      } else {
-        membrosCache.forEach(m => {
-          const isLider = m.categoria === 'Líder';
-          let tagsHtml = isLider ? '<span class="tag tag-base">⭐ Líder</span>' : (m.categoria === 'Base da Rede' ? '<span class="tag tag-base">Base da Rede</span>' : '<span class="tag tag-liderado">Liderado</span>');
-
-          const nomeMembroLower = m.nome.trim().toLowerCase();
-          const totalFaltas = contagemFaltas[nomeMembroLower] || 0;
-
-          if (totalFaltas === 2) {
-            tagsHtml += ` <span class="tag tag-falta-amarelo">⚠️ Faltou 2 vezes</span>`;
-          } else if (totalFaltas > 2) {
-            tagsHtml += ` <span class="tag tag-falta-vermelho">🚨 Faltou ${totalFaltas} vezes</span>`;
-          }
-
-          const linkWhats = m.whatsapp ? `<a href="https://api.whatsapp.com/send?phone=55${m.whatsapp.replace(/\D/g,'')}" target="_blank" class="btn-whats-mini">💬 Wpp</a>` : '';
-
-          const div = document.createElement('div');
-          div.className = 'membro-card';
-          div.innerHTML = `
+    const containerSanfona = document.getElementById('listaLideradosSanfona');
+    if (membrosCache.length === 0) {
+      containerSanfona.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem;">Nenhum membro cadastrado.</div>';
+    } else {
+      containerSanfona.innerHTML = membrosCache.map(m => {
+        const isLider = m.categoria === 'Líder';
+        let tagsHtml = isLider ? '<span class="tag tag-base">⭐ Líder</span>' : (m.categoria === 'Base da Rede' ? '<span class="tag tag-base">Base da Rede</span>' : '<span class="tag tag-liderado">Liderado</span>');
+        const totalFaltas = contagemFaltas[(m.nome || '').trim().toLowerCase()] || 0;
+        if (totalFaltas === 2) tagsHtml += ` <span class="tag tag-falta-amarelo">⚠️ Faltou 2 vezes</span>`;
+        else if (totalFaltas > 2) tagsHtml += ` <span class="tag tag-falta-vermelho">🚨 Faltou ${totalFaltas} vezes</span>`;
+        const linkWhats = m.whatsapp ? `<a href="https://api.whatsapp.com/send?phone=55${m.whatsapp.replace(/\D/g,'')}" target="_blank" class="btn-whats-mini">💬 Wpp</a>` : '';
+        return `
+          <div class="membro-card">
             <div class="membro-main">
               <strong>${isLider ? '👑 ' : (m.categoria === 'Base da Rede' ? '🛡️ ' : '👤 ')}${m.nome}</strong>
               <small>📱 ${m.whatsapp || 'Sem'} | Sexo: ${m.sexo || 'Não inf.'} | Batiz: ${m.batizado || 'Não'}</small>
@@ -627,42 +658,29 @@
               <button class="btn-transfer" onclick="abrirModalTransferir('${m.id}', '${m.nome}', '${m.sexo || ''}')">🔄 Transf.</button>
               <button class="btn-delete" onclick="removerMembro('${m.id}', '${m.nome}')">🗑️ Excluir</button>
             </div>
-          `;
-          containerSanfona.appendChild(div);
-        });
-      }
+          </div>
+        `;
+      }).join('');
+    }
 
-      const snapVisitas = await db.collection('visitas_supervisao')
-        .where('rede', '==', nomeRedeAtiva)
-        .get();
+    if (visitasCache.length > 0) {
+      const somaNotas = visitasCache.reduce((acc, v) => acc + (v.notaFinal || 0), 0);
+      document.getElementById('txtMediaNotas').innerText = (somaNotas / visitasCache.length).toFixed(1);
+    } else {
+      document.getElementById('txtMediaNotas').innerText = "0.0";
+    }
 
-      let visitas = [];
-      snapVisitas.forEach(doc => {
-        visitas.push({ id: doc.id, ...doc.data() });
-      });
-      visitas.sort((a, b) => a.dataVisita.localeCompare(b.dataVisita));
+    renderizarGraficoEvolucao(visitasCache);
 
-      if (visitas.length > 0) {
-        let somaNotas = visitas.reduce((acc, v) => acc + (v.notaFinal || 0), 0);
-        document.getElementById('txtMediaNotas').innerText = (somaNotas / visitas.length).toFixed(1);
-      } else {
-        document.getElementById('txtMediaNotas').innerText = "0.0";
-      }
-
-      renderizarGraficoEvolucao(visitas);
-
-      const containerVisitas = document.getElementById('listaVisitasSupervisor');
-      containerVisitas.innerHTML = '';
-      if (visitas.length === 0) {
-        containerVisitas.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem;">Nenhuma visita registrada pelo supervisor ainda.</div>';
-      } else {
-        [...visitas].reverse().forEach(v => {
-          const partes = v.dataVisita.split('-');
-          const dataF = partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : v.dataVisita;
-
-          const card = document.createElement('div');
-          card.className = 'visita-card';
-          card.innerHTML = `
+    const containerVisitas = document.getElementById('listaVisitasSupervisor');
+    if (visitasCache.length === 0) {
+      containerVisitas.innerHTML = '<div style="color:var(--text-muted); font-size:0.85rem;">Nenhuma visita registrada pelo supervisor ainda.</div>';
+    } else {
+      containerVisitas.innerHTML = [...visitasCache].reverse().map(v => {
+        const partes = (v.dataVisita || '').split('-');
+        const dataF = partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : v.dataVisita;
+        return `
+          <div class="visita-card">
             <div class="visita-header">
               <strong>📅 Data: ${dataF} | Supervisor: ${v.supervisor || '-'}</strong>
               <span style="font-weight: 800; color: var(--warning); font-size: 1.05rem;">⭐ ${v.notaFinal || '-'} / 5.0</span>
@@ -674,40 +692,26 @@
             <div class="criterio-resumo"><strong>⏰ Organização (${v.criterios?.organizacao?.nota || '-'}/5):</strong> ${v.criterios?.organizacao?.comentario || '-'}</div>
             <div class="criterio-resumo"><strong>📱 Relatórios (${v.criterios?.relatorios?.nota || '-'}/5):</strong> ${v.criterios?.relatorios?.comentario || '-'}</div>
             ${v.observacoesGerais ? `<div style="margin-top:6px; font-size:0.82rem; color: #A58BFF;"><strong>Obs Gerais:</strong> ${v.observacoesGerais}</div>` : ''}
-          `;
-          containerVisitas.appendChild(card);
-        });
-      }
-
-      renderizarRelatoriosLider();
-      document.getElementById('conteudoDetalhes').style.display = 'block';
-
-    } catch (err) {
-      console.error(err);
-      alert("Erro ao carregar os detalhes da rede.");
+          </div>
+        `;
+      }).join('');
     }
+
+    renderizarRelatoriosLider();
   }
 
-  // FUNÇÃO PARA PROMOVER O LÍDER A SUPERVISOR (COM VALIDAÇÃO DE REDE VAZIA)
   async function promoverLiderParaSupervisor(membroId, nomeMembro) {
-    // 1. Verifica se a rede ainda possui membros ativos além do próprio líder
     const membrosAtivosNaRede = membrosCache.filter(m => m.id !== membroId && m.status !== 'INATIVO');
-
     if (membrosAtivosNaRede.length > 0) {
       alert(`⚠️ Não é possível promover "${nomeMembro}" a supervisor(a).\n\nA rede "${nomeRedeAtiva}" ainda possui ${membrosAtivosNaRede.length} membro(s) ativo(s). Todos os membros precisam ser transferidos para outra rede antes de realizar a promoção.`);
       return;
     }
-
     if (!confirm(`⚠️ A rede está vazia.\nDeseja realmente promover "${nomeMembro}" de Líder para Supervisor(a)?`)) return;
-
     try {
-      await db.collection('membros').doc(membroId).update({
-        categoria: 'Supervisor'
-      });
-
+      await db.collection('membros').doc(membroId).update({ categoria: 'Supervisor' });
+      limparCacheRede();
       alert(`🎉 Sucesso! "${nomeMembro}" agora é Supervisor(a) do Ministério ${ministerioAtivo}!`);
       await carregarDadosCompletosRede();
-
     } catch (err) {
       console.error("Erro ao promover membro:", err);
       alert("Erro ao realizar a promoção. Verifique o console.");
@@ -729,17 +733,15 @@
   function renderizarGraficoEvolucao(visitas) {
     const ctx = document.getElementById('graficoEvolucao').getContext('2d');
     if (chartInstance) chartInstance.destroy();
-
     const labels = visitas.map(v => {
-      const partes = v.dataVisita.split('-');
+      const partes = (v.dataVisita || '').split('-');
       return partes.length === 3 ? `${partes[2]}/${partes[1]}` : v.dataVisita;
     });
     const dadosNotas = visitas.map(v => v.notaFinal || 0);
-
     chartInstance = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: labels,
+        labels,
         datasets: [{
           label: 'Nota Final da Visita',
           data: dadosNotas,
@@ -766,8 +768,6 @@
   function renderizarRelatoriosLider() {
     const container = document.getElementById('listaRelatoriosLider');
     const btnMais = document.getElementById('btnCarregarMais');
-    container.innerHTML = '';
-
     const relatoriosParaExibir = relatoriosLiderCache.slice(0, limiteRelatoriosExibidos);
 
     if (relatoriosParaExibir.length === 0) {
@@ -776,30 +776,23 @@
       return;
     }
 
-    relatoriosParaExibir.forEach(r => {
-      const fotoHtml = r.fotoRede 
-        ? `<img src="${r.fotoRede}" class="relatorio-foto" alt="Foto" onclick="event.stopPropagation(); abrirFotoCheia('${r.fotoRede}')">` 
+    container.innerHTML = relatoriosParaExibir.map(r => {
+      const fotoHtml = r.fotoRede
+        ? `<img src="${r.fotoRede}" class="relatorio-foto" loading="lazy" alt="Foto" onclick="event.stopPropagation(); abrirFotoCheia('${r.fotoRede}')">`
         : `<div class="relatorio-foto">📷</div>`;
-
-      const div = document.createElement('div');
-      div.className = 'relatorio-item';
-      div.setAttribute('onclick', `abrirDetalhesRelatorioLider('${r.id}')`);
-      div.innerHTML = `
-        ${fotoHtml}
-        <div class="relatorio-meta">
-          <div class="relatorio-data-hora">📅 ${r.dataEncontro || 'Data inf.'}</div>
-          <div class="relatorio-tema">${r.tema || 'Sem Tema'}</div>
-          <div class="relatorio-local">📍 ${r.local || 'Não inf.'}</div>
+      return `
+        <div class="relatorio-item" onclick="abrirDetalhesRelatorioLider('${r.id}')">
+          ${fotoHtml}
+          <div class="relatorio-meta">
+            <div class="relatorio-data-hora">📅 ${r.dataEncontro || 'Data inf.'}</div>
+            <div class="relatorio-tema">${r.tema || 'Sem Tema'}</div>
+            <div class="relatorio-local">📍 ${r.local || 'Não inf.'}</div>
+          </div>
         </div>
       `;
-      container.appendChild(div);
-    });
+    }).join('');
 
-    if (relatoriosLiderCache.length > limiteRelatoriosExibidos) {
-      btnMais.style.display = 'block';
-    } else {
-      btnMais.style.display = 'none';
-    }
+    btnMais.style.display = relatoriosLiderCache.length > limiteRelatoriosExibidos ? 'block' : 'none';
   }
 
   function carregarMaisRelatoriosLider() {
@@ -810,9 +803,7 @@
   function abrirDetalhesRelatorioLider(relId) {
     const r = relatoriosLiderCache.find(x => x.id === relId);
     if (!r) return;
-
     const fotoDetalhe = r.fotoRede ? `<img src="${r.fotoRede}" onclick="abrirFotoCheia('${r.fotoRede}')" style="width:100%; max-height:220px; object-fit:cover; border-radius:8px; margin-bottom:12px; cursor:pointer;" title="Clique para ampliar a foto" alt="Foto da Rede">` : '<div style="background:var(--input-bg); padding:16px; text-align:center; border-radius:8px; margin-bottom:12px; color:var(--text-muted);">Sem foto cadastrada</div>';
-    
     document.getElementById('conteudoDetalhesRelatorio').innerHTML = `
       ${fotoDetalhe}
       <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Data/Horário:</strong> ${r.dataEncontro || '-'} às ${r.horario || '-'}</div>
@@ -823,40 +814,24 @@
       <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Visitantes:</strong> ${r.visitantes || 'Nenhum'}</div>
       <div style="margin-bottom:6px;"><strong style="color:var(--primary)">Resumo da Palavra:</strong> ${r.resumoPalavra || '-'}</div>
     `;
-
     document.getElementById('modalRelatorioDetalhes').style.display = 'flex';
   }
 
-  function fecharModalRelatorio() {
-    document.getElementById('modalRelatorioDetalhes').style.display = 'none';
-  }
+  function fecharModalRelatorio() { document.getElementById('modalRelatorioDetalhes').style.display = 'none'; }
+  function abrirFotoCheia(urlFoto) { document.getElementById('imgFotoCheia').src = urlFoto; document.getElementById('modalFotoCheia').style.display = 'flex'; }
+  function fecharFotoCheia() { document.getElementById('modalFotoCheia').style.display = 'none'; }
 
-  function abrirFotoCheia(urlFoto) {
-    document.getElementById('imgFotoCheia').src = urlFoto;
-    document.getElementById('modalFotoCheia').style.display = 'flex';
-  }
-
-  function fecharFotoCheia() {
-    document.getElementById('modalFotoCheia').style.display = 'none';
-  }
-
-  // --- APAGAR REDE ---
   async function apagarRede() {
     if (membrosCache.length > 0) {
-      alert(`⚠️ Não é possível apagar a rede "${nomeRedeAtiva}". Ela ainda possui ${membrosCache.length} membro(s) ativo(s) / líder(es) vinculados.\n\nPara poder apagar a rede, todos os membros devem ser transferidos para outra rede ou removidos.`);
+      alert(`⚠️ Não é possível apagar a rede "${nomeRedeAtiva}". Ela ainda possui ${membrosCache.length} membro(s) ativo(s) / líder(es) vinculados.`);
       return;
     }
-
-    const confirmou1 = confirm(`⚠️ ATENÇÃO: Tem certeza absoluta que deseja apagar a rede "${nomeRedeAtiva}"?\n\nEsta ação é irreversível.`);
-    if (!confirmou1) return;
-
-    const confirmou2 = confirm(`Confirmação final: Deseja realmente excluir permanentemente a rede "${nomeRedeAtiva}" do sistema?`);
-    if (!confirmou2) return;
-
+    if (!confirm(`⚠️ ATENÇÃO: Tem certeza absoluta que deseja apagar a rede "${nomeRedeAtiva}"?`)) return;
+    if (!confirm(`Confirmação final: Deseja realmente excluir permanentemente a rede "${nomeRedeAtiva}" do sistema?`)) return;
     document.getElementById('conteudoDetalhes').style.display = 'none';
-
     try {
       await db.collection('perfis_redes').doc(nomeRedeAtiva).delete();
+      limparCacheRede();
       alert(`✅ Rede "${nomeRedeAtiva}" apagada com sucesso!`);
       voltarParaMacro();
     } catch (err) {
@@ -866,7 +841,6 @@
     }
   }
 
-  // --- EDITAR PERFIL DA REDE ---
   function abrirModalEditarRede() {
     document.getElementById('editRedeNomeInput').value = nomeRedeAtiva;
     document.getElementById('editRedeDataInicioInput').value = perfilRedeCache.dataInicio || '';
@@ -875,10 +849,7 @@
     document.getElementById('editRedeStatusInput').value = perfilRedeCache.status || 'oficial';
     document.getElementById('modalEditarRede').style.display = 'flex';
   }
-
-  function fecharModalEditarRede() {
-    document.getElementById('modalEditarRede').style.display = 'none';
-  }
+  function fecharModalEditarRede() { document.getElementById('modalEditarRede').style.display = 'none'; }
 
   async function salvarPerfilRede() {
     const novoNomeRede = document.getElementById('editRedeNomeInput').value.trim();
@@ -886,73 +857,45 @@
     const endereco = document.getElementById('editRedeEnderecoInput').value.trim();
     const googleLink = document.getElementById('editRedeGoogleLinkInput').value.trim();
     const status = document.getElementById('editRedeStatusInput').value;
-
     if (!novoNomeRede) return alert("Informe o nome da rede.");
-
     fecharModalEditarRede();
-
     try {
       const nomeAntigo = nomeRedeAtiva;
-      const dadosAtualizados = {
-        ...perfilRedeCache,
-        nome: novoNomeRede,
-        dataInicio,
-        endereco,
-        googleLink,
-        status,
-        atualizadoEm: new Date().toISOString()
-      };
-
+      const dadosAtualizados = { ...perfilRedeCache, nome: novoNomeRede, dataInicio, endereco, googleLink, status, atualizadoEm: new Date().toISOString() };
       if (novoNomeRede !== nomeAntigo) {
         const batch = db.batch();
-
-        const novoPerfilRef = db.collection('perfis_redes').doc(novoNomeRede);
-        batch.set(novoPerfilRef, dadosAtualizados);
+        batch.set(db.collection('perfis_redes').doc(novoNomeRede), dadosAtualizados);
         batch.delete(db.collection('perfis_redes').doc(nomeAntigo));
-
-        const snapMembros = await db.collection('membros').where('rede', '==', nomeAntigo).get();
-        snapMembros.forEach(docSnap => {
-          batch.update(docSnap.ref, { rede: novoNomeRede });
-        });
-
-        const snapRels = await db.collection('relatorios').where('rede', '==', nomeAntigo).get();
-        snapRels.forEach(docSnap => {
-          batch.update(docSnap.ref, { rede: novoNomeRede });
-        });
-
-        const snapVisitas = await db.collection('visitas_supervisao').where('rede', '==', nomeAntigo).get();
-        snapVisitas.forEach(docSnap => {
-          batch.update(docSnap.ref, { rede: novoNomeRede });
-        });
-
+        const [snapMembros, snapRels, snapVisitas] = await Promise.all([
+          db.collection('membros').where('rede', '==', nomeAntigo).get(),
+          db.collection('relatorios').where('rede', '==', nomeAntigo).get(),
+          db.collection('visitas_supervisao').where('rede', '==', nomeAntigo).get()
+        ]);
+        snapMembros.forEach(docSnap => batch.update(docSnap.ref, { rede: novoNomeRede }));
+        snapRels.forEach(docSnap => batch.update(docSnap.ref, { rede: novoNomeRede }));
+        snapVisitas.forEach(docSnap => batch.update(docSnap.ref, { rede: novoNomeRede }));
         await batch.commit();
+        limparCacheRede();
         alert("✅ Perfil e nome da rede atualizados com sucesso!");
         window.location.href = `supervisor_detalhes_rede.html?rede=${encodeURIComponent(novoNomeRede)}`;
         return;
-      } else {
-        await db.collection('perfis_redes').doc(nomeRedeAtiva).set(dadosAtualizados, { merge: true });
-        alert("✅ Perfil da rede atualizado com sucesso!");
-        await carregarDadosCompletosRede();
       }
+      await db.collection('perfis_redes').doc(nomeRedeAtiva).set(dadosAtualizados, { merge: true });
+      limparCacheRede();
+      alert("✅ Perfil da rede atualizado com sucesso!");
+      await carregarDadosCompletosRede();
     } catch (err) {
       console.error(err);
       alert("Erro ao atualizar perfil da rede.");
     }
   }
 
-  // --- CADASTRAR MEMBRO DIRETAMENTE NA REDE ---
   function abrirModalCadastrarMembro() {
-    document.getElementById('novoNome').value = '';
-    document.getElementById('novoNascimento').value = '';
-    document.getElementById('novoSexo').value = '';
-    document.getElementById('novoWhatsapp').value = '';
+    ['novoNome','novoNascimento','novoSexo','novoWhatsapp'].forEach(id => document.getElementById(id).value = '');
     document.getElementById('novoCategoria').value = 'Liderado';
     document.getElementById('modalCadastrarMembro').style.display = 'flex';
   }
-
-  function fecharModalCadastrarMembro() {
-    document.getElementById('modalCadastrarMembro').style.display = 'none';
-  }
+  function fecharModalCadastrarMembro() { document.getElementById('modalCadastrarMembro').style.display = 'none'; }
 
   async function salvarNovoMembroRede() {
     const nome = document.getElementById('novoNome').value.trim();
@@ -960,26 +903,12 @@
     const sexo = document.getElementById('novoSexo').value;
     const whatsapp = document.getElementById('novoWhatsapp').value.trim();
     const categoria = document.getElementById('novoCategoria').value;
-
     if (!nome || !sexo) return alert("Preencha ao menos o Nome e o Sexo do membro.");
-
     fecharModalCadastrarMembro();
-
     try {
       const supervisaoResponsavel = supervisorNome || sessionStorage.getItem('topo_sup_nome') || 'Supervisão Geral';
-      await db.collection('membros').add({
-        nome,
-        nascimento,
-        sexo,
-        whatsapp,
-        categoria,
-        rede: nomeRedeAtiva,
-        ministerio: ministerioAtivo,
-        supervisao: supervisaoResponsavel,
-        status: 'ATIVO',
-        criadoEm: new Date().toISOString()
-      });
-
+      await db.collection('membros').add({ nome, nascimento, sexo, whatsapp, categoria, rede: nomeRedeAtiva, ministerio: ministerioAtivo, supervisao: supervisaoResponsavel, status: 'ATIVO', criadoEm: new Date().toISOString() });
+      limparCacheRede();
       alert("✅ Membro cadastrado com sucesso!");
       await carregarDadosCompletosRede();
     } catch (err) {
@@ -988,11 +917,9 @@
     }
   }
 
-  // --- ALTERAR LÍDER DA REDE ---
   function abrirModalAlterarLider() {
     const select = document.getElementById('selectNovoLiderRede');
     select.innerHTML = '';
-
     membrosCache.forEach(m => {
       const opt = document.createElement('option');
       opt.value = m.id;
@@ -1000,32 +927,23 @@
       if (m.categoria === 'Líder') opt.selected = true;
       select.appendChild(opt);
     });
-
     document.getElementById('modalAlterarLider').style.display = 'flex';
   }
-
-  function fecharModalAlterarLider() {
-    document.getElementById('modalAlterarLider').style.display = 'none';
-  }
+  function fecharModalAlterarLider() { document.getElementById('modalAlterarLider').style.display = 'none'; }
 
   async function salvarNovoLiderRede() {
     const novoLiderId = document.getElementById('selectNovoLiderRede').value;
     if (!novoLiderId) return alert("Selecione um membro.");
-
     fecharModalAlterarLider();
-
     try {
       const batch = db.batch();
       membrosCache.forEach(m => {
         const ref = db.collection('membros').doc(m.id);
-        if (m.id === novoLiderId) {
-          batch.update(ref, { categoria: 'Líder' });
-        } else if (m.categoria === 'Líder') {
-          batch.update(ref, { categoria: 'Base da Rede' });
-        }
+        if (m.id === novoLiderId) batch.update(ref, { categoria: 'Líder' });
+        else if (m.categoria === 'Líder') batch.update(ref, { categoria: 'Base da Rede' });
       });
       await batch.commit();
-
+      limparCacheRede();
       alert("✅ Líder da rede atualizado com sucesso!");
       await carregarDadosCompletosRede();
     } catch (err) {
@@ -1039,7 +957,6 @@
     const emailAtual = (document.getElementById('editEmail').value || '').trim().toLowerCase();
     const aviso = document.getElementById('avisoConviteLider');
     const btnReenviar = document.getElementById('btnReenviarConvite');
-
     const ehLider = categoria === 'Líder';
     aviso.style.display = ehLider ? 'block' : 'none';
     btnReenviar.style.display = (ehLider && emailAtual) ? 'inline-block' : 'none';
@@ -1048,7 +965,6 @@
   function abrirModalEdicao(docId) {
     const m = membrosCache.find(x => x.id === docId);
     if (!m) return;
-
     document.getElementById('editDocId').value = docId;
     document.getElementById('editNome').value = m.nome || '';
     document.getElementById('editNascimento').value = m.nascimento || '';
@@ -1058,37 +974,21 @@
     document.getElementById('editEmailAntigo').value = m.email || '';
     document.getElementById('editBatizado').value = m.batizado || 'Não';
     document.getElementById('editCategoria').value = m.categoria || 'Liderado';
-
     document.getElementById('editEmail').oninput = atualizarAvisoConviteModal;
     atualizarAvisoConviteModal();
-
     document.getElementById('modalEdicao').style.display = 'flex';
   }
-
-  function fecharModalEdicao() {
-    document.getElementById('modalEdicao').style.display = 'none';
-  }
+  function fecharModalEdicao() { document.getElementById('modalEdicao').style.display = 'none'; }
 
   async function reenviarConviteLiderModal() {
     const categoria = document.getElementById('editCategoria').value;
     const email = document.getElementById('editEmail').value.trim().toLowerCase();
     const nome = document.getElementById('editNome').value.trim() || 'líder';
-
-    if (categoria !== 'Líder') {
-      return alert("O envio de convite é permitido apenas para Líderes.");
-    }
-    if (!email) {
-      return alert("Preencha o e-mail do líder antes de reenviar o convite.");
-    }
-
+    if (categoria !== 'Líder') return alert("O envio de convite é permitido apenas para Líderes.");
+    if (!email) return alert("Preencha o e-mail do líder antes de reenviar o convite.");
     try {
-      // false garante que a conta seja criada no Auth se ainda não existir antes de enviar o link
       const resultado = await enviarConvitePrimeiroAcesso(email, false);
-      if (resultado.tipo === 'criado') {
-        alert(`✉️ Conta criada e convite enviado para ${nome} (${email})!`);
-      } else {
-        alert(`✉️ Convite de definição de senha reenviado para ${nome} (${email}).`);
-      }
+      alert(resultado.tipo === 'criado' ? `✉️ Conta criada e convite enviado para ${nome} (${email})!` : `✉️ Convite de definição de senha reenviado para ${nome} (${email}).`);
     } catch (err) {
       console.error("Erro ao reenviar convite:", err);
       alert(`⚠️ Não foi possível enviar o convite: ${err.message || err}`);
@@ -1105,41 +1005,27 @@
     const emailAntigo = document.getElementById('editEmailAntigo').value.trim().toLowerCase();
     const batizado = document.getElementById('editBatizado').value;
     const categoria = document.getElementById('editCategoria').value;
-
     if (!nome) return alert("Informe o nome.");
-
     const membroAtual = membrosCache.find(x => x.id === docId);
     const eraLider = membroAtual && membroAtual.categoria === 'Líder';
     const ehLiderAgora = categoria === 'Líder';
     const emailMudou = email !== emailAntigo;
-
     if (eraLider && emailMudou) {
-      const confirmou = confirm(
-        `⚠️ ATENÇÃO REDOBRADA!\n\nVocê está alterando o e-mail de acesso do líder "${nome}".\n\nDe: "${emailAntigo || 'Nenhum'}"\nPara: "${email || 'Nenhum'}"\n\nO e-mail é a credencial de login do líder no sistema. Se você alterar, o acesso anterior deixará de funcionar imediatamente. Deseja realmente prosseguir com esta alteração?`
-      );
-      if (!confirmou) return;
+      if (!confirm(`⚠️ ATENÇÃO REDOBRADA!\n\nAlterar o e-mail de acesso do líder "${nome}" de "${emailAntigo || 'Nenhum'}" para "${email || 'Nenhum'}"?`)) return;
     }
-
     fecharModalEdicao();
-
     try {
       await db.collection('membros').doc(docId).update({ nome, nascimento, sexo, whatsapp, email, batizado, categoria });
-
       let avisoConvite = "";
       if (ehLiderAgora && email && (emailMudou || !eraLider)) {
         try {
           const resultado = await enviarConvitePrimeiroAcesso(email, false);
-          if (resultado.ok) {
-            avisoConvite = resultado.tipo === 'existente'
-              ? `\n✉️ Link de definição/redefinição de senha enviado para ${email} (conta já existente).`
-              : `\n✉️ Convite de primeiro acesso enviado para ${email}!`;
-          }
+          if (resultado.ok) avisoConvite = resultado.tipo === 'existente' ? `\n✉️ Link de definição/redefinição de senha enviado para ${email}.` : `\n✉️ Convite de primeiro acesso enviado para ${email}!`;
         } catch (authErr) {
-          console.error("Erro ao enviar convite de primeiro acesso:", authErr);
-          avisoConvite = `\n⚠️ Membro salvo, mas houve erro ao enviar o e-mail de convite: ${authErr.message || authErr}`;
+          avisoConvite = `\n⚠️ Membro salvo, mas houve erro ao enviar o e-mail: ${authErr.message || authErr}`;
         }
       }
-
+      limparCacheRede();
       alert(`✅ Membro atualizado com sucesso!${avisoConvite}`);
       await carregarDadosCompletosRede();
     } catch (err) {
@@ -1152,6 +1038,7 @@
     if (!confirm(`Deseja realmente remover ${nome} desta rede?`)) return;
     try {
       await db.collection('membros').doc(membroId).update({ status: 'INATIVO' });
+      limparCacheRede();
       alert(`✅ ${nome} removido(a) com sucesso.`);
       await carregarDadosCompletosRede();
     } catch (err) {
@@ -1160,69 +1047,48 @@
     }
   }
 
-  // --- TRANSFERÊNCIA DE MEMBRO ---
   async function abrirModalTransferir(membroId, membroNome, membroSexo) {
     document.getElementById('transMembroId').value = membroId;
     document.getElementById('transMembroNome').value = membroNome;
     document.getElementById('transMembroSexo').value = membroSexo;
-    
     const select = document.getElementById('selectRedeDestino');
     select.innerHTML = '<option value="">Carregando redes compatíveis...</option>';
     document.getElementById('modalTransferir').style.display = 'flex';
-
     try {
-      const snapMinisterio = await db.collection('membros')
-        .where('ministerio', '==', ministerioAtivo)
-        .get();
-
-      let redesComLiderSexo = {};
-
+      const snapMinisterio = await db.collection('membros').where('ministerio', '==', ministerioAtivo).get();
+      const redesComLiderSexo = {};
       snapMinisterio.forEach(doc => {
         const d = doc.data();
         if (d.rede && d.rede.trim() !== '' && d.rede !== nomeRedeAtiva) {
           const rNome = d.rede.trim();
-          if (!redesComLiderSexo[rNome]) {
-            redesComLiderSexo[rNome] = '';
-          }
-          if (d.categoria === 'Líder') {
-            redesComLiderSexo[rNome] = d.sexo || '';
-          }
+          if (!redesComLiderSexo[rNome]) redesComLiderSexo[rNome] = '';
+          if (d.categoria === 'Líder') redesComLiderSexo[rNome] = d.sexo || '';
         }
       });
-
       select.innerHTML = '';
-      let redesDisponiveis = 0;
-
+      let disponiveis = 0;
       for (const [redeNome, sexoLider] of Object.entries(redesComLiderSexo)) {
         if (!membroSexo || sexoLider === '' || sexoLider === membroSexo) {
           select.innerHTML += `<option value="${redeNome}">${redeNome} ${sexoLider ? '(' + sexoLider + ')' : ''}</option>`;
-          redesDisponiveis++;
+          disponiveis++;
         }
       }
-
-      if (redesDisponiveis === 0) {
-        select.innerHTML = '<option value="">Nenhuma rede compatível do mesmo sexo encontrada no ministério</option>';
-      }
-
+      if (disponiveis === 0) select.innerHTML = '<option value="">Nenhuma rede compatível do mesmo sexo encontrada no ministério</option>';
     } catch (err) {
       console.error(err);
       select.innerHTML = '<option value="">Erro ao carregar redes de destino</option>';
     }
   }
-
-  function fecharModalTransferir() {
-    document.getElementById('modalTransferir').style.display = 'none';
-  }
+  function fecharModalTransferir() { document.getElementById('modalTransferir').style.display = 'none'; }
 
   async function executarTransferencia() {
     const membroId = document.getElementById('transMembroId').value;
     const novaRede = document.getElementById('selectRedeDestino').value;
     if (!membroId || !novaRede) return alert("Selecione a rede de destino.");
-
     fecharModalTransferir();
-
     try {
       await db.collection('membros').doc(membroId).update({ rede: novaRede });
+      limparCacheRede();
       alert("✅ Membro transferido com sucesso!");
       await carregarDadosCompletosRede();
     } catch (err) {
@@ -1231,6 +1097,5 @@
     }
   }
 </script>
-
 </body>
 </html>
