@@ -6,169 +6,730 @@
   <title>Painel do Supervisor (Macro) - Ministério TOPO</title>
   <style>
     :root {
-      --bg: #0D0F12; --card-bg: #161B22; --card-border: #30363D;
-      --input-bg: #0D1117; --text: #F0F6FC; --text-muted: #8B949E;
-      --primary: #6E56CF; --primary-hover: #5B45B0;
-      --success: #23D160; --warning: #E3B341; --danger: #E5534B; --info: #388BFD;
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --success: #2F7D3E;
+      --warning: #A67C00;
+      --danger: #B83A35;
+      --info: #3A6B5C;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 16px 8px; display: flex; justify-content: center; min-height: 100vh; }
-    .container { max-width: 960px; width: 100%; background: var(--card-bg); padding: 20px; border-radius: 16px; border: 1px solid var(--card-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
-    
-    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
-    .btn-voltar { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-voltar:hover { background: #30363D; }
-    
-    .header { text-align: center; margin-bottom: 20px; }
-    .header h1 { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
-    .badge-topo { display: inline-block; background: var(--primary); color: #FFF; padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase; }
 
-    .loading-box { text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 0.9rem; }
-    .sync-pill { font-size: 0.72rem; color: var(--text-muted); background: var(--input-bg); border: 1px solid var(--card-border); padding: 3px 8px; border-radius: 999px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-    /* Métricas Responsivas */
-    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
-    .metric-card { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 8px; text-align: center; }
-    .metric-card h4 { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
-    .metric-card .value { font-size: 1.2rem; font-weight: 800; color: var(--text); }
-    
-    .section-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    
-    /* Sanfona */
-    .sanfona-box { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 16px; overflow: hidden; }
-    .sanfona-header { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; font-size: 0.95rem; font-weight: 600; color: var(--text); gap: 8px; }
-    .sanfona-header:hover { background: rgba(255,255,255,0.02); }
-    .sanfona-conteudo { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease-out; padding: 0 14px; background: var(--card-bg); border-top: 0px solid var(--card-border); }
-    .sanfona-box.ativo .sanfona-conteudo { max-height: 1200px; padding: 14px; border-top: 1px solid var(--card-border); overflow-y: auto; }
-    .seta-sanfona { transition: transform 0.3s; font-size: 0.75rem; color: var(--text-muted); flex-shrink: 0; }
-    .sanfona-box.ativo .seta-sanfona { transform: rotate(180deg); }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 40px;
+    }
 
-    /* Tabelas */
-    .table-container { width: 100%; overflow-x: auto; margin-bottom: 10px; border: 1px solid var(--card-border); border-radius: 10px; -webkit-overflow-scrolling: touch; }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; white-space: nowrap; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--card-border); }
-    th { background: var(--input-bg); color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; }
-    tr:last-child td { border-bottom: none; }
-    
-    .tag { font-size: 0.7rem; padding: 2px 6px; border-radius: 12px; font-weight: 600; display: inline-block; }
-    .tag-green { background: rgba(35, 209, 96, 0.2); color: var(--success); border: 1px solid rgba(35, 209, 96, 0.4); }
-    .tag-yellow { background: rgba(227, 179, 65, 0.2); color: var(--warning); border: 1px solid rgba(227, 179, 65, 0.4); }
-    .tag-blue { background: rgba(56, 139, 253, 0.2); color: var(--info); border: 1px solid rgba(56, 139, 253, 0.3); }
-    .tag-danger { background: rgba(229, 83, 75, 0.2); color: var(--danger); border: 1px solid rgba(229, 83, 75, 0.4); }
-    .tag-informal { background: rgba(227, 179, 65, 0.15); color: #F1E05A; border: 1px solid rgba(227, 179, 65, 0.4); }
-    
-    .btn-whats { background: #23D160; color: #000; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-    .btn-detalhes-rede { background: rgba(110, 86, 207, 0.2); color: #A58BFF; border: 1px solid rgba(110, 86, 207, 0.4); padding: 5px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap; }
-    .btn-detalhes-rede:hover { background: var(--primary); color: #FFF; }
+    .page-shell {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
 
-    .btn-promover { background: rgba(35, 209, 96, 0.15); color: var(--success); border: 1px solid rgba(35, 209, 96, 0.3); padding: 5px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .btn-promover:hover { background: var(--success); color: #000; }
-    .btn-excluir-rede { background: rgba(229, 83, 75, 0.15); color: var(--danger); border: 1px solid rgba(229, 83, 75, 0.3); padding: 5px 8px; border-radius: 6px; font-size: 0.72rem; font-weight: 600; cursor: pointer; }
-    .btn-excluir-rede:hover { background: var(--danger); color: #FFF; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
 
-    /* Cards da Árvore */
-    .supervisao-card { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
-    .supervisao-card.informal { border-color: rgba(227, 179, 65, 0.5); background: linear-gradient(135deg, rgba(227, 179, 65, 0.05) 0%, var(--input-bg) 100%); }
+    .btn-voltar {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
 
-    .supervisao-header { padding: 12px 14px; cursor: pointer; user-select: none; }
-    .supervisao-header:hover { background: rgba(255,255,255,0.02); }
-    
-    .redes-list { padding: 0 12px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease-out; background: var(--card-bg); border-top: 0px solid var(--card-border); }
-    .supervisao-card.ativo .redes-list { max-height: 1000px; padding: 12px; border-top: 1px solid var(--card-border); overflow-y: auto; }
-    
-    .rede-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--card-border); font-size: 0.85rem; background: rgba(255,255,255,0.01); border-radius: 8px; margin-bottom: 6px; gap: 6px; }
-    .rede-item:last-child { margin-bottom: 0; }
-    
-    .rede-item-lider { background: linear-gradient(135deg, rgba(35, 209, 96, 0.15) 0%, rgba(22, 27, 34, 0.9) 100%); border: 1px solid rgba(35, 209, 96, 0.4); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 4px 15px rgba(35, 209, 96, 0.1); }
-    .rede-item-lider strong { color: #23D160; font-size: 0.98rem; }
+    .btn-voltar:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
 
-    .rede-item-base { background: linear-gradient(135deg, rgba(110, 86, 207, 0.15) 0%, rgba(22, 27, 34, 0.9) 100%); border: 1px solid rgba(110, 86, 207, 0.4); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
-    .rede-item-base strong { color: #A58BFF; font-size: 0.95rem; }
+    .top-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    @media (max-width: 650px) { 
-      body { padding: 8px 4px; }
-      .container { padding: 14px; border-radius: 12px; }
-      .metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
-      .header h1 { font-size: 1.3rem; }
+    .sync-pill {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px 4px 6px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .logo-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    .hero-header {
+      text-align: center;
+      padding: 2px 4px;
+    }
+
+    .badge-topo {
+      display: inline-block;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .hero-header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .hero-sub {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .loading-box {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+    }
+
+    /* Opção 2: Card Hero + Barra de Batismo + Grade de Indicadores */
+    .summary-hero {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .summary-total strong {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .summary-total span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .ratio-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .ratio-bar {
+      height: 10px;
+      width: 100%;
+      background: var(--sage-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .ratio-batizados {
+      background: var(--primary);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .ratio-nao-batizados {
+      background: var(--warning);
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+
+    .ratio-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric-pill {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .metric-pill .val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .metric-pill .lbl {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* Seções e Tabela */
+    .section-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th {
+      background: var(--input-bg);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-block;
+      border: 1px solid transparent;
+    }
+
+    .tag-green {
+      background: rgba(47, 125, 62, 0.12);
+      color: var(--success);
+      border-color: rgba(47, 125, 62, 0.25);
+    }
+
+    .tag-yellow, .tag-informal {
+      background: rgba(166, 124, 0, 0.12);
+      color: var(--warning);
+      border-color: rgba(166, 124, 0, 0.25);
+    }
+
+    .tag-blue {
+      background: rgba(58, 107, 92, 0.12);
+      color: var(--info);
+      border-color: rgba(58, 107, 92, 0.25);
+    }
+
+    .tag-danger {
+      background: rgba(184, 58, 53, 0.12);
+      color: var(--danger);
+      border-color: rgba(184, 58, 53, 0.25);
+    }
+
+    .tag-neutral {
+      background: var(--sage-soft);
+      color: var(--text-muted);
+      border-color: var(--card-border);
+    }
+
+    /* Opção 1: Abas Segmentadas */
+    .segmented-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 5px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .tab-count {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--text);
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Botões de ação */
+    .btn-whats {
+      background: var(--success);
+      color: #FFFFFF;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .btn-detalhes-rede {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-detalhes-rede:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-promover {
+      background: rgba(47, 125, 62, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(47, 125, 62, 0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-promover:hover {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-excluir-rede {
+      background: rgba(184, 58, 53, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(184, 58, 53, 0.3);
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-excluir-rede:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    /* Árvore de Redes e Liderados */
+    .supervisao-card {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .supervisao-card.informal {
+      border-color: rgba(166, 124, 0, 0.45);
+    }
+
+    .supervisao-header {
+      padding: 14px 16px;
+      cursor: pointer;
+      user-select: none;
+      background: var(--card-bg);
+    }
+
+    .supervisao-header:hover {
+      background: var(--sage-soft);
+    }
+
+    .redes-list {
+      padding: 0 14px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+      background: var(--input-bg);
+      border-top: 0 solid var(--card-border);
+    }
+
+    .supervisao-card.ativo .redes-list {
+      max-height: 1200px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--card-border);
+      overflow-y: auto;
+    }
+
+    .rede-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border: 1px solid var(--card-border);
+      font-size: 0.85rem;
+      background: var(--card-bg);
+      border-radius: 12px;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+
+    .rede-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .rede-item-lider {
+      background: var(--sage-soft);
+      border: 1px solid rgba(47, 125, 62, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .rede-item-lider strong {
+      color: var(--success);
+      font-size: 0.96rem;
+    }
+
+    .rede-item-base {
+      background: var(--card-bg);
+      border: 1px solid rgba(91, 100, 24, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+
+    .rede-item-base strong {
+      color: var(--primary);
+      font-size: 0.94rem;
+    }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 14px 10px 32px;
+      }
+
+      .summary-hero, .section-card {
+        padding: 15px 13px;
+      }
+
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .segmented-tabs {
+        border-radius: 16px;
+      }
+
+      .tab-btn {
+        font-size: 0.78rem;
+        padding: 9px 6px;
+      }
     }
   </style>
+  <link rel="stylesheet" href="tema-redes.css?v=1">
+
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<div class="container">
-  <div class="top-nav">
-    <a href="supervisor_menu.html" class="btn-voltar" id="btnVoltarMenu">← Voltar ao Menu</a>
-    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <span class="sync-pill" id="statusSync">Sincronizando...</span>
-      <span id="labelSupervisorLogado" style="font-size: 0.8rem; color: var(--text-muted);"></span>
-    </div>
-  </div>
 
-  <div class="header">
-    <span class="badge-topo">PAINEL MACRO</span>
+<main class="page-shell">
+  <header class="top-bar">
+    <a href="supervisor_menu.html" class="btn-voltar" id="btnVoltarMenu">← Voltar ao Menu</a>
+    <div class="top-meta">
+      <span class="sync-pill" id="statusSync">Sincronizando...</span>
+      <div class="brand-pill">
+        <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+        <span id="labelSupervisorLogado">Supervisor(a)</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-header">
+    <span class="badge-topo" id="badgeMinisterio">PAINEL MACRO • MINISTÉRIO TOPO</span>
     <h1>Raio-X da Supervisão</h1>
-  </div>
+    <p class="hero-sub" id="subSupervisorMacro">Visão consolidada de redes, base e liderados</p>
+  </section>
 
   <div class="loading-box" id="loadingMacro">Carregando dados da supervisão...</div>
 
   <div id="painelMacro" style="display: none;">
-    <div class="metrics-grid">
-      <div class="metric-card"><h4>Total de Redes</h4><div class="value" id="mTotalRedes">0</div></div>
-      <div class="metric-card"><h4>Total Membros</h4><div class="value" id="mTotalMembros">0</div></div>
-      <div class="metric-card"><h4>Total Base</h4><div class="value" id="mTotalBase" style="color: var(--info);">0</div></div>
-      <div class="metric-card"><h4>Oficiais</h4><div class="value" id="mRedesMeta" style="color: var(--success);">0</div></div>
-      <div class="metric-card"><h4>Informais</h4><div class="value" id="mRedesInformais" style="color: var(--warning);">0</div></div>
-      <div class="metric-card"><h4>Em Alerta</h4><div class="value" id="mRedesAlerta" style="color: var(--warning);">0</div></div>
-      <div class="metric-card"><h4>Batizados</h4><div class="value" id="mBatizados" style="color: var(--success);">0</div></div>
-      <div class="metric-card"><h4>Não Batizados</h4><div class="value" id="mNaoBatizados" style="color: var(--warning);">0</div></div>
-      <div class="metric-card" style="grid-column: span 2;"><h4>Batizados (Não Base)</h4><div class="value" id="mBatizadosNaoBase" style="color: var(--info);">0</div></div>
-    </div>
-
-    <div class="section-title">📊 Raio-X das Redes da Supervisão</div>
-    <div class="table-container">
-      <table>
-        <thead><tr><th>Rede</th><th>Total Membros</th><th>Base (c/ Líder)</th><th>Status</th><th>Relatórios</th></tr></thead>
-        <tbody id="tabelaRedesBody"></tbody>
-      </table>
-    </div>
-
-    <!-- SANFONA: MATRIZ DE ALERTAS -->
-    <div class="sanfona-box" id="boxSanfonaAlertas">
-      <div class="sanfona-header" onclick="toggleSanfonaGeral('boxSanfonaAlertas')">
-        <span>⚠️ Matriz de Alertas e Faltas</span>
-        <span class="seta-sanfona">▼</span>
+    <!-- Opção 2: Resumo Hero + Barra de Batismo + 6 Indicadores -->
+    <section class="summary-hero">
+      <div class="summary-top">
+        <div class="summary-total">
+          <strong id="mTotalMembros">0</strong>
+          <span>Membros ativos na supervisão</span>
+        </div>
+        <span class="tag tag-neutral" id="mTotalRedesBadge">0 Redes</span>
       </div>
-      <div class="sanfona-conteudo">
-        <div class="table-container">
-          <table>
-            <thead><tr><th>Membro</th><th>Rede</th><th>Situação</th><th>Contato</th></tr></thead>
-            <tbody id="tabelaAlertasBody"></tbody>
-          </table>
+
+      <div>
+        <div class="ratio-labels">
+          <span style="color: var(--primary);"><span id="mBatizados">0</span> Batizados</span>
+          <span style="color: var(--warning);"><span id="mNaoBatizados">0</span> Não Batizados</span>
+        </div>
+        <div class="ratio-bar">
+          <div class="ratio-batizados" id="barraBatizados" style="width: 0%;"></div>
+          <div class="ratio-nao-batizados" id="barraNaoBatizados" style="width: 0%;"></div>
+        </div>
+        <div class="ratio-meta">
+          <span id="pctBatizados">0%</span>
+          <span id="pctNaoBatizados">0%</span>
         </div>
       </div>
-    </div>
 
-    <!-- SANFONA: ANIVERSARIANTES -->
-    <div class="sanfona-box" id="boxSanfonaNiver">
-      <div class="sanfona-header" onclick="toggleSanfonaGeral('boxSanfonaNiver')">
-        <span>🎂 Aniversariantes do Mês</span>
-        <span class="seta-sanfona">▼</span>
-      </div>
-      <div class="sanfona-conteudo">
-        <div class="table-container">
-          <table>
-            <thead><tr><th>Membro</th><th>Rede</th><th>Data Nasc.</th><th>Ação</th></tr></thead>
-            <tbody id="tabelaNiverBody"></tbody>
-          </table>
+      <div class="metrics-grid">
+        <div class="metric-pill">
+          <div class="val" id="mTotalRedes">0</div>
+          <div class="lbl">Total de Redes</div>
+        </div>
+        <div class="metric-pill">
+          <div class="val" style="color: var(--info);" id="mTotalBase">0</div>
+          <div class="lbl">Base (c/ Líder)</div>
+        </div>
+        <div class="metric-pill">
+          <div class="val" style="color: var(--success);" id="mRedesMeta">0</div>
+          <div class="lbl">Oficiais</div>
+        </div>
+        <div class="metric-pill">
+          <div class="val" style="color: var(--warning);" id="mRedesInformais">0</div>
+          <div class="lbl">Informais</div>
+        </div>
+        <div class="metric-pill">
+          <div class="val" style="color: var(--danger);" id="mRedesAlerta">0</div>
+          <div class="lbl">Em Alerta</div>
+        </div>
+        <div class="metric-pill">
+          <div class="val" style="color: var(--info);" id="mBatizadosNaoBase">0</div>
+          <div class="lbl">Batizados (Não Base)</div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="section-title">🌳 Árvore de Redes e Liderados</div>
-    <div class="tree-wrapper" id="treeContainerRedes"></div>
+    <!-- Tabela Raio-X das Redes -->
+    <section class="section-card">
+      <div class="section-title">
+        <span>Raio-X das Redes da Supervisão</span>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Rede</th>
+              <th>Total Membros</th>
+              <th>Base (c/ Líder)</th>
+              <th>Status</th>
+              <th>Relatórios</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaRedesBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Opção 1: Abas Segmentadas para Árvore, Alertas e Aniversários -->
+    <nav class="segmented-tabs" role="tablist" aria-label="Seções da supervisão">
+      <button type="button" class="tab-btn active" data-tab="panelRedes" onclick="trocarAba('panelRedes', this)">
+        Redes <span class="tab-count" id="countRedesTab">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="panelAlertas" onclick="trocarAba('panelAlertas', this)">
+        Alertas <span class="tab-count" id="countAlertasTab">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="panelNiver" onclick="trocarAba('panelNiver', this)">
+        Aniversários <span class="tab-count" id="countNiverTab">0</span>
+      </button>
+    </nav>
+
+    <section class="section-card tab-panel active" id="panelRedes">
+      <div class="section-title">
+        <span>Árvore de Redes e Liderados</span>
+      </div>
+      <div id="treeContainerRedes"></div>
+    </section>
+
+    <section class="section-card tab-panel" id="panelAlertas">
+      <div class="section-title">
+        <span>Matriz de Alertas e Faltas</span>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Membro</th>
+              <th>Rede</th>
+              <th>Situação</th>
+              <th>Contato</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaAlertasBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-card tab-panel" id="panelNiver">
+      <div class="section-title">
+        <span>Aniversariantes do Mês</span>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Membro</th>
+              <th>Rede</th>
+              <th>Data Nasc.</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaNiverBody"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
-</div>
+</main>
 
 <script>
   const firebaseConfig = {
@@ -180,6 +741,7 @@
     appId: "1:954529090793:web:6702d102b6e5b178b6b478",
     measurementId: "G-2MJ96WMYQ5"
   };
+
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
@@ -197,6 +759,21 @@
   let supervisorRedesTodas = [];
   let membrosCache = [];
   let relatoriosCache = [];
+
+  function escapeHtml(txt) {
+    return String(txt ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function trocarAba(panelId, btnEl) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(panelId).classList.add('active');
+    if (btnEl) btnEl.classList.add('active');
+  }
 
   function getCacheKey() {
     return `macro_cache_${encodeURIComponent(supervisorNome || '')}`;
@@ -239,9 +816,12 @@
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
+    const ministerio = sessionStorage.getItem('topo_ministerio') || 'TOPO';
+    document.getElementById('badgeMinisterio').innerText = `PAINEL MACRO • MINISTÉRIO ${ministerio}`;
+
     const urlParams = new URLSearchParams(window.location.search);
     const supParam = urlParams.get('supervisor');
-    
+
     supervisorNome = supParam || sessionStorage.getItem('topo_sup_nome');
     const resp = sessionStorage.getItem('topo_sup_responsavel') || (supParam ? 'Supervisão (Visualização Coordenador)' : 'Supervisor(a)');
     const coordLogado = sessionStorage.getItem('topo_coord_logado');
@@ -257,7 +837,8 @@
       document.getElementById('btnVoltarMenu').innerText = "← Voltar ao Raio-X";
     }
 
-    document.getElementById('labelSupervisorLogado').innerText = `${supervisorNome} - ${resp}`;
+    document.getElementById('labelSupervisorLogado').innerText = supervisorNome || 'Coordenador';
+    document.getElementById('subSupervisorMacro').innerText = `${supervisorNome || ''} • ${resp}`;
 
     restaurarCacheRapido();
     await carregarDadosMacro();
@@ -282,7 +863,6 @@
 
   async function carregarDadosMacro() {
     try {
-      // 1. Perfis e membros em paralelo
       const [snapPerfis, snapMembros] = await Promise.all([
         db.collection('perfis_redes').where('supervisao', '==', supervisorNome).get(),
         db.collection('membros').where('supervisao', '==', supervisorNome).get()
@@ -310,7 +890,6 @@
         if (d.status !== 'INATIVO') membrosCache.push({ id: doc.id, ...d });
       });
 
-      // 2. Relatórios em lotes paralelos (apenas campos usados no macro)
       const nomesRedes = supervisorRedesTodas.map(r => r.nome);
       relatoriosCache = await buscarRelatoriosLotes(nomesRedes);
 
@@ -344,10 +923,12 @@
       relsPorRede.get(chave).push(rel);
     });
 
-    let totalRedes = supervisorRedesTodas.length;
-    let totalMembros = membrosCache.length;
+    const totalRedes = supervisorRedesTodas.length;
+    const totalMembros = membrosCache.length;
     let totalBase = 0;
-    let totalRedesOficiais = 0, qtdInformais = 0, redesNaMeta = 0;
+    let totalRedesOficiais = 0;
+    let qtdInformais = 0;
+    let redesNaMeta = 0;
 
     const batizados = membrosCache.filter(m => m.batizado === 'Sim').length;
     const naoBatizados = membrosCache.length - batizados;
@@ -366,15 +947,16 @@
       const nasc = m.nascimento;
       if (!nasc) return;
       const partes = nasc.toString().split('-');
-      if (partes.length === 3 && parseInt(partes[1]) === mesAtual) {
-        const diaNasc = parseInt(partes[2]);
+      if (partes.length === 3 && parseInt(partes[1], 10) === mesAtual) {
+        const diaNasc = parseInt(partes[2], 10);
         const isHoje = (diaNasc === diaAtual);
-        const whats = m.whatsapp ? m.whatsapp.trim() : '';
-        let acaoHtml = `<span style="color:var(--text-muted); font-size:0.82rem;">Dia ${partes[2]}</span>`;
-        if (isHoje && whats !== '') {
-          acaoHtml = `<a href="https://api.whatsapp.com/send?phone=55${whats.replace(/\D/g,'')}&text=${encodeURIComponent('Parabéns ' + m.nome + '!')}" target="_blank" class="btn-whats">🎂 Dar Parabéns</a>`;
+        const whats = m.whatsapp ? m.whatsapp.replace(/\D/g, '') : '';
+        let acaoHtml = `<span style="color:var(--text-muted); font-size:0.82rem;">Dia ${escapeHtml(partes[2])}</span>`;
+        if (isHoje && whats) {
+          const url = `https://api.whatsapp.com/send?phone=55${whats}&text=${encodeURIComponent('Parabéns ' + m.nome + '!')}`;
+          acaoHtml = `<a href="${url}" target="_blank" rel="noopener noreferrer" class="btn-whats">Dar Parabéns</a>`;
         }
-        niverRows.push(`<tr><td><strong>${m.nome}</strong></td><td>${m.rede}</td><td>${partes[2]}/${partes[1]}</td><td>${acaoHtml}</td></tr>`);
+        niverRows.push(`<tr><td><strong>${escapeHtml(m.nome)}</strong></td><td>${escapeHtml(m.rede)}</td><td>${escapeHtml(partes[2])}/${escapeHtml(partes[1])}</td><td>${acaoHtml}</td></tr>`);
       }
     });
 
@@ -390,7 +972,7 @@
       let statusHtml = '';
       if (r.informal) {
         qtdInformais++;
-        statusHtml = `<span class="tag tag-informal">🌱 Informal</span>`;
+        statusHtml = `<span class="tag tag-informal">Informal</span>`;
       } else {
         totalRedesOficiais++;
         if (qtdTotal === 12) {
@@ -405,7 +987,7 @@
 
       tabelaRows.push(`
         <tr>
-          <td><strong>${r.nome}</strong> ${r.informal ? '<small style="color:var(--warning)">(Inf.)</small>' : ''}</td>
+          <td><strong>${escapeHtml(r.nome)}</strong> ${r.informal ? '<small style="color:var(--warning)">(Inf.)</small>' : ''}</td>
           <td>${qtdTotal}</td>
           <td>${qtdBase}</td>
           <td>${statusHtml}</td>
@@ -417,16 +999,20 @@
       membrosRede.forEach(m => {
         const nomeLower = (m.nome || '').toLowerCase();
         let faltasSeguidas = 0;
-        for (let rel of relsInvertidos) {
+        for (const rel of relsInvertidos) {
           const faltantesTxt = rel.faltantes ? rel.faltantes.toString().toLowerCase() : '';
           if (faltantesTxt.includes(nomeLower)) faltasSeguidas++;
           else break;
         }
         if (faltasSeguidas >= 2) {
-          const tagSit = faltasSeguidas >= 3 ? `<span class="tag tag-danger">⛔ ${faltasSeguidas} faltas</span>` : `<span class="tag tag-warning">⚠️ ${faltasSeguidas} faltas</span>`;
-          const whats = m.whatsapp ? m.whatsapp.trim() : '';
-          const btnWhats = whats !== '' ? `<a href="https://api.whatsapp.com/send?phone=55${whats.replace(/\D/g,'')}&text=${encodeURIComponent('Olá ' + m.nome + ', sentimos sua falta!')}" target="_blank" class="btn-whats">💬 WhatsApp</a>` : '<small style="color:var(--text-muted)">Sem WhatsApp</small>';
-          alertaRows.push(`<tr><td><strong>${m.nome}</strong></td><td>${r.nome}</td><td>${tagSit}</td><td>${btnWhats}</td></tr>`);
+          const tagSit = faltasSeguidas >= 3
+            ? `<span class="tag tag-danger">${faltasSeguidas} faltas</span>`
+            : `<span class="tag tag-warning">${faltasSeguidas} faltas</span>`;
+          const whats = m.whatsapp ? m.whatsapp.replace(/\D/g, '') : '';
+          const btnWhats = whats
+            ? `<a href="https://api.whatsapp.com/send?phone=55${whats}&text=${encodeURIComponent('Olá ' + m.nome + ', sentimos sua falta!')}" target="_blank" rel="noopener noreferrer" class="btn-whats">WhatsApp</a>`
+            : '<small style="color:var(--text-muted)">Sem WhatsApp</small>';
+          alertaRows.push(`<tr><td><strong>${escapeHtml(m.nome)}</strong></td><td>${escapeHtml(r.nome)}</td><td>${tagSit}</td><td>${btnWhats}</td></tr>`);
         }
       });
 
@@ -449,33 +1035,35 @@
 
       let membrosHtml = '';
       if (membrosRede.length === 0) {
-        membrosHtml = `<div style="color:var(--text-muted); padding:6px 0; font-size:0.82rem;">Nenhum membro cadastrado nesta rede.</div>`;
+        membrosHtml = `<div style="color:var(--text-muted); padding:6px 0; font-size:0.84rem;">Nenhum membro cadastrado nesta rede.</div>`;
       } else {
         membrosHtml = membrosRede.map(m => {
           const cat = m.categoria ? m.categoria.trim() : '';
           if (cat === 'Líder') {
-            return `<div class="rede-item-lider"><div style="display:flex; align-items:center; gap:8px;"><span style="font-size: 1.1rem;">👑</span><div><small style="color: #23D160; font-weight: 700; text-transform: uppercase; font-size: 0.65rem; display: block;">Líder da Rede</small><strong>${m.nome}</strong></div></div></div>`;
+            return `<div class="rede-item-lider"><small style="color: var(--success); font-weight: 700; text-transform: uppercase; font-size: 0.66rem; display: block;">Líder da Rede</small><strong>${escapeHtml(m.nome)}</strong></div>`;
           }
           if (cat === 'Base da Rede') {
-            return `<div class="rede-item-base"><div style="display:flex; align-items:center; gap:8px;"><span style="font-size: 1rem;">🛡️</span><div><small style="color: #A58BFF; font-weight: 700; text-transform: uppercase; font-size: 0.65rem; display: block;">Base da Rede</small><strong>${m.nome}</strong></div></div></div>`;
+            return `<div class="rede-item-base"><small style="color: var(--primary); font-weight: 700; text-transform: uppercase; font-size: 0.66rem; display: block;">Base da Rede</small><strong>${escapeHtml(m.nome)}</strong></div>`;
           }
-          return `<div class="rede-item"><div style="display:flex; align-items:center; gap:6px; min-width: 0;"><span>👤</span><strong style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${m.nome}</strong><span class="tag" style="flex-shrink: 0;">${cat || 'Liderado'}</span></div></div>`;
+          return `<div class="rede-item"><strong style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(m.nome)}</strong><span class="tag tag-neutral" style="flex-shrink: 0;">${escapeHtml(cat || 'Liderado')}</span></div>`;
         }).join('');
       }
 
+      const redeEncoded = encodeURIComponent(r.nome);
+      const nomeAttr = escapeHtml(r.nome);
       const botoesGestao = r.informal
-        ? `<div style="display: flex; gap: 6px; align-items: center;" onclick="event.stopPropagation()"><a href="supervisor_detalhes_rede.html?rede=${encodeURIComponent(r.nome)}" class="btn-detalhes-rede">🔍 Detalhes</a><button class="btn-promover" onclick="promoverRede('${r.nome}')">✅ Oficial</button><button class="btn-excluir-rede" onclick="excluirRedeInformal('${r.nome}')">🗑️</button></div>`
-        : `<div style="display: flex; gap: 6px; align-items: center;" onclick="event.stopPropagation()"><a href="supervisor_detalhes_rede.html?rede=${encodeURIComponent(r.nome)}" class="btn-detalhes-rede">🔍 Detalhes</a></div>`;
+        ? `<div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;" onclick="event.stopPropagation()"><a href="supervisor_detalhes_rede.html?rede=${redeEncoded}" class="btn-detalhes-rede">Detalhes →</a><button type="button" class="btn-promover" onclick="promoverRede('${nomeAttr}')">Oficial</button><button type="button" class="btn-excluir-rede" onclick="excluirRedeInformal('${nomeAttr}')">Excluir</button></div>`
+        : `<div style="display: flex; gap: 6px; align-items: center;" onclick="event.stopPropagation()"><a href="supervisor_detalhes_rede.html?rede=${redeEncoded}" class="btn-detalhes-rede">Detalhes →</a></div>`;
 
       treeCards.push(`
         <div class="supervisao-card ${r.informal ? 'informal' : ''}">
           <div class="supervisao-header" onclick="toggleSanfona(this)">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-              <h3 style="font-size: 0.98rem; margin: 0; word-break: break-word;">📍 ${r.nome} ${r.informal ? '<span class="tag tag-informal" style="margin-left: 6px;">🌱 INFORMAL</span>' : ''}</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h3 style="font-size: 0.98rem; margin: 0; word-break: break-word;">${escapeHtml(r.nome)} ${r.informal ? '<span class="tag tag-informal" style="margin-left: 6px;">Informal</span>' : ''}</h3>
               <div>${botoesGestao}</div>
             </div>
-            <div style="margin-top: 4px; color: var(--text-muted); font-size: 0.78rem;">
-              👑 Líder: <strong style="color: var(--text);">${nomeLiderExibicao}</strong>
+            <div style="margin-top: 5px; color: var(--text-muted); font-size: 0.8rem;">
+              Líder: <strong style="color: var(--text);">${escapeHtml(nomeLiderExibicao)}</strong> • ${qtdTotal} membro(s)
             </div>
           </div>
           <div class="redes-list">${membrosHtml}</div>
@@ -483,7 +1071,11 @@
       `);
     });
 
+    const pctBat = totalMembros > 0 ? Math.round((batizados / totalMembros) * 100) : 0;
+    const pctNaoBat = totalMembros > 0 ? Math.max(0, 100 - pctBat) : 0;
+
     document.getElementById('mTotalRedes').innerText = totalRedes;
+    document.getElementById('mTotalRedesBadge').innerText = `${totalRedes} ${totalRedes === 1 ? 'Rede' : 'Redes'}`;
     document.getElementById('mTotalMembros').innerText = totalMembros;
     document.getElementById('mTotalBase').innerText = totalBase;
     document.getElementById('mRedesMeta').innerText = totalRedesOficiais;
@@ -493,10 +1085,19 @@
     document.getElementById('mNaoBatizados').innerText = naoBatizados;
     document.getElementById('mBatizadosNaoBase').innerText = batizadosNaoBase;
 
+    document.getElementById('barraBatizados').style.width = `${pctBat}%`;
+    document.getElementById('barraNaoBatizados').style.width = `${pctNaoBat}%`;
+    document.getElementById('pctBatizados').innerText = `${pctBat}%`;
+    document.getElementById('pctNaoBatizados').innerText = `${pctNaoBat}%`;
+
+    document.getElementById('countRedesTab').innerText = totalRedes;
+    document.getElementById('countAlertasTab').innerText = alertaRows.length;
+    document.getElementById('countNiverTab').innerText = niverRows.length;
+
     document.getElementById('tabelaRedesBody').innerHTML = tabelaRows.join('');
     document.getElementById('tabelaAlertasBody').innerHTML = alertaRows.length
       ? alertaRows.join('')
-      : `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum alerta de falta consecutiva. 👍</td></tr>`;
+      : `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum alerta de falta consecutiva.</td></tr>`;
     document.getElementById('tabelaNiverBody').innerHTML = niverRows.length
       ? niverRows.join('')
       : `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum aniversariante neste mês.</td></tr>`;
@@ -507,16 +1108,12 @@
     headerEl.parentElement.classList.toggle('ativo');
   }
 
-  function toggleSanfonaGeral(boxId) {
-    document.getElementById(boxId).classList.toggle('ativo');
-  }
-
   async function promoverRede(nomeRede) {
     if (!confirm(`Deseja realmente aprovar e promover a "${nomeRede}" a uma Rede Oficial definitiva?`)) return;
     try {
       await db.collection('perfis_redes').doc(nomeRede).update({ status: 'oficial' });
       sessionStorage.removeItem(getCacheKey());
-      alert(`🎉 Parabéns! A rede "${nomeRede}" agora é uma Rede Oficial do Ministério!`);
+      alert(`A rede "${nomeRede}" agora é uma Rede Oficial do Ministério.`);
       await carregarDadosMacro();
     } catch (err) {
       alert("Erro ao promover a rede.");
@@ -527,16 +1124,16 @@
   async function excluirRedeInformal(nomeRede) {
     const membrosNaRede = membrosCache.filter(m => m.rede === nomeRede);
     if (membrosNaRede.length > 0) {
-      alert(`⚠️ Não é possível excluir a rede "${nomeRede}" pois ainda existem ${membrosNaRede.length} membro(s) alocado(s) nela.`);
+      alert(`Não é possível excluir a rede "${nomeRede}" pois ainda existem ${membrosNaRede.length} membro(s) alocado(s) nela.`);
       return;
     }
 
-    if (!confirm(`⚠️ ATENÇÃO: Deseja excluir permanentemente a rede informal "${nomeRede}"?`)) return;
+    if (!confirm(`Deseja excluir permanentemente a rede informal "${nomeRede}"?`)) return;
 
     try {
       await db.collection('perfis_redes').doc(nomeRede).delete();
       sessionStorage.removeItem(getCacheKey());
-      alert(`🗑️ Rede informal "${nomeRede}" excluída com sucesso.`);
+      alert(`Rede informal "${nomeRede}" excluída com sucesso.`);
       await carregarDadosMacro();
     } catch (err) {
       alert("Erro ao excluir rede.");
