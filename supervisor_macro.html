@@ -23,6 +23,9 @@
     .header h1 { font-size: 1.5rem; font-weight: 700; margin-top: 4px; }
     .badge-topo { display: inline-block; background: var(--primary); color: #FFF; padding: 4px 12px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase; }
 
+    .loading-box { text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 0.9rem; }
+    .sync-pill { font-size: 0.72rem; color: var(--text-muted); background: var(--input-bg); border: 1px solid var(--card-border); padding: 3px 8px; border-radius: 999px; }
+
     /* Métricas Responsivas */
     .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; }
     .metric-card { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 8px; text-align: center; }
@@ -76,11 +79,9 @@
     .rede-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--card-border); font-size: 0.85rem; background: rgba(255,255,255,0.01); border-radius: 8px; margin-bottom: 6px; gap: 6px; }
     .rede-item:last-child { margin-bottom: 0; }
     
-    /* Destaque Líder */
     .rede-item-lider { background: linear-gradient(135deg, rgba(35, 209, 96, 0.15) 0%, rgba(22, 27, 34, 0.9) 100%); border: 1px solid rgba(35, 209, 96, 0.4); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 4px 15px rgba(35, 209, 96, 0.1); }
     .rede-item-lider strong { color: #23D160; font-size: 0.98rem; }
 
-    /* Destaque Base da Rede */
     .rede-item-base { background: linear-gradient(135deg, rgba(110, 86, 207, 0.15) 0%, rgba(22, 27, 34, 0.9) 100%); border: 1px solid rgba(110, 86, 207, 0.4); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
     .rede-item-base strong { color: #A58BFF; font-size: 0.95rem; }
 
@@ -98,13 +99,18 @@
 <div class="container">
   <div class="top-nav">
     <a href="supervisor_menu.html" class="btn-voltar" id="btnVoltarMenu">← Voltar ao Menu</a>
-    <span id="labelSupervisorLogado" style="font-size: 0.8rem; color: var(--text-muted);"></span>
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span class="sync-pill" id="statusSync">Sincronizando...</span>
+      <span id="labelSupervisorLogado" style="font-size: 0.8rem; color: var(--text-muted);"></span>
+    </div>
   </div>
 
   <div class="header">
     <span class="badge-topo">PAINEL MACRO</span>
     <h1>Raio-X da Supervisão</h1>
   </div>
+
+  <div class="loading-box" id="loadingMacro">Carregando dados da supervisão...</div>
 
   <div id="painelMacro" style="display: none;">
     <div class="metrics-grid">
@@ -177,8 +183,7 @@
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
-  // ATIVA O CACHE NATIVO DO FIREBASE PARA CARREGAMENTO INSTANTÂNEO
-  db.enablePersistence().catch(function(err) {
+  db.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
     if (err.code == 'failed-precondition') {
       console.log("Múltiplas abas abertas, persistência falhou.");
     } else if (err.code == 'unimplemented') {
@@ -192,6 +197,46 @@
   let supervisorRedesTodas = [];
   let membrosCache = [];
   let relatoriosCache = [];
+
+  function getCacheKey() {
+    return `macro_cache_${encodeURIComponent(supervisorNome || '')}`;
+  }
+
+  function restaurarCacheRapido() {
+    try {
+      const raw = sessionStorage.getItem(getCacheKey());
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || (Date.now() - parsed.ts) > 5 * 60 * 1000) return false;
+
+      supervisorRedesOficiais = parsed.oficiais || [];
+      redesInformaisCache = parsed.informais || [];
+      supervisorRedesTodas = parsed.todas || [];
+      membrosCache = parsed.membros || [];
+      relatoriosCache = parsed.relatorios || [];
+
+      renderizarMacro();
+      document.getElementById('loadingMacro').style.display = 'none';
+      document.getElementById('painelMacro').style.display = 'block';
+      document.getElementById('statusSync').innerText = 'Cache rápido • Atualizando...';
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function salvarCacheRapido() {
+    try {
+      sessionStorage.setItem(getCacheKey(), JSON.stringify({
+        ts: Date.now(),
+        oficiais: supervisorRedesOficiais,
+        informais: redesInformaisCache,
+        todas: supervisorRedesTodas,
+        membros: membrosCache,
+        relatorios: relatoriosCache
+      }));
+    } catch (_) {}
+  }
 
   document.addEventListener('DOMContentLoaded', async () => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -214,14 +259,34 @@
 
     document.getElementById('labelSupervisorLogado').innerText = `${supervisorNome} - ${resp}`;
 
+    restaurarCacheRapido();
     await carregarDadosMacro();
   });
 
+  async function buscarRelatoriosLotes(nomesRedes) {
+    if (!nomesRedes.length) return [];
+    const lotes = [];
+    for (let i = 0; i < nomesRedes.length; i += 10) {
+      const lote = nomesRedes.slice(i, i + 10);
+      let query = db.collection('relatorios').where('rede', 'in', lote);
+      if (typeof query.select === 'function') {
+        query = query.select('rede', 'dataEncontro', 'faltantes');
+      }
+      lotes.push(query.get());
+    }
+    const snaps = await Promise.all(lotes);
+    const lista = [];
+    snaps.forEach(snap => snap.forEach(doc => lista.push(doc.data())));
+    return lista;
+  }
+
   async function carregarDadosMacro() {
     try {
-      const snapPerfis = await db.collection('perfis_redes')
-        .where('supervisao', '==', supervisorNome)
-        .get();
+      // 1. Perfis e membros em paralelo
+      const [snapPerfis, snapMembros] = await Promise.all([
+        db.collection('perfis_redes').where('supervisao', '==', supervisorNome).get(),
+        db.collection('membros').where('supervisao', '==', supervisorNome).get()
+      ]);
 
       supervisorRedesOficiais = [];
       redesInformaisCache = [];
@@ -239,61 +304,88 @@
       supervisorRedesTodas = [...supervisorRedesOficiais, ...redesInformaisCache];
       supervisorRedesTodas.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'accent' }));
 
-      const snapMembros = await db.collection('membros')
-        .where('supervisao', '==', supervisorNome)
-        .get();
-
       membrosCache = [];
       snapMembros.forEach(doc => {
         const d = doc.data();
         if (d.status !== 'INATIVO') membrosCache.push({ id: doc.id, ...d });
       });
 
-      relatoriosCache = [];
+      // 2. Relatórios em lotes paralelos (apenas campos usados no macro)
       const nomesRedes = supervisorRedesTodas.map(r => r.nome);
-      
-      if (nomesRedes.length > 0) {
-        for (let i = 0; i < nomesRedes.length; i += 10) {
-          const lote = nomesRedes.slice(i, i + 10);
-          if (lote.length > 0) {
-            const snapRels = await db.collection('relatorios').where('rede', 'in', lote).get();
-            snapRels.forEach(doc => relatoriosCache.push(doc.data()));
-          }
-        }
-      }
+      relatoriosCache = await buscarRelatoriosLotes(nomesRedes);
 
+      salvarCacheRapido();
       renderizarMacro();
+      document.getElementById('statusSync').innerText = 'Atualizado agora';
     } catch (err) {
+      document.getElementById('statusSync').innerText = 'Erro ao sincronizar';
       alert("Erro ao carregar dados do painel macro. Verifique o console.");
       console.error(err);
     } finally {
+      document.getElementById('loadingMacro').style.display = 'none';
       document.getElementById('painelMacro').style.display = 'block';
     }
   }
 
   function renderizarMacro() {
+    const categoriasBase = ['Base da Rede', 'Líder', 'Supervisor', 'Coordenador'];
+
+    const membrosPorRede = new Map();
+    membrosCache.forEach(m => {
+      const chave = m.rede || '';
+      if (!membrosPorRede.has(chave)) membrosPorRede.set(chave, []);
+      membrosPorRede.get(chave).push(m);
+    });
+
+    const relsPorRede = new Map();
+    relatoriosCache.forEach(rel => {
+      const chave = rel.rede || '';
+      if (!relsPorRede.has(chave)) relsPorRede.set(chave, []);
+      relsPorRede.get(chave).push(rel);
+    });
+
     let totalRedes = supervisorRedesTodas.length;
     let totalMembros = membrosCache.length;
     let totalBase = 0;
-    let totalRedesOficiais = 0, qtdInformais = 0;
-
-    const categoriasBase = ['Base da Rede', 'Líder', 'Supervisor', 'Coordenador'];
+    let totalRedesOficiais = 0, qtdInformais = 0, redesNaMeta = 0;
 
     const batizados = membrosCache.filter(m => m.batizado === 'Sim').length;
-    const naoBatizados = membrosCache.filter(m => m.batizado !== 'Sim').length;
+    const naoBatizados = membrosCache.length - batizados;
     const batizadosNaoBase = membrosCache.filter(m => m.batizado === 'Sim' && !categoriasBase.includes(m.categoria)).length;
 
-    const tabelaRedes = document.getElementById('tabelaRedesBody');
-    tabelaRedes.innerHTML = '';
+    const tabelaRows = [];
+    const alertaRows = [];
+    const treeCards = [];
+
+    const hoje = new Date();
+    const mesAtual = hoje.getMonth() + 1;
+    const diaAtual = hoje.getDate();
+    const niverRows = [];
+
+    membrosCache.forEach(m => {
+      const nasc = m.nascimento;
+      if (!nasc) return;
+      const partes = nasc.toString().split('-');
+      if (partes.length === 3 && parseInt(partes[1]) === mesAtual) {
+        const diaNasc = parseInt(partes[2]);
+        const isHoje = (diaNasc === diaAtual);
+        const whats = m.whatsapp ? m.whatsapp.trim() : '';
+        let acaoHtml = `<span style="color:var(--text-muted); font-size:0.82rem;">Dia ${partes[2]}</span>`;
+        if (isHoje && whats !== '') {
+          acaoHtml = `<a href="https://api.whatsapp.com/send?phone=55${whats.replace(/\D/g,'')}&text=${encodeURIComponent('Parabéns ' + m.nome + '!')}" target="_blank" class="btn-whats">🎂 Dar Parabéns</a>`;
+        }
+        niverRows.push(`<tr><td><strong>${m.nome}</strong></td><td>${m.rede}</td><td>${partes[2]}/${partes[1]}</td><td>${acaoHtml}</td></tr>`);
+      }
+    });
 
     supervisorRedesTodas.forEach(r => {
-      const membrosRede = membrosCache.filter(m => m.rede === r.nome);
+      const membrosRede = [...(membrosPorRede.get(r.nome) || [])];
       const qtdTotal = membrosRede.length;
       const qtdBase = membrosRede.filter(m => categoriasBase.includes(m.categoria)).length;
       totalBase += qtdBase;
 
-      const relsRede = relatoriosCache.filter(rel => rel.rede === r.nome);
-      relsRede.sort((a, b) => new Date(b.dataEncontro || 0) - new Date(a.dataEncontro || 0));
+      const relsRede = [...(relsPorRede.get(r.nome) || [])];
+      relsRede.sort((a, b) => new Date(a.dataEncontro || 0) - new Date(b.dataEncontro || 0));
 
       let statusHtml = '';
       if (r.informal) {
@@ -302,6 +394,7 @@
       } else {
         totalRedesOficiais++;
         if (qtdTotal === 12) {
+          redesNaMeta++;
           statusHtml = `<span class="tag tag-green">Ideal (12)</span>`;
         } else if (qtdTotal > 12) {
           statusHtml = `<span class="tag tag-blue">Multiplicar</span>`;
@@ -310,7 +403,7 @@
         }
       }
 
-      tabelaRedes.innerHTML += `
+      tabelaRows.push(`
         <tr>
           <td><strong>${r.nome}</strong> ${r.informal ? '<small style="color:var(--warning)">(Inf.)</small>' : ''}</td>
           <td>${qtdTotal}</td>
@@ -318,91 +411,25 @@
           <td>${statusHtml}</td>
           <td><small>${relsRede.length} rels</small></td>
         </tr>
-      `;
-    });
+      `);
 
-    document.getElementById('mTotalRedes').innerText = totalRedes;
-    document.getElementById('mTotalMembros').innerText = totalMembros;
-    document.getElementById('mTotalBase').innerText = totalBase;
-    document.getElementById('mRedesMeta').innerText = totalRedesOficiais;
-    document.getElementById('mRedesInformais').innerText = qtdInformais;
-    document.getElementById('mRedesAlerta').innerText = Math.max(0, totalRedesOficiais - supervisorRedesOficiais.filter(r => membrosCache.filter(m => m.rede === r.nome).length === 12).length);
-    document.getElementById('mBatizados').innerText = batizados;
-    document.getElementById('mNaoBatizados').innerText = naoBatizados;
-    document.getElementById('mBatizadosNaoBase').innerText = batizadosNaoBase;
-
-    // Alertas
-    const tabelaAlertas = document.getElementById('tabelaAlertasBody');
-    tabelaAlertas.innerHTML = '';
-    let totalAlertasEncontrados = 0;
-
-    supervisorRedesTodas.forEach(r => {
-      const membrosRede = membrosCache.filter(m => m.rede === r.nome);
-      const relsRede = relatoriosCache.filter(rel => rel.rede === r.nome);
-      relsRede.sort((a, b) => new Date(a.dataEncontro || 0) - new Date(b.dataEncontro || 0));
-
+      const relsInvertidos = [...relsRede].reverse();
       membrosRede.forEach(m => {
+        const nomeLower = (m.nome || '').toLowerCase();
         let faltasSeguidas = 0;
-        for (let rel of [...relsRede].reverse()) {
+        for (let rel of relsInvertidos) {
           const faltantesTxt = rel.faltantes ? rel.faltantes.toString().toLowerCase() : '';
-          if (faltantesTxt.includes(m.nome.toLowerCase())) faltasSeguidas++;
+          if (faltantesTxt.includes(nomeLower)) faltasSeguidas++;
           else break;
         }
-
         if (faltasSeguidas >= 2) {
-          totalAlertasEncontrados++;
           const tagSit = faltasSeguidas >= 3 ? `<span class="tag tag-danger">⛔ ${faltasSeguidas} faltas</span>` : `<span class="tag tag-warning">⚠️ ${faltasSeguidas} faltas</span>`;
           const whats = m.whatsapp ? m.whatsapp.trim() : '';
           const btnWhats = whats !== '' ? `<a href="https://api.whatsapp.com/send?phone=55${whats.replace(/\D/g,'')}&text=${encodeURIComponent('Olá ' + m.nome + ', sentimos sua falta!')}" target="_blank" class="btn-whats">💬 WhatsApp</a>` : '<small style="color:var(--text-muted)">Sem WhatsApp</small>';
-
-          tabelaAlertas.innerHTML += `<tr><td><strong>${m.nome}</strong></td><td>${r.nome}</td><td>${tagSit}</td><td>${btnWhats}</td></tr>`;
+          alertaRows.push(`<tr><td><strong>${m.nome}</strong></td><td>${r.nome}</td><td>${tagSit}</td><td>${btnWhats}</td></tr>`);
         }
       });
-    });
 
-    if (totalAlertasEncontrados === 0) {
-      tabelaAlertas.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum alerta de falta consecutiva. 👍</td></tr>`;
-    }
-
-    // Aniversariantes
-    const tabelaNiver = document.getElementById('tabelaNiverBody');
-    tabelaNiver.innerHTML = '';
-    const hoje = new Date();
-    const mesAtual = hoje.getMonth() + 1;
-    const diaAtual = hoje.getDate();
-    let qtdNivers = 0;
-
-    membrosCache.forEach(m => {
-      const nasc = m.nascimento;
-      if (nasc) {
-        const partes = nasc.toString().split('-');
-        if (partes.length === 3 && parseInt(partes[1]) === mesAtual) {
-          qtdNivers++;
-          const diaNasc = parseInt(partes[2]);
-          const isHoje = (diaNasc === diaAtual);
-          const whats = m.whatsapp ? m.whatsapp.trim() : '';
-          let acaoHtml = `<span style="color:var(--text-muted); font-size:0.82rem;">Dia ${partes[2]}</span>`;
-
-          if (isHoje && whats !== '') {
-            acaoHtml = `<a href="https://api.whatsapp.com/send?phone=55${whats.replace(/\D/g,'')}&text=${encodeURIComponent('Parabéns ' + m.nome + '!')}" target="_blank" class="btn-whats">🎂 Dar Parabéns</a>`;
-          }
-
-          tabelaNiver.innerHTML += `<tr><td><strong>${m.nome}</strong></td><td>${m.rede}</td><td>${partes[2]}/${partes[1]}</td><td>${acaoHtml}</td></tr>`;
-        }
-      }
-    });
-
-    if (qtdNivers === 0) {
-      tabelaNiver.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum aniversariante neste mês.</td></tr>`;
-    }
-
-    // Árvore de Redes
-    const treeContainer = document.getElementById('treeContainerRedes');
-    treeContainer.innerHTML = '';
-
-    supervisorRedesTodas.forEach(r => {
-      const membrosRede = membrosCache.filter(m => m.rede === r.nome);
-      
       const liderObj = membrosRede.find(m => m.categoria && m.categoria.trim() === 'Líder');
       const nomeLiderExibicao = liderObj ? liderObj.nome : (r.lider && r.lider !== 'A definir' ? r.lider : 'Não definido');
 
@@ -417,70 +444,30 @@
         const pesoA = getPeso(a.categoria);
         const pesoB = getPeso(b.categoria);
         if (pesoA !== pesoB) return pesoA - pesoB;
-        return a.nome.localeCompare(b.nome);
+        return (a.nome || '').localeCompare(b.nome || '');
       });
 
       let membrosHtml = '';
       if (membrosRede.length === 0) {
         membrosHtml = `<div style="color:var(--text-muted); padding:6px 0; font-size:0.82rem;">Nenhum membro cadastrado nesta rede.</div>`;
       } else {
-        membrosRede.forEach(m => {
+        membrosHtml = membrosRede.map(m => {
           const cat = m.categoria ? m.categoria.trim() : '';
           if (cat === 'Líder') {
-            membrosHtml += `
-              <div class="rede-item-lider">
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-size: 1.1rem;">👑</span>
-                  <div>
-                    <small style="color: #23D160; font-weight: 700; text-transform: uppercase; font-size: 0.65rem; display: block;">Líder da Rede</small>
-                    <strong>${m.nome}</strong>
-                  </div>
-                </div>
-              </div>
-            `;
-          } else if (cat === 'Base da Rede') {
-            membrosHtml += `
-              <div class="rede-item-base">
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span style="font-size: 1rem;">🛡️</span>
-                  <div>
-                    <small style="color: #A58BFF; font-weight: 700; text-transform: uppercase; font-size: 0.65rem; display: block;">Base da Rede</small>
-                    <strong>${m.nome}</strong>
-                  </div>
-                </div>
-              </div>
-            `;
-          } else {
-            membrosHtml += `
-              <div class="rede-item">
-                <div style="display:flex; align-items:center; gap:6px; min-width: 0;">
-                  <span>👤</span>
-                  <strong style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${m.nome}</strong>
-                  <span class="tag" style="flex-shrink: 0;">${cat || 'Liderado'}</span>
-                </div>
-              </div>
-            `;
+            return `<div class="rede-item-lider"><div style="display:flex; align-items:center; gap:8px;"><span style="font-size: 1.1rem;">👑</span><div><small style="color: #23D160; font-weight: 700; text-transform: uppercase; font-size: 0.65rem; display: block;">Líder da Rede</small><strong>${m.nome}</strong></div></div></div>`;
           }
-        });
+          if (cat === 'Base da Rede') {
+            return `<div class="rede-item-base"><div style="display:flex; align-items:center; gap:8px;"><span style="font-size: 1rem;">🛡️</span><div><small style="color: #A58BFF; font-weight: 700; text-transform: uppercase; font-size: 0.65rem; display: block;">Base da Rede</small><strong>${m.nome}</strong></div></div></div>`;
+          }
+          return `<div class="rede-item"><div style="display:flex; align-items:center; gap:6px; min-width: 0;"><span>👤</span><strong style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${m.nome}</strong><span class="tag" style="flex-shrink: 0;">${cat || 'Liderado'}</span></div></div>`;
+        }).join('');
       }
 
-      let botoesGestao = `
-        <div style="display: flex; gap: 6px; align-items: center;" onclick="event.stopPropagation()">
-          <a href="supervisor_detalhes_rede.html?rede=${encodeURIComponent(r.nome)}" class="btn-detalhes-rede">🔍 Detalhes</a>
-        </div>
-      `;
+      const botoesGestao = r.informal
+        ? `<div style="display: flex; gap: 6px; align-items: center;" onclick="event.stopPropagation()"><a href="supervisor_detalhes_rede.html?rede=${encodeURIComponent(r.nome)}" class="btn-detalhes-rede">🔍 Detalhes</a><button class="btn-promover" onclick="promoverRede('${r.nome}')">✅ Oficial</button><button class="btn-excluir-rede" onclick="excluirRedeInformal('${r.nome}')">🗑️</button></div>`
+        : `<div style="display: flex; gap: 6px; align-items: center;" onclick="event.stopPropagation()"><a href="supervisor_detalhes_rede.html?rede=${encodeURIComponent(r.nome)}" class="btn-detalhes-rede">🔍 Detalhes</a></div>`;
 
-      if (r.informal) {
-        botoesGestao = `
-          <div style="display: flex; gap: 6px; align-items: center;" onclick="event.stopPropagation()">
-            <a href="supervisor_detalhes_rede.html?rede=${encodeURIComponent(r.nome)}" class="btn-detalhes-rede">🔍 Detalhes</a>
-            <button class="btn-promover" onclick="promoverRede('${r.nome}')">✅ Oficial</button>
-            <button class="btn-excluir-rede" onclick="excluirRedeInformal('${r.nome}')">🗑️</button>
-          </div>
-        `;
-      }
-
-      treeContainer.innerHTML += `
+      treeCards.push(`
         <div class="supervisao-card ${r.informal ? 'informal' : ''}">
           <div class="supervisao-header" onclick="toggleSanfona(this)">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
@@ -493,8 +480,27 @@
           </div>
           <div class="redes-list">${membrosHtml}</div>
         </div>
-      `;
+      `);
     });
+
+    document.getElementById('mTotalRedes').innerText = totalRedes;
+    document.getElementById('mTotalMembros').innerText = totalMembros;
+    document.getElementById('mTotalBase').innerText = totalBase;
+    document.getElementById('mRedesMeta').innerText = totalRedesOficiais;
+    document.getElementById('mRedesInformais').innerText = qtdInformais;
+    document.getElementById('mRedesAlerta').innerText = Math.max(0, totalRedesOficiais - redesNaMeta);
+    document.getElementById('mBatizados').innerText = batizados;
+    document.getElementById('mNaoBatizados').innerText = naoBatizados;
+    document.getElementById('mBatizadosNaoBase').innerText = batizadosNaoBase;
+
+    document.getElementById('tabelaRedesBody').innerHTML = tabelaRows.join('');
+    document.getElementById('tabelaAlertasBody').innerHTML = alertaRows.length
+      ? alertaRows.join('')
+      : `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum alerta de falta consecutiva. 👍</td></tr>`;
+    document.getElementById('tabelaNiverBody').innerHTML = niverRows.length
+      ? niverRows.join('')
+      : `<tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Nenhum aniversariante neste mês.</td></tr>`;
+    document.getElementById('treeContainerRedes').innerHTML = treeCards.join('');
   }
 
   function toggleSanfona(headerEl) {
@@ -509,6 +515,7 @@
     if (!confirm(`Deseja realmente aprovar e promover a "${nomeRede}" a uma Rede Oficial definitiva?`)) return;
     try {
       await db.collection('perfis_redes').doc(nomeRede).update({ status: 'oficial' });
+      sessionStorage.removeItem(getCacheKey());
       alert(`🎉 Parabéns! A rede "${nomeRede}" agora é uma Rede Oficial do Ministério!`);
       await carregarDadosMacro();
     } catch (err) {
@@ -528,6 +535,7 @@
 
     try {
       await db.collection('perfis_redes').doc(nomeRede).delete();
+      sessionStorage.removeItem(getCacheKey());
       alert(`🗑️ Rede informal "${nomeRede}" excluída com sucesso.`);
       await carregarDadosMacro();
     } catch (err) {
