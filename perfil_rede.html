@@ -6,87 +6,327 @@
   <title>Perfil da Rede - Ministério TOPO</title>
   <style>
     :root {
-      --bg: #0D0F12; --card-bg: #161B22; --card-border: #30363D;
-      --input-bg: #0D1117; --text: #F0F6FC; --text-muted: #8B949E;
-      --primary: #6E56CF; --primary-hover: #5B45B0;
-      --success: #23D160; --warning: #E3B341; --danger: #E5534B; --info: #388BFD;
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --success: #2F7D3E;
+      --warning: #A67C00;
+      --danger: #B83A35;
+      --info: #3A6B5C;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 24px 12px; display: flex; justify-content: center; min-height: 100vh; }
-    .container { max-width: 600px; width: 100%; background: var(--card-bg); padding: 28px; border-radius: 16px; border: 1px solid var(--card-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
-    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .btn-voltar { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-voltar:hover { background: #30363D; }
-    .header { text-align: center; margin-bottom: 24px; }
-    .header h1 { font-size: 1.75rem; font-weight: 700; margin-top: 6px; }
-    .badge-topo { display: inline-block; background: var(--primary); color: #FFF; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; }
-    .card-info-base { background: var(--input-bg); border: 1px solid var(--card-border); padding: 16px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .card-info-base p { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; }
-    .card-info-base strong { color: var(--text); font-size: 1.05rem; }
-    .form-group { margin-bottom: 16px; text-align: left; }
-    label { display: block; font-weight: 500; font-size: 0.82rem; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase; }
-    input, textarea { width: 100%; padding: 12px 14px; background-color: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; font-size: 0.95rem; color: var(--text); outline: none; }
-    input:focus, textarea:focus { border-color: var(--primary); }
-    textarea { resize: vertical; min-height: 80px; }
-    .helper-text { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block; }
-    .btn-mapa-preview { background: rgba(56, 139, 253, 0.15); color: var(--info); border: 1px solid rgba(56, 139, 253, 0.3); padding: 8px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; cursor: pointer; }
-    .btn-mapa-preview:hover { background: var(--info); color: #FFF; }
-    .btn-salvar { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; width: 100%; transition: 0.2s; margin-top: 10px; }
-    .btn-salvar:hover { background: var(--primary-hover); }
-    .loading-box { text-align: center; padding: 40px; color: var(--text-muted); }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-voltar {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .btn-voltar:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px 4px 6px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .logo-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    .hero-header {
+      text-align: center;
+      padding: 2px 4px;
+    }
+
+    .badge-topo {
+      display: inline-block;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .hero-header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .card-info-base {
+      background: var(--sage-soft);
+      border: 1px solid var(--card-border);
+      padding: 15px 18px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .card-info-base p {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 700;
+    }
+
+    .card-info-base strong {
+      color: var(--text);
+      font-size: 1.02rem;
+    }
+
+    .form-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 22px 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.74rem;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      background-color: var(--card-bg);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    .helper-text {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      display: block;
+      line-height: 1.35;
+    }
+
+    .btn-mapa-preview {
+      background: var(--sage-soft);
+      color: var(--info);
+      border: 1px solid rgba(58, 107, 92, 0.32);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-mapa-preview:hover {
+      background: var(--info);
+      color: #FFFFFF;
+    }
+
+    .btn-salvar {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.98rem;
+      width: 100%;
+      transition: 0.2s;
+      margin-top: 6px;
+    }
+
+    .btn-salvar:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-salvar:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .loading-box {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .form-card {
+        padding: 18px 14px;
+      }
+    }
   </style>
+  <link rel="stylesheet" href="tema-redes.css?v=1">
+
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<div class="container">
-  <div class="top-nav">
-    <button class="btn-voltar" onclick="voltarPagina()">← Voltar</button>
-    <span id="labelQuemLogou" style="font-size: 0.85rem; color: var(--text-muted);"></span>
-  </div>
 
-  <div class="header">
-    <span class="badge-topo">MINISTÉRIO TOPO</span>
-    <h1>🏠 Perfil da Rede</h1>
-  </div>
+<main class="page-shell">
+  <header class="top-bar">
+    <button class="btn-voltar" onclick="voltarPagina()">← Voltar</button>
+    <div class="brand-pill">
+      <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+      <span id="labelQuemLogou">Líder</span>
+    </div>
+  </header>
+
+  <section class="hero-header">
+    <span class="badge-topo" id="badgeMinisterio">MINISTÉRIO TOPO</span>
+    <h1>Perfil da Rede</h1>
+  </section>
 
   <div id="conteudoPerfil" style="display: none;">
-    <div class="card-info-base">
+    <section class="card-info-base">
       <div>
         <p>Líder Atual</p>
         <strong id="labelLiderRede">-</strong>
       </div>
-    </div>
-
-    <form id="formPerfilRede" onsubmit="salvarPerfil(event)">
-      <div class="form-group">
-        <label>Nome da Rede</label>
-        <input type="text" id="inputNomeRede" required>
-        <span class="helper-text" id="avisoNomeRede" style="display:none; color: var(--success);">O histórico, relatórios e membros serão preservados automaticamente sob o novo nome.</span>
+      <div style="text-align: right;">
+        <p>Supervisão</p>
+        <strong id="labelSupervisaoRede">-</strong>
       </div>
+    </section>
 
-      <div class="form-group">
-        <label>Data de Início / Criação da Rede</label>
-        <input type="date" id="inputDataCriacao" required>
-      </div>
+    <section class="form-card">
+      <form id="formPerfilRede" onsubmit="salvarPerfil(event)">
+        <div class="form-group">
+          <label for="inputNomeRede">Nome da Rede</label>
+          <input type="text" id="inputNomeRede" required>
+          <span class="helper-text" id="avisoNomeRede" style="display:none; color: var(--success);">
+            O histórico, relatórios e membros serão preservados automaticamente sob o novo nome.
+          </span>
+        </div>
 
-      <div class="form-group">
-        <label>Endereço Completo do Encontro</label>
-        <textarea id="inputEndereco" placeholder="Ex: Rua das Flores, 123 - Bairro Centro" required oninput="atualizarLinkMapa()"></textarea>
-        <a id="linkPreviewMapa" href="#" target="_blank" class="btn-mapa-preview" style="display: none;">🗺️ Testar e ver localização no Google Maps</a>
-      </div>
+        <div class="form-group">
+          <label for="inputDataCriacao">Data de Início / Criação da Rede</label>
+          <input type="date" id="inputDataCriacao" required>
+        </div>
 
-      <div class="form-group">
-        <label>Link de Compartilhamento do Google Maps (Opcional)</label>
-        <input type="url" id="inputGoogleMaps" placeholder="Cole o link de compartilhamento do Maps aqui">
-      </div>
+        <div class="form-group">
+          <label for="inputEndereco">Endereço Completo do Encontro</label>
+          <textarea id="inputEndereco" placeholder="Ex: Rua das Flores, 123 - Bairro Centro" required oninput="atualizarLinkMapa()"></textarea>
+          <a id="linkPreviewMapa" href="#" target="_blank" rel="noopener noreferrer" class="btn-mapa-preview" style="display: none;">
+            Ver localização no Google Maps
+          </a>
+        </div>
 
-      <button type="submit" class="btn-salvar" id="btnSalvar">Salvar Alterações</button>
-    </form>
+        <div class="form-group">
+          <label for="inputGoogleMaps">Link de Compartilhamento do Google Maps <span style="text-transform: none; font-weight: 500;">(Opcional)</span></label>
+          <input type="url" id="inputGoogleMaps" placeholder="https://maps.app.goo.gl/...">
+        </div>
+
+        <button type="submit" class="btn-salvar" id="btnSalvar">Salvar Alterações</button>
+      </form>
+    </section>
   </div>
 
   <div id="loading" class="loading-box">Carregando dados da rede...</div>
-</div>
+</main>
 
 <script>
   const firebaseConfig = {
@@ -98,14 +338,22 @@
     appId: "1:954529090793:web:6702d102b6e5b178b6b478",
     measurementId: "G-2MJ96WMYQ5"
   };
+
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
   let redeOriginal = '';
+  let ministerioAtivo = 'TOPO';
+  let supervisaoRede = '';
+  let dadosPerfilExistentes = {};
   let isSupervisor = false;
 
   document.addEventListener("DOMContentLoaded", async () => {
+    ministerioAtivo = sessionStorage.getItem('topo_ministerio') || 'TOPO';
+    document.getElementById('badgeMinisterio').innerText = `MINISTÉRIO ${ministerioAtivo}`;
+
     const supNome = sessionStorage.getItem('topo_sup_nome');
+    supervisaoRede = sessionStorage.getItem('topo_supervisao') || '';
     redeOriginal = sessionStorage.getItem('topo_rede');
 
     if (!redeOriginal) {
@@ -114,19 +362,20 @@
       return;
     }
 
+    const inputNome = document.getElementById('inputNomeRede');
     if (supNome) {
       isSupervisor = true;
       document.getElementById('labelQuemLogou').innerText = `Supervisor: ${supNome}`;
-      document.getElementById('inputNomeRede').removeAttribute('readonly');
+      inputNome.removeAttribute('readonly');
       document.getElementById('avisoNomeRede').style.display = 'block';
     } else {
       isSupervisor = false;
-      document.getElementById('labelQuemLogou').innerText = `Líder`;
-      document.getElementById('inputNomeRede').setAttribute('readonly', true);
-      document.getElementById('inputNomeRede').style.opacity = '0.7';
+      document.getElementById('labelQuemLogou').innerText = 'Líder';
+      inputNome.setAttribute('readonly', true);
+      inputNome.style.opacity = '0.72';
     }
 
-    document.getElementById('inputNomeRede').value = redeOriginal;
+    inputNome.value = redeOriginal;
     await carregarPerfilRede();
   });
 
@@ -145,17 +394,21 @@
       snapMembros.forEach(doc => {
         const data = doc.data();
         if (data.categoria === 'Líder' && data.status !== 'INATIVO') liderNome = data.nome;
+        if (!supervisaoRede && data.supervisao) supervisaoRede = data.supervisao;
       });
       document.getElementById('labelLiderRede').innerText = liderNome;
 
       const docPerfil = await db.collection('perfis_redes').doc(redeOriginal).get();
       if (docPerfil.exists) {
-        const dadosPerfil = docPerfil.data();
-        document.getElementById('inputDataCriacao').value = dadosPerfil.dataCriacao || '';
-        document.getElementById('inputEndereco').value = dadosPerfil.endereco || '';
-        document.getElementById('inputGoogleMaps').value = dadosPerfil.linkGoogleMaps || '';
+        dadosPerfilExistentes = docPerfil.data();
+        if (dadosPerfilExistentes.supervisao) supervisaoRede = dadosPerfilExistentes.supervisao;
+        if (dadosPerfilExistentes.ministerio) ministerioAtivo = dadosPerfilExistentes.ministerio;
+        document.getElementById('inputDataCriacao').value = dadosPerfilExistentes.dataCriacao || '';
+        document.getElementById('inputEndereco').value = dadosPerfilExistentes.endereco || '';
+        document.getElementById('inputGoogleMaps').value = dadosPerfilExistentes.linkGoogleMaps || '';
         atualizarLinkMapa();
       }
+      document.getElementById('labelSupervisaoRede').innerText = supervisaoRede || '-';
     } catch (err) {
       console.error("Erro ao carregar perfil:", err);
     } finally {
@@ -175,14 +428,27 @@
     }
   }
 
+  function validarUrlMapa(url) {
+    if (!url) return '';
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.toString();
+      return '';
+    } catch {
+      return '';
+    }
+  }
+
   async function salvarPerfil(e) {
     e.preventDefault();
     const novoNomeRede = document.getElementById('inputNomeRede').value.trim();
     const dataCriacao = document.getElementById('inputDataCriacao').value;
     const endereco = document.getElementById('inputEndereco').value.trim();
-    const linkGoogleMaps = document.getElementById('inputGoogleMaps').value.trim();
+    const rawMaps = document.getElementById('inputGoogleMaps').value.trim();
+    const linkGoogleMaps = validarUrlMapa(rawMaps);
 
     if (!novoNomeRede) return alert("Informe o nome da rede.");
+    if (rawMaps && !linkGoogleMaps) return alert("Informe um link válido do Google Maps (começando com https://).");
 
     const btn = document.getElementById('btnSalvar');
     btn.disabled = true;
@@ -192,27 +458,26 @@
       const batch = db.batch();
 
       if (isSupervisor && novoNomeRede !== redeOriginal) {
-        // 1. Atualiza o nome da rede no documento de perfil existente (mantendo o mesmo ID base ou atualizando o campo 'rede')
         const perfilRef = db.collection('perfis_redes').doc(redeOriginal);
-        
-        // Copia para o novo ID de documento e deleta o antigo para manter a organização limpa no Firestore
         const novoPerfilRef = db.collection('perfis_redes').doc(novoNomeRede);
+
         batch.set(novoPerfilRef, {
+          ...dadosPerfilExistentes,
           rede: novoNomeRede,
-          dataCriacao: dataCriacao,
-          endereco: endereco,
-          linkGoogleMaps: linkGoogleMaps,
+          ministerio: ministerioAtivo,
+          supervisao: supervisaoRede,
+          dataCriacao,
+          endereco,
+          linkGoogleMaps,
           ultimaAtualizacao: new Date().toISOString()
         });
         batch.delete(perfilRef);
 
-        // 2. Atualiza todos os membros da rede antiga para o novo nome
         const snapMembros = await db.collection('membros').where('rede', '==', redeOriginal).get();
         snapMembros.forEach(docMem => {
           batch.update(docMem.ref, { rede: novoNomeRede });
         });
 
-        // 3. Atualiza também todos os relatórios passados para o novo nome da rede (garantindo que o histórico antigo não suma!)
         const snapRelatorios = await db.collection('relatorios').where('rede', '==', redeOriginal).get();
         snapRelatorios.forEach(docRel => {
           batch.update(docRel.ref, { rede: novoNomeRede });
@@ -224,15 +489,17 @@
         const perfilRef = db.collection('perfis_redes').doc(redeOriginal);
         batch.set(perfilRef, {
           rede: redeOriginal,
-          dataCriacao: dataCriacao,
-          endereco: endereco,
-          linkGoogleMaps: linkGoogleMaps,
+          ministerio: ministerioAtivo,
+          supervisao: supervisaoRede,
+          dataCriacao,
+          endereco,
+          linkGoogleMaps,
           ultimaAtualizacao: new Date().toISOString()
         }, { merge: true });
       }
 
       await batch.commit();
-      alert("✅ Perfil e histórico da rede atualizados com sucesso sob o novo nome!");
+      alert("Perfil e histórico da rede atualizados com sucesso.");
     } catch (err) {
       alert("Erro ao salvar o perfil.");
       console.error(err);
