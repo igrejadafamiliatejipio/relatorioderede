@@ -1082,11 +1082,16 @@
     }
 
     try {
-      await enviarConvitePrimeiroAcesso(email, true);
-      alert(`✉️ Convite de definição de senha reenviado para ${nome} (${email}).`);
+      // false garante que a conta seja criada no Auth se ainda não existir antes de enviar o link
+      const resultado = await enviarConvitePrimeiroAcesso(email, false);
+      if (resultado.tipo === 'criado') {
+        alert(`✉️ Conta criada e convite enviado para ${nome} (${email})!`);
+      } else {
+        alert(`✉️ Convite de definição de senha reenviado para ${nome} (${email}).`);
+      }
     } catch (err) {
       console.error("Erro ao reenviar convite:", err);
-      alert(`⚠️ Não foi possível reenviar o convite: ${err.message || err}`);
+      alert(`⚠️ Não foi possível enviar o convite: ${err.message || err}`);
     }
   }
 
