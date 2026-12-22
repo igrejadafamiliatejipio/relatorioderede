@@ -6,100 +6,603 @@
   <title>Agenda e Relatórios de Visita - Supervisor</title>
   <style>
     :root {
-      --bg: #0D0F12;
-      --card-bg: #161B22;
-      --card-border: #30363D;
-      --input-bg: #0D1117;
-      --text: #F0F6FC;
-      --text-muted: #8B949E;
-      --primary: #6E56CF;
-      --primary-hover: #5B45B0;
-      --success: #23D160;
-      --warning: #E3B341;
-      --danger: #E5534B;
-      --info: #388BFD;
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --success: #2F7D3E;
+      --warning: #A67C00;
+      --danger: #B83A35;
+      --info: #3A6B5C;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 16px 8px; display: flex; justify-content: center; min-height: 100vh; }
-    .container { max-width: 780px; width: 100%; background: var(--card-bg); padding: 20px; border-radius: 16px; border: 1px solid var(--card-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .btn-voltar { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-voltar:hover { background: #30363D; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
 
-    .header { text-align: center; margin-bottom: 24px; }
-    .badge-topo { display: inline-block; background: var(--primary); color: #FFF; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
-    .header h1 { font-size: 1.4rem; font-weight: 700; margin-top: 4px; }
-    .header p { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+    .page-shell {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
 
-    .form-box { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; margin-bottom: 24px; }
-    .section-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    /* Topo editorial */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
 
-    .form-group { margin-bottom: 12px; text-align: left; }
-    .row { display: flex; gap: 12px; }
-    .row .form-group { flex: 1; }
+    .btn-voltar {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
 
-    label { display: block; font-weight: 600; font-size: 0.8rem; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase; }
-    input, select, textarea { width: 100%; padding: 10px 12px; background-color: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; font-size: 0.95rem; color: var(--text); outline: none; }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
-    textarea { resize: vertical; min-height: 70px; }
+    .btn-voltar:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
 
-    .btn { background-color: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.95rem; width: 100%; transition: 0.2s; }
-    .btn:hover { background-color: var(--primary-hover); }
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .logo-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    /* Cabeçalho */
+    .hero-header {
+      padding: 2px 2px 0;
+    }
+
+    .badge-topo {
+      display: inline-block;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero-header h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .hero-header p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    /* Faixa horizontal de dias */
+    .week-strip-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .week-strip-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-filtro-todas {
+      background: none;
+      border: 1px solid var(--card-border);
+      color: var(--primary);
+      background: var(--card-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-filtro-todas.ativo {
+      background: var(--sage-soft);
+      border-color: var(--primary);
+    }
+
+    .week-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .week-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .day-chip {
+      min-width: 62px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: 0.2s;
+      flex-shrink: 0;
+    }
+
+    .day-chip small {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .day-chip strong {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .day-chip span {
+      font-size: 0.62rem;
+      opacity: 0.85;
+    }
+
+    .day-chip.selecionado {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .day-chip.selecionado small,
+    .day-chip.selecionado span {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* Cartão compacto de agendamento */
+    .form-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.7rem;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background-color: #FFFFFF;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .btn {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      width: 100%;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
 
     /* Cronograma / Agenda Cards */
-    .agenda-item { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 16px; transition: 0.2s; }
-    .agenda-conteudo-esq { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
-    .agenda-info { flex: 1; min-width: 0; }
-    .rede-nome { font-size: 1.05rem; color: #FFF; font-weight: 700; display: block; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .lider-nome { font-size: 0.85rem; color: #A58BFF; font-weight: 600; display: block; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .agenda-info small { color: var(--text-muted); font-size: 0.78rem; display: block; }
-    
-    .data-badge { background: rgba(110, 86, 207, 0.2); border: 1px solid rgba(110, 86, 207, 0.4); color: #A58BFF; padding: 8px 12px; border-radius: 8px; text-align: center; min-width: 75px; flex-shrink: 0; }
-    .data-badge span { display: block; font-size: 1.1rem; font-weight: 800; line-height: 1.1; }
-    .data-badge small { font-size: 0.65rem; text-transform: uppercase; }
+    .agenda-item {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      transition: 0.2s;
+    }
 
-    .acoes-agenda { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
-    .btn-relatorio { background: rgba(35, 209, 96, 0.15); color: var(--success); border: 1px solid rgba(35, 209, 96, 0.3); padding: 7px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.78rem; text-decoration: none; white-space: nowrap; }
-    .btn-relatorio:hover { background: var(--success); color: #000; }
-    .btn-delete { background: rgba(229, 83, 75, 0.15); color: var(--danger); border: 1px solid rgba(229, 83, 75, 0.3); padding: 7px 10px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.78rem; }
-    .btn-delete:hover { background: var(--danger); color: #FFF; }
-    
-    .badge-concluido { background: rgba(35, 209, 96, 0.2); color: var(--success); padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; border: 1px solid rgba(35, 209, 96, 0.4); text-align: center; }
+    .agenda-item.concluido {
+      border-left-color: var(--success);
+    }
+
+    .agenda-conteudo-esq {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .data-badge {
+      background: var(--sage-soft);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 12px;
+      text-align: center;
+      min-width: 58px;
+      flex-shrink: 0;
+    }
+
+    .data-badge span {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .data-badge small {
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .agenda-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rede-nome {
+      font-size: 0.98rem;
+      color: var(--text);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lider-nome {
+      font-size: 0.82rem;
+      color: var(--primary);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .agenda-info small {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      display: block;
+    }
+
+    .acoes-agenda {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .btn-relatorio {
+      background: rgba(47, 125, 62, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(47, 125, 62, 0.30);
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-relatorio:hover {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-delete {
+      background: rgba(184, 58, 53, 0.08);
+      color: var(--danger);
+      border: 1px solid rgba(184, 58, 53, 0.25);
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.76rem;
+      transition: 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .badge-concluido {
+      background: rgba(47, 125, 62, 0.12);
+      color: var(--success);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid rgba(47, 125, 62, 0.30);
+      white-space: nowrap;
+    }
 
     /* Modal do Relatório de Visita */
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 999; display: none; }
-    .modal-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; padding: 18px; max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto; text-align: left; }
-    .modal-header { font-size: 1.1rem; font-weight: 700; margin-bottom: 14px; color: var(--text); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(36, 41, 18, 0.50);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 999;
+    }
 
-    .criterio-card { background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-    .criterio-titulo { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .criterio-peso { font-size: 0.7rem; background: rgba(110, 86, 207, 0.2); color: #A58BFF; padding: 2px 6px; border-radius: 8px; border: 1px solid rgba(110, 86, 207, 0.4); }
-    .criterio-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; margin-bottom: 10px; }
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      text-align: left;
+    }
 
-    .estrelas-container { display: flex; gap: 4px; margin-bottom: 8px; align-items: center; flex-wrap: wrap; }
-    .estrela { font-size: 1.5rem; cursor: pointer; color: #30363D; transition: 0.2s; user-select: none; }
-    .estrela.selecionada { color: #E3B341; text-shadow: 0 0 8px rgba(227, 179, 65, 0.4); }
-    .nota-badge { font-weight: 700; font-size: 0.78rem; color: var(--warning); margin-left: 4px; }
+    .modal-header {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
 
-    .placar-card { background: linear-gradient(135deg, rgba(110, 86, 207, 0.15) 0%, var(--input-bg) 100%); border: 1px solid var(--primary); border-radius: 10px; padding: 14px; text-align: center; margin-bottom: 16px; }
-    .placar-nota { font-size: 1.8rem; font-weight: 800; color: var(--text); }
+    .criterio-card {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
 
-    .loading-box { text-align: center; padding: 30px; color: var(--text-muted); }
+    .criterio-titulo {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
 
-    @media (max-width: 650px) { 
-      body { padding: 8px 4px; }
-      .container { padding: 14px; border-radius: 12px; }
-      .row { flex-direction: column; gap: 0; } 
-      .agenda-item { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
-      .agenda-conteudo-esq { flex-direction: row; align-items: center; width: 100%; }
-      .data-badge { padding: 8px 12px; min-width: 70px; }
-      .acoes-agenda { width: 100%; justify-content: space-between; border-top: 1px solid var(--card-border); padding-top: 10px; gap: 8px; }
-      .btn-relatorio, .btn-delete, .badge-concluido { flex: 1; text-align: center; justify-content: center; padding: 8px; font-size: 0.8rem; }
-      .modal-card { padding: 14px; max-height: 95vh; }
+    .criterio-peso {
+      font-size: 0.7rem;
+      background: var(--sage-soft);
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      font-weight: 700;
+    }
+
+    .criterio-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .estrelas-container {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .estrela {
+      font-size: 1.45rem;
+      cursor: pointer;
+      color: var(--card-border);
+      transition: 0.15s;
+      user-select: none;
+    }
+
+    .estrela.selecionada {
+      color: var(--warning);
+    }
+
+    .nota-badge {
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--warning);
+      margin-left: 6px;
+    }
+
+    .placar-card {
+      background: linear-gradient(135deg, var(--sage-soft) 0%, var(--input-bg) 100%);
+      border: 1px solid var(--primary);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .placar-nota {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .loading-box {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 650px) {
+      .row {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .agenda-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 14px;
+      }
+
+      .acoes-agenda {
+        width: 100%;
+        justify-content: space-between;
+        border-top: 1px solid var(--card-border);
+        padding-top: 10px;
+      }
+
+      .btn-relatorio,
+      .btn-delete,
+      .badge-concluido {
+        flex: 1;
+        text-align: center;
+      }
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding: 32px 20px 48px;
+      }
+
+      .page-shell {
+        max-width: 720px;
+      }
     }
   </style>
+  <link rel="stylesheet" href="tema-redes.css?v=1">
 
   <!-- Firebase SDK Compat -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
@@ -107,55 +610,73 @@
 </head>
 <body>
 
-<div class="container">
-  <div class="top-nav">
+<main class="page-shell">
+  <header class="top-bar">
     <button class="btn-voltar" onclick="window.location.href='supervisor_menu.html'">← Voltar ao Menu</button>
-  </div>
+    <div class="brand-pill">
+      <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+      <span id="labelSupTopo">Supervisor(a)</span>
+    </div>
+  </header>
 
-  <div class="header">
+  <section class="hero-header">
     <span class="badge-topo" id="badgeMinisterio">MINISTÉRIO</span>
-    <h1>📅 Agenda e Relatórios de Visita</h1>
+    <h1>Agenda e Relatórios de Visita</h1>
     <p>Agende suas visitas e preencha o relatório de avaliação diretamente na data.</p>
-  </div>
+  </section>
 
-  <!-- FORMULÁRIO DE NOVO AGENDAMENTO -->
-  <div class="form-box">
-    <div class="section-title">➕ Agendar Nova Visita</div>
+  <!-- Faixa horizontal de dias -->
+  <section class="week-strip-wrap">
+    <div class="week-strip-header">
+      <span id="labelFiltroData">Todas as visitas</span>
+      <button type="button" class="btn-filtro-todas ativo" id="btnTodasDatas" onclick="limparFiltroData()">Ver todas</button>
+    </div>
+    <div class="week-strip" id="weekStrip"></div>
+  </section>
+
+  <!-- FORMULÁRIO COMPACTO DE NOVO AGENDAMENTO -->
+  <section class="form-box">
+    <div class="section-title">
+      <span>+ Agendar Nova Visita</span>
+    </div>
     <form id="formAgenda" onsubmit="agendarVisita(event)">
       <div class="form-group">
-        <label>Selecione a Rede</label>
+        <label for="selectRedeAgenda">Rede</label>
         <select id="selectRedeAgenda" required>
           <option value="">Carregando redes...</option>
         </select>
       </div>
       <div class="row">
         <div class="form-group">
-          <label>Data da Visita</label>
-          <input type="date" id="inputDataAgenda" required>
+          <label for="inputDataAgenda">Data da Visita</label>
+          <input type="date" id="inputDataAgenda" required onchange="sincronizarFaixaComInput()">
         </div>
         <div class="form-group">
-          <label>Horário</label>
+          <label for="inputHoraAgenda">Horário</label>
           <input type="time" id="inputHoraAgenda" value="19:30" required>
         </div>
       </div>
       <button type="submit" class="btn" id="btnAgendar">Adicionar na Agenda</button>
     </form>
-  </div>
+  </section>
 
   <!-- CRONOGRAMA DE VISITAS -->
-  <div>
-    <div class="section-title">🗓️ Cronograma e Relatórios de Visita</div>
+  <section>
+    <div class="section-title">
+      <span>Cronograma e Relatórios</span>
+      <span id="contadorVisitas" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;"></span>
+    </div>
     <div id="listaCronograma">
       <div class="loading-box">Carregando cronograma...</div>
     </div>
-  </div>
-</div>
+  </section>
+</main>
 
 <!-- MODAL DE RELATÓRIO DE VISITA DETALHADO -->
 <div id="modalRelatorioVisita" class="modal-overlay">
   <div class="modal-card">
     <div class="modal-header">
-      <span id="tituloModalVisita" style="word-break: break-all;">📋 Preencher Relatório</span>
+      <span id="tituloModalVisita" style="word-break: break-word;">Preencher Relatório</span>
       <button onclick="fecharModalRelatorio()" style="background:none; border:none; color:var(--text-muted); font-size:1.2rem; cursor:pointer; padding:4px;">✕</button>
     </div>
     <input type="hidden" id="modalAgendaId">
@@ -164,14 +685,14 @@
 
     <!-- PLACAR EM TEMPO REAL -->
     <div class="placar-card">
-      <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 2px;">Nota Final Ponderada</div>
+      <div style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 2px;">Nota Final Ponderada</div>
       <div class="placar-nota" id="displayNotaFinal">-.- <span style="font-size: 0.9rem; color: var(--text-muted);">/ 5.0</span></div>
       <div id="displayStatusNota" style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-top: 2px;">Preencha os critérios abaixo</div>
     </div>
 
     <!-- 6 CRITÉRIOS DETALHADOS -->
     <div class="criterio-card">
-      <div class="criterio-titulo"><span>🌟 1. Acolhimento e Relacionamento</span><span class="criterio-peso">Peso: 2.0</span></div>
+      <div class="criterio-titulo"><span>1. Acolhimento e Relacionamento</span><span class="criterio-peso">Peso: 2.0</span></div>
       <div class="criterio-desc"><strong>O que avalia:</strong> O clima da rede, se as pessoas se sentem amadas, integradas e à vontade. Como os novos membros e visitantes são recebidos e acolhidos no grupo.</div>
       <div class="estrelas-container" id="estrelas_1">
         <span class="estrela" onclick="atribuirEstrela(1, 1)">★</span><span class="estrela" onclick="atribuirEstrela(1, 2)">★</span><span class="estrela" onclick="atribuirEstrela(1, 3)">★</span><span class="estrela" onclick="atribuirEstrela(1, 4)">★</span><span class="estrela" onclick="atribuirEstrela(1, 5)">★</span>
@@ -181,7 +702,7 @@
     </div>
 
     <div class="criterio-card">
-      <div class="criterio-titulo"><span>📖 2. Edificação e Clareza da Palavra</span><span class="criterio-peso">Peso: 1.5</span></div>
+      <div class="criterio-titulo"><span>2. Edificação e Clareza da Palavra</span><span class="criterio-peso">Peso: 1.5</span></div>
       <div class="criterio-desc"><strong>O que avalia:</strong> Como a mensagem/tema foi ministrada pelo líder, se houve clareza, profundidade bíblica e aplicação prática para o dia a dia.</div>
       <div class="estrelas-container" id="estrelas_2">
         <span class="estrela" onclick="atribuirEstrela(2, 1)">★</span><span class="estrela" onclick="atribuirEstrela(2, 2)">★</span><span class="estrela" onclick="atribuirEstrela(2, 3)">★</span><span class="estrela" onclick="atribuirEstrela(2, 4)">★</span><span class="estrela" onclick="atribuirEstrela(2, 5)">★</span>
@@ -191,7 +712,7 @@
     </div>
 
     <div class="criterio-card">
-      <div class="criterio-titulo"><span>👥 3. Consolidação e Cuidado com Novos</span><span class="criterio-peso">Peso: 1.5</span></div>
+      <div class="criterio-titulo"><span>3. Consolidação e Cuidado com Novos</span><span class="criterio-peso">Peso: 1.5</span></div>
       <div class="criterio-desc"><strong>O que avalia:</strong> O acompanhamento prático daqueles que chegaram há pouco tempo, atenção aos novos convertidos e integração na igreja.</div>
       <div class="estrelas-container" id="estrelas_3">
         <span class="estrela" onclick="atribuirEstrela(3, 1)">★</span><span class="estrela" onclick="atribuirEstrela(3, 2)">★</span><span class="estrela" onclick="atribuirEstrela(3, 3)">★</span><span class="estrela" onclick="atribuirEstrela(3, 4)">★</span><span class="estrela" onclick="atribuirEstrela(3, 5)">★</span>
@@ -201,7 +722,7 @@
     </div>
 
     <div class="criterio-card">
-      <div class="criterio-titulo"><span>🌱 4. Foco em Liderança e Multiplicação</span><span class="criterio-peso">Peso: 2.5</span></div>
+      <div class="criterio-titulo"><span>4. Foco em Liderança e Multiplicação</span><span class="criterio-peso">Peso: 2.5</span></div>
       <div class="criterio-desc"><strong>O que avalia:</strong> Se o líder está intencionalmente preparando novos líderes (base), delegando funções e mantendo a visão de multiplicação.</div>
       <div class="estrelas-container" id="estrelas_4">
         <span class="estrela" onclick="atribuirEstrela(4, 1)">★</span><span class="estrela" onclick="atribuirEstrela(4, 2)">★</span><span class="estrela" onclick="atribuirEstrela(4, 3)">★</span><span class="estrela" onclick="atribuirEstrela(4, 4)">★</span><span class="estrela" onclick="atribuirEstrela(4, 5)">★</span>
@@ -211,7 +732,7 @@
     </div>
 
     <div class="criterio-card">
-      <div class="criterio-titulo"><span>⏰ 5. Organização e Pontualidade</span><span class="criterio-peso">Peso: 1.0</span></div>
+      <div class="criterio-titulo"><span>5. Organização e Pontualidade</span><span class="criterio-peso">Peso: 1.0</span></div>
       <div class="criterio-desc"><strong>O que avalia:</strong> Se a reunião começou no horário, bom aproveitamento do tempo e se o local era adequado.</div>
       <div class="estrelas-container" id="estrelas_5">
         <span class="estrela" onclick="atribuirEstrela(5, 1)">★</span><span class="estrela" onclick="atribuirEstrela(5, 2)">★</span><span class="estrela" onclick="atribuirEstrela(5, 3)">★</span><span class="estrela" onclick="atribuirEstrela(5, 4)">★</span><span class="estrela" onclick="atribuirEstrela(5, 5)">★</span>
@@ -221,7 +742,7 @@
     </div>
 
     <div class="criterio-card">
-      <div class="criterio-titulo"><span>📱 6. Fidelidade nos Relatórios</span><span class="criterio-peso">Peso: 1.5</span></div>
+      <div class="criterio-titulo"><span>6. Fidelidade nos Relatórios</span><span class="criterio-peso">Peso: 1.5</span></div>
       <div class="criterio-desc"><strong>O que avalia:</strong> O alinhamento do líder com a liderança superior e envio pontual dos relatórios semanais pelo sistema.</div>
       <div class="estrelas-container" id="estrelas_6">
         <span class="estrela" onclick="atribuirEstrela(6, 1)">★</span><span class="estrela" onclick="atribuirEstrela(6, 2)">★</span><span class="estrela" onclick="atribuirEstrela(6, 3)">★</span><span class="estrela" onclick="atribuirEstrela(6, 4)">★</span><span class="estrela" onclick="atribuirEstrela(6, 5)">★</span>
@@ -231,12 +752,12 @@
     </div>
 
     <div class="form-group" style="margin-top: 14px;">
-      <label>Observações Gerais / Alvos de Oração</label>
+      <label for="inputObsGerais">Observações Gerais / Alvos de Oração</label>
       <textarea id="inputObsGerais" placeholder="Considerações finais, combinados com o líder..."></textarea>
     </div>
 
     <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap;">
-      <button type="button" class="btn" style="background: #21262D; width: auto; flex: 1;" onclick="fecharModalRelatorio()">Cancelar</button>
+      <button type="button" class="btn" style="background: var(--input-bg); color: var(--text); border: 1px solid var(--card-border); width: auto; flex: 1;" onclick="fecharModalRelatorio()">Cancelar</button>
       <button type="button" class="btn" style="width: auto; flex: 1;" onclick="salvarRelatorioVisita()">Salvar Relatório</button>
     </div>
   </div>
@@ -257,6 +778,11 @@
 
   let ministerioAtivo = 'TOPO';
   let nomeSupervisor = '';
+  let agendamentosCache = [];
+  let lideresPorRedeCache = {};
+  let filtroDataAtivo = null;
+  let dataSelecionadaChip = null;
+
   const pesos = { 1: 2.0, 2: 1.5, 3: 1.5, 4: 2.5, 5: 1.0, 6: 1.5 };
   let notasCriterios = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
 
@@ -269,13 +795,80 @@
 
     ministerioAtivo = sessionStorage.getItem('topo_ministerio') || 'TOPO';
     nomeSupervisor = sessionStorage.getItem('topo_sup_nome') || sessionStorage.getItem('topo_coord_nome') || 'Supervisor(a)';
-    document.getElementById('badgeMinisterio').innerText = `AGENDA E VISITAS - ${ministerioAtivo}`;
 
-    document.getElementById('inputDataAgenda').valueAsDate = new Date();
+    document.getElementById('badgeMinisterio').innerText = `AGENDA E VISITAS • ${ministerioAtivo}`;
+    document.getElementById('labelSupTopo').innerText = nomeSupervisor.split(' ')[0];
 
+    const hoje = new Date();
+    const hojeIso = formatarIsoLocal(hoje);
+    document.getElementById('inputDataAgenda').value = hojeIso;
+    dataSelecionadaChip = hojeIso;
+
+    renderizarFaixaDias(hoje);
     await carregarRedesDoSupervisor();
     await carregarCronograma();
   });
+
+  function formatarIsoLocal(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function renderizarFaixaDias(baseDate) {
+    const strip = document.getElementById('weekStrip');
+    const diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+    const hojeIso = formatarIsoLocal(new Date());
+    strip.innerHTML = '';
+
+    for (let offset = -2; offset <= 7; offset++) {
+      const dt = new Date(baseDate);
+      dt.setDate(baseDate.getDate() + offset);
+      const iso = formatarIsoLocal(dt);
+      const ativo = dataSelecionadaChip === iso;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `day-chip ${ativo ? 'selecionado' : ''}`;
+      btn.innerHTML = `
+        <small>${diasSemana[dt.getDay()]}</small>
+        <strong>${String(dt.getDate()).padStart(2, '0')}</strong>
+        <span>${iso === hojeIso ? 'Hoje' : nomeMes(String(dt.getMonth() + 1).padStart(2, '0'))}</span>
+      `;
+      btn.onclick = () => selecionarDiaFaixa(iso);
+      strip.appendChild(btn);
+    }
+  }
+
+  function selecionarDiaFaixa(iso) {
+    dataSelecionadaChip = iso;
+    filtroDataAtivo = iso;
+    document.getElementById('inputDataAgenda').value = iso;
+    document.getElementById('btnTodasDatas').classList.remove('ativo');
+    document.getElementById('labelFiltroData').innerText = `Filtrando: ${formatarDataBr(iso)}`;
+    renderizarFaixaDias(new Date(`${iso}T12:00:00`));
+    renderizarCronograma();
+  }
+
+  function limparFiltroData() {
+    filtroDataAtivo = null;
+    document.getElementById('btnTodasDatas').classList.add('ativo');
+    document.getElementById('labelFiltroData').innerText = 'Todas as visitas';
+    renderizarCronograma();
+  }
+
+  function sincronizarFaixaComInput() {
+    const val = document.getElementById('inputDataAgenda').value;
+    if (!val) return;
+    dataSelecionadaChip = val;
+    renderizarFaixaDias(new Date(`${val}T12:00:00`));
+  }
+
+  function formatarDataBr(iso) {
+    const partes = (iso || '').split('-');
+    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : iso;
+  }
 
   async function carregarRedesDoSupervisor() {
     const selectRede = document.getElementById('selectRedeAgenda');
@@ -290,7 +883,7 @@
       }
 
       const snap = await query.get();
-      let redesSet = new Set();
+      const redesSet = new Set();
       snap.forEach(doc => {
         const d = doc.data();
         if (d.rede && d.rede.trim() !== '' && !d.rede.toLowerCase().includes('geral')) {
@@ -298,9 +891,11 @@
         }
       });
 
-      const redesArr = Array.from(redesSet).sort();
-      redesArr.forEach(r => {
-        selectRede.innerHTML += `<option value="${r}">${r}</option>`;
+      Array.from(redesSet).sort().forEach(r => {
+        const opt = document.createElement('option');
+        opt.value = r;
+        opt.textContent = r;
+        selectRede.appendChild(opt);
       });
     } catch (err) {
       console.error(err);
@@ -327,10 +922,9 @@
         criadoEm: firebase.firestore.FieldValue.serverTimestamp()
       });
 
-      alert("✅ Visita agendada!");
-      document.getElementById('formAgenda').reset();
-      document.getElementById('inputDataAgenda').valueAsDate = new Date();
-      document.getElementById('inputHoraAgenda').value = "19:30";
+      alert("Visita agendada com sucesso.");
+      document.getElementById('selectRedeAgenda').value = '';
+      document.getElementById('inputHoraAgenda').value = '19:30';
       await carregarCronograma();
     } catch (err) {
       console.error(err);
@@ -351,70 +945,115 @@
       }
 
       const snap = await query.get();
-      let agendamentos = [];
+      agendamentosCache = [];
       snap.forEach(doc => {
-        agendamentos.push({ id: doc.id, ...doc.data() });
+        agendamentosCache.push({ id: doc.id, ...doc.data() });
       });
+      agendamentosCache.sort((a, b) => (a.dataVisita || '').localeCompare(b.dataVisita || ''));
 
-      agendamentos.sort((a, b) => a.dataVisita.localeCompare(b.dataVisita));
-
-      // Busca os membros para mapear o nome do líder de cada rede
       const snapMembros = await db.collection('membros')
         .where('ministerio', '==', ministerioAtivo)
         .get();
-      const lideresPorRede = {};
+      lideresPorRedeCache = {};
       snapMembros.forEach(doc => {
         const m = doc.data();
         const cat = m.categoria ? m.categoria.trim().toLowerCase() : '';
         if ((cat === 'lider' || cat === 'líder') && m.rede) {
-          lideresPorRede[m.rede.trim()] = m.nome;
+          lideresPorRedeCache[m.rede.trim()] = m.nome;
         }
       });
 
-      if (agendamentos.length === 0) {
-        container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 20px;">Nenhuma visita agendada.</div>`;
-        return;
-      }
-
-      container.innerHTML = '';
-      agendamentos.forEach(item => {
-        const partesData = item.dataVisita.split('-'); 
-        const dataFormatada = partesData.length === 3 ? `${partesData[2]}/${partesData[1]}/${partesData[0]}` : item.dataVisita;
-        const concluido = item.status === 'CONCLUIDO';
-        const liderRede = lideresPorRede[item.rede ? item.rede.trim() : ''] || 'Líder não definido';
-
-        const div = document.createElement('div');
-        div.className = 'agenda-item';
-        div.innerHTML = `
-          <div class="agenda-conteudo-esq">
-            <div class="data-badge">
-              <small>${partesData[1] ? nomeMes(partesData[1]) : ''}</small>
-              <span>${partesData[2] || ''}</span>
-            </div>
-            <div class="agenda-info">
-              <span class="rede-nome">🏠 ${item.rede}</span>
-              <span class="lider-nome">👤 Líder: ${liderRede}</span>
-              <small>🕒 ${dataFormatada} às ${item.horario || '19:30'} ${isCoordenador ? ' | 👤 Sup: ' + item.supervisor : ''}</small>
-            </div>
-          </div>
-          <div class="acoes-agenda">
-            ${concluido 
-              ? `<span class="badge-concluido">✅ Concluído (${item.notaFinal || '-'})</span>` 
-              : `<button class="btn-relatorio" onclick="abrirModalRelatorio('${item.id}', '${item.rede}', '${item.dataVisita}')">📝 Preencher</button>`
-            }
-            <button class="btn-delete" onclick="excluirAgendamento('${item.id}')">Excluir</button>
-          </div>
-        `;
-        container.appendChild(div);
-      });
+      renderizarCronograma();
     } catch (err) {
       console.error(err);
-      container.innerHTML = `<div style="color: var(--danger); text-align: center; padding: 20px;">Erro ao carregar agenda.</div>`;
+      container.innerHTML = `<div class="loading-box" style="color: var(--danger);">Erro ao carregar agenda.</div>`;
     }
   }
 
+  function renderizarCronograma() {
+    const container = document.getElementById('listaCronograma');
+    const contador = document.getElementById('contadorVisitas');
+    const isCoordenador = !!sessionStorage.getItem('topo_coord_logado');
+
+    const lista = filtroDataAtivo
+      ? agendamentosCache.filter(item => item.dataVisita === filtroDataAtivo)
+      : agendamentosCache;
+
+    contador.innerText = `${lista.length} ${lista.length === 1 ? 'visita' : 'visitas'}`;
+
+    if (lista.length === 0) {
+      container.innerHTML = `<div class="loading-box">${filtroDataAtivo ? 'Nenhuma visita agendada para este dia.' : 'Nenhuma visita agendada.'}</div>`;
+      return;
+    }
+
+    container.innerHTML = '';
+    lista.forEach(item => {
+      const partesData = (item.dataVisita || '').split('-');
+      const dataFormatada = formatarDataBr(item.dataVisita);
+      const concluido = item.status === 'CONCLUIDO';
+      const liderRede = lideresPorRedeCache[(item.rede || '').trim()] || 'Líder não definido';
+
+      const div = document.createElement('div');
+      div.className = `agenda-item ${concluido ? 'concluido' : ''}`;
+
+      const esq = document.createElement('div');
+      esq.className = 'agenda-conteudo-esq';
+      esq.innerHTML = `
+        <div class="data-badge">
+          <small>${partesData[1] ? nomeMes(partesData[1]) : ''}</small>
+          <span>${partesData[2] || ''}</span>
+        </div>
+        <div class="agenda-info">
+          <span class="rede-nome">${escapeHtml(item.rede || '')}</span>
+          <span class="lider-nome">Líder: ${escapeHtml(liderRede)}</span>
+          <small>${escapeHtml(dataFormatada)} às ${escapeHtml(item.horario || '19:30')}${isCoordenador ? ' • Sup: ' + escapeHtml(item.supervisor || '') : ''}</small>
+        </div>
+      `;
+
+      const acoes = document.createElement('div');
+      acoes.className = 'acoes-agenda';
+
+      if (concluido) {
+        const badge = document.createElement('span');
+        badge.className = 'badge-concluido';
+        badge.textContent = `Concluído (${item.notaFinal ?? '-'})`;
+        acoes.appendChild(badge);
+      } else {
+        const btnRel = document.createElement('button');
+        btnRel.type = 'button';
+        btnRel.className = 'btn-relatorio';
+        btnRel.textContent = 'Preencher';
+        btnRel.onclick = () => abrirModalRelatorio(item.id, item.rede || '', item.dataVisita || '');
+        acoes.appendChild(btnRel);
+      }
+
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.className = 'btn-delete';
+      btnDel.textContent = 'Excluir';
+      btnDel.onclick = () => excluirAgendamento(item.id);
+      acoes.appendChild(btnDel);
+
+      div.appendChild(esq);
+      div.appendChild(acoes);
+      container.appendChild(div);
+    });
+  }
+
+  function escapeHtml(txt) {
+    return String(txt)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function nomeMes(mesStr) {
-    const meses = { '01': 'JAN', '02': 'FEV', '03': 'MAR', '04': 'ABR', '05': 'MAI', '06': 'JUN', '07': 'JUL', '08': 'AGO', '09': 'SET', '10': 'OUT', '11': 'NOV', '12': 'DEZ' };
+    const meses = {
+      '01': 'JAN', '02': 'FEV', '03': 'MAR', '04': 'ABR',
+      '05': 'MAI', '06': 'JUN', '07': 'JUL', '08': 'AGO',
+      '09': 'SET', '10': 'OUT', '11': 'NOV', '12': 'DEZ'
+    };
     return meses[mesStr] || '';
   }
 
@@ -422,14 +1061,13 @@
     document.getElementById('modalAgendaId').value = agendaId;
     document.getElementById('modalRedeNome').value = rede;
     document.getElementById('modalDataVisita').value = data;
-    document.getElementById('tituloModalVisita').innerText = `📋 Relatório: ${rede}`;
-    
+    document.getElementById('tituloModalVisita').innerText = `Relatório: ${rede}`;
+
     notasCriterios = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
     for (let i = 1; i <= 6; i++) {
-      document.getElementById(`badge_${i}`).innerText = `0/5`;
+      document.getElementById(`badge_${i}`).innerText = '0/5';
       document.getElementById(`comentario_${i}`).value = '';
-      const estrelas = document.querySelectorAll(`#estrelas_${i} .estrela`);
-      estrelas.forEach(e => e.classList.remove('selecionada'));
+      document.querySelectorAll(`#estrelas_${i} .estrela`).forEach(e => e.classList.remove('selecionada'));
     }
     document.getElementById('inputObsGerais').value = '';
     calcularNotaFinalPonderada();
@@ -444,8 +1082,7 @@
   function atribuirEstrela(criterio, nota) {
     notasCriterios[criterio] = nota;
     document.getElementById(`badge_${criterio}`).innerText = `${nota}/5`;
-    const estrelas = document.querySelectorAll(`#estrelas_${criterio} .estrela`);
-    estrelas.forEach((est, idx) => {
+    document.querySelectorAll(`#estrelas_${criterio} .estrela`).forEach((est, idx) => {
       if (idx < nota) est.classList.add('selecionada');
       else est.classList.remove('selecionada');
     });
@@ -466,14 +1103,15 @@
     if (preenchidos === 0) {
       displayNota.innerHTML = `-.- <span style="font-size: 0.9rem; color: var(--text-muted);">/ 5.0</span>`;
       displayStatus.innerText = "Preencha os critérios abaixo";
+      displayStatus.style.color = "var(--text-muted)";
       return;
     }
     const notaFinal = somaPonderada / somaPesos;
     displayNota.innerHTML = `${notaFinal.toFixed(1)} <span style="font-size: 0.9rem; color: var(--text-muted);">/ 5.0</span>`;
-    if (notaFinal >= 4.5) { displayStatus.innerText = "🌟 Excelente / Referência"; displayStatus.style.color = "var(--success)"; }
-    else if (notaFinal >= 3.5) { displayStatus.innerText = "✅ Saudável e Estável"; displayStatus.style.color = "#388BFD"; }
-    else if (notaFinal >= 2.5) { displayStatus.innerText = "⚠️ Em Desenvolvimento (Requer Atenção)"; displayStatus.style.color = "var(--warning)"; }
-    else { displayStatus.innerText = "⛔ Crítica (Necessita Intervenção)"; displayStatus.style.color = "var(--danger)"; }
+    if (notaFinal >= 4.5) { displayStatus.innerText = "Excelente / Referência"; displayStatus.style.color = "var(--success)"; }
+    else if (notaFinal >= 3.5) { displayStatus.innerText = "Saudável e Estável"; displayStatus.style.color = "var(--info)"; }
+    else if (notaFinal >= 2.5) { displayStatus.innerText = "Em Desenvolvimento (Requer Atenção)"; displayStatus.style.color = "var(--warning)"; }
+    else { displayStatus.innerText = "Crítica (Necessita Intervenção)"; displayStatus.style.color = "var(--danger)"; }
   }
 
   async function salvarRelatorioVisita() {
@@ -513,13 +1151,13 @@
 
     try {
       await db.collection('visitas_supervisao').add(dadosVisita);
-      await db.collection('agenda_visitas').doc(agendaId).update({ 
-        status: 'CONCLUIDO', 
-        notaFinal: notaFinalCalculada 
+      await db.collection('agenda_visitas').doc(agendaId).update({
+        status: 'CONCLUIDO',
+        notaFinal: notaFinalCalculada
       });
 
       fecharModalRelatorio();
-      alert("✅ Relatório de visita preenchido e vinculado com sucesso!");
+      alert("Relatório de visita preenchido e vinculado com sucesso.");
       await carregarCronograma();
     } catch (err) {
       console.error(err);
