@@ -1,89 +1,1171 @@
-async function excluirSupervisao(supNome, btnEl = null) {
-  if (!supNome) return;
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Macro do Coordenador - Ministério</title>
+  <style>
+    :root {
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --success: #2F7D3E;
+      --warning: #A67C00;
+      --danger: #B83A35;
+      --info: #3A6B5C;
+    }
 
-  if (btnEl) {
-    btnEl.disabled = true;
-    btnEl.textContent = 'Verificando...';
-  }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-  try {
-    const snapRedes = await db.collection('perfis_redes')
-      .where('ministerio', '==', ministerioAtivo)
-      .where('supervisao', '==', supNome)
-      .get();
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
 
-    const redesVinculadas = [];
-    snapRedes.forEach(doc => {
-      const d = doc.data() || {};
-      if (d.tipoRegistro !== 'supervisao_meta' && doc.id !== supNome) {
-        redesVinculadas.push(d.rede || doc.id);
+    .page-shell {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Topo editorial */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-voltar {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .btn-voltar:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px 4px 6px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .logo-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    /* Cabeçalho */
+    .hero-header {
+      padding: 2px 2px 0;
+    }
+
+    .badge-topo {
+      display: inline-block;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero-header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    /* Métricas Responsivas (todos os 11 indicadores) */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .metric-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .metric-card h4 {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .metric-card .value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .section-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* Tabelas */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    th {
+      background: var(--sage-soft);
+      color: var(--text);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .tag-green {
+      background: rgba(47, 125, 62, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(47, 125, 62, 0.28);
+    }
+
+    .tag-yellow {
+      background: rgba(166, 124, 0, 0.12);
+      color: var(--warning);
+      border: 1px solid rgba(166, 124, 0, 0.28);
+    }
+
+    .tag-blue {
+      background: rgba(58, 107, 92, 0.12);
+      color: var(--info);
+      border: 1px solid rgba(58, 107, 92, 0.28);
+    }
+
+    /* Árvore de Supervisão inline */
+    .tree-toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .tree-count-pill {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .supervisao-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .supervisao-header {
+      padding: 12px 14px;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: 0.15s;
+    }
+
+    .supervisao-header:hover {
+      background: var(--input-bg);
+    }
+
+    .sup-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .sup-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .sup-meta {
+      min-width: 0;
+    }
+
+    .sup-meta strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sup-meta small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .sup-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .btn-detalhes-sup {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-detalhes-sup:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-excluir-sup {
+      background: var(--card-bg);
+      color: var(--danger);
+      border: 1px solid rgba(184, 58, 53, 0.35);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-excluir-sup:hover:not(:disabled) {
+      background: rgba(184, 58, 53, 0.1);
+      border-color: var(--danger);
+    }
+
+    .btn-excluir-sup:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .seta-sanfona {
+      transition: transform 0.25s;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 4px;
+    }
+
+    .supervisao-card.ativo .seta-sanfona {
+      transform: rotate(180deg);
+    }
+
+    .redes-list {
+      padding: 0 14px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+      background: var(--input-bg);
+      border-top: 0 solid var(--card-border);
+    }
+
+    .supervisao-card.ativo .redes-list {
+      max-height: 1200px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--card-border);
+      overflow-y: auto;
+    }
+
+    .rede-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border: 1px solid var(--card-border);
+      border-left: 3px solid rgba(91, 100, 24, 0.45);
+      font-size: 0.85rem;
+      background: var(--card-bg);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .rede-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .btn-transferir-mini {
+      background: var(--input-bg);
+      color: var(--info);
+      border: 1px solid rgba(58, 107, 92, 0.32);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-transferir-mini:hover {
+      background: var(--info);
+      color: #FFFFFF;
+    }
+
+    /* Modal de Transferência */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(36, 41, 18, 0.50);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 22px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .modal-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .modal-select {
+      width: 100%;
+      padding: 11px 12px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 18px;
+    }
+
+    .btn-modal-cancel {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-modal-confirm:hover {
+      background: var(--primary-hover);
+    }
+
+    .loading-box {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+    }
+
+    @media (max-width: 650px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
       }
-    });
 
-    const snapMembrosSup = await db.collection('membros')
-      .where('ministerio', '==', ministerioAtivo)
-      .where('supervisao', '==', supNome)
-      .get();
-
-    snapMembrosSup.forEach(doc => {
-      const d = doc.data() || {};
-      if (d.status !== 'INATIVO' && d.rede && d.rede !== 'Supervisão Geral') {
-        redesVinculadas.push(d.rede);
+      .hero-header h1 {
+        font-size: 1.45rem;
       }
-    });
 
-    const redesUnicas = [...new Set(redesVinculadas)];
+      .sup-actions {
+        gap: 4px;
+      }
 
-    if (redesUnicas.length > 0) {
-      alert(
-        `Não é possível excluir a supervisão "${supNome}" porque ela ainda possui ${redesUnicas.length} rede(s) vinculada(s):\n• ${redesUnicas.join('\n• ')}\n\nTransfira ou exclua as redes antes de excluir a supervisão.`
-      );
+      .btn-detalhes-sup,
+      .btn-excluir-sup {
+        padding: 5px 9px;
+        font-size: 0.7rem;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="tema-redes.css?v=2">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<main class="page-shell">
+  <header class="top-bar">
+    <a href="coordenador_menu.html" class="btn-voltar">← Voltar ao Menu</a>
+    <div class="brand-pill">
+      <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+      <span id="labelCoordenadorLogado"></span>
+    </div>
+  </header>
+
+  <section class="hero-header">
+    <span class="badge-topo" id="badgeMinisterioMacro">PAINEL MACRO • COORDENAÇÃO</span>
+    <h1>Raio-X do Ministério</h1>
+  </section>
+
+  <div id="painelMacroCoord" style="display: none;">
+    <!-- 11 MÉTRICAS DO MINISTÉRIO -->
+    <section class="metrics-grid">
+      <div class="metric-card"><h4>Total de Redes</h4><div class="value" id="mTotalRedes">0</div></div>
+      <div class="metric-card" id="cardRedesMF" style="display: none;"><h4>Redes (Homens / Mulheres)</h4><div class="value" id="mRedesMF" style="font-size: 1.05rem;">0 / 0</div></div>
+      <div class="metric-card" id="cardMembrosMF" style="display: none;"><h4>Membros (Homens / Mulheres)</h4><div class="value" id="mMembrosMF" style="font-size: 1.05rem;">0 / 0</div></div>
+      <div class="metric-card"><h4>Total Membros</h4><div class="value" id="mTotalMembros">0</div></div>
+      <div class="metric-card"><h4>Total Base (c/ Líder/Sup)</h4><div class="value" id="mTotalBase" style="color: var(--info);">0</div></div>
+      <div class="metric-card"><h4>Batizados</h4><div class="value" id="mBatizados" style="color: var(--success);">0</div></div>
+      <div class="metric-card"><h4>Não Batizados</h4><div class="value" id="mNaoBatizados" style="color: var(--warning);">0</div></div>
+      <div class="metric-card"><h4>Batizados (Não Base)</h4><div class="value" id="mBatizadosNaoBase" style="color: var(--info);">0</div></div>
+      <div class="metric-card"><h4>Redes Oficiais</h4><div class="value" id="mRedesOficiais" style="color: var(--success);">0</div></div>
+      <div class="metric-card"><h4>Redes Informais</h4><div class="value" id="mRedesInformais" style="color: var(--warning);">0</div></div>
+      <div class="metric-card"><h4>Total Supervisores</h4><div class="value" id="mTotalSupervisores">0</div></div>
+    </section>
+
+    <!-- RAIO-X DOS SUPERVISORES -->
+    <section>
+      <div class="section-row">
+        <div class="section-title">Raio-X dos Supervisores</div>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Supervisão</th>
+              <th>Total Redes</th>
+              <th>Membros</th>
+              <th>Base (c/ Líder)</th>
+              <th>Batizados</th>
+              <th>Não Batizados</th>
+              <th>Batiz. (Não Base)</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaSupervisoresBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ÁRVORE DE SUPERVISÃO (EXPLORAÇÃO INLINE) -->
+    <section>
+      <div class="section-row">
+        <div class="section-title">Árvore de Supervisão do Ministério</div>
+        <span class="tree-count-pill" id="pillTotalArvore">0 Supervisores</span>
+      </div>
+
+      <div class="tree-toolbar">
+        <input
+          type="search"
+          id="inputBuscaArvore"
+          class="search-input"
+          placeholder="Buscar supervisão pelo nome..."
+          oninput="renderizarArvoreSupervisao()"
+        >
+      </div>
+
+      <div id="treeContainerSupervisores"></div>
+    </section>
+  </div>
+
+  <div id="loading" class="loading-box">Carregando dados consolidados do Ministério...</div>
+</main>
+
+<!-- MODAL DE TRANSFERÊNCIA DE REDE -->
+<div id="modalTransferencia" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-title">Transferir Rede</div>
+    <div class="modal-desc" id="modalDescRede">Selecione a nova supervisão para a rede.</div>
+    <div>
+      <label for="selectNovaSupervisao" style="display: block; font-weight: 600; font-size: 0.72rem; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase;">Nova Supervisão</label>
+      <select id="selectNovaSupervisao" class="modal-select"></select>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-modal-cancel" onclick="fecharModalTransferencia()">Cancelar</button>
+      <button type="button" class="btn-modal-confirm" onclick="executarTransferencia()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB7FJXs9wiRFYIs2ugZoWrw7jTXPR5weGk",
+    authDomain: "app-redes-iftejipio.firebaseapp.com",
+    projectId: "app-redes-iftejipio",
+    storageBucket: "app-redes-iftejipio.firebasestorage.app",
+    messagingSenderId: "954529090793",
+    appId: "1:954529090793:web:6702d102b6e5b178b6b478",
+    measurementId: "G-2MJ96WMYQ5"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  db.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
+    if (err.code == 'failed-precondition') {
+      console.log("Múltiplas abas abertas, persistência falhou.");
+    } else if (err.code == 'unimplemented') {
+      console.log("Navegador não suporta persistência.");
+    }
+  });
+
+  let ministerioAtivo = 'TOPO';
+  let nomeCoord = '';
+  let membrosMinisterio = [];
+  let perfisRedesMinisterio = [];
+  let supervisoresSexoMap = {};
+  let listaSupervisoresGlobal = [];
+  let supervisoesExpandidas = new Set();
+  let redeParaTransferir = '';
+  let supervisaoAtualRede = '';
+
+  const categoriasBase = ['Base da Rede', 'Líder', 'Supervisor', 'Coordenador'];
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    const logado = sessionStorage.getItem('topo_coord_logado');
+    if (!logado) {
+      alert("Sessão expirada. Faça login novamente.");
+      window.location.href = "index.html";
       return;
     }
 
-    const confirmou = confirm(
-      `Tem certeza que deseja excluir a supervisão "${supNome}"?\nEsta ação não pode ser desfeita.`
-    );
-    if (!confirmou) return;
+    ministerioAtivo = sessionStorage.getItem('topo_ministerio') || 'TOPO';
+    nomeCoord = sessionStorage.getItem('topo_coord_nome') || 'Coordenador(a)';
 
-    if (btnEl) btnEl.textContent = 'Excluindo...';
+    document.getElementById('badgeMinisterioMacro').innerText = `PAINEL MACRO • MINISTÉRIO ${ministerioAtivo}`;
+    document.getElementById('labelCoordenadorLogado').innerText = `${nomeCoord} • ${ministerioAtivo}`;
 
-    const batch = db.batch();
-
-    // 1. Remove metadados/registros da supervisão em perfis_redes
-    snapRedes.forEach(doc => batch.delete(doc.ref));
-
-    // 2. Remove doc em supervisoes, se existir
-    const docSupRef = db.collection('supervisoes').doc(supNome);
-    const docSupSnap = await docSupRef.get();
-    if (docSupSnap.exists) batch.delete(docSupRef);
-
-    // 3. Inativa o cadastro do supervisor em membros para sair da lista
-    const snapCadastroSup = await db.collection('membros')
-      .where('ministerio', '==', ministerioAtivo)
-      .where('categoria', '==', 'Supervisor')
-      .where('nome', '==', supNome)
-      .get();
-
-    snapCadastroSup.forEach(doc => {
-      batch.update(doc.ref, {
-        status: 'INATIVO',
-        inativadoEm: new Date().toISOString()
-      });
-    });
-
-    await batch.commit();
-
-    supervisoesExpandidas.delete(supNome);
-    alert(`Supervisão "${supNome}" excluída com sucesso.`);
     await carregarDadosConsolidados();
-  } catch (err) {
-    console.error("Erro ao excluir supervisão:", err);
-    alert("Erro ao excluir a supervisão. Verifique o console.");
-  } finally {
-    if (btnEl) {
-      btnEl.disabled = false;
-      btnEl.textContent = 'Excluir';
+  });
+
+  function escapeHtml(txt) {
+    return String(txt ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function normalizarTexto(txt) {
+    return String(txt ?? '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function iniciaisNome(nome) {
+    const partes = (nome || '').trim().split(/\s+/).filter(Boolean);
+    if (partes.length === 0) return 'S';
+    if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase();
+    return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+  }
+
+  async function carregarDadosConsolidados() {
+    try {
+      const snapMembros = await db.collection('membros')
+        .where('ministerio', '==', ministerioAtivo)
+        .get({ source: 'server' }).catch(() =>
+          db.collection('membros').where('ministerio', '==', ministerioAtivo).get()
+        );
+
+      membrosMinisterio = [];
+      snapMembros.forEach(doc => {
+        const d = doc.data();
+        if (d.status !== 'INATIVO') membrosMinisterio.push({ id: doc.id, ...d });
+      });
+
+      const snapPerfis = await db.collection('perfis_redes')
+        .where('ministerio', '==', ministerioAtivo)
+        .get({ source: 'server' }).catch(() =>
+          db.collection('perfis_redes').where('ministerio', '==', ministerioAtivo).get()
+        );
+
+      perfisRedesMinisterio = [];
+      snapPerfis.forEach(doc => {
+        perfisRedesMinisterio.push({ nome: doc.id, ...doc.data() });
+      });
+
+      supervisoresSexoMap = {};
+      membrosMinisterio.forEach(m => {
+        if (normalizarTexto(m.categoria) === 'supervisor' && m.nome && m.sexo) {
+          supervisoresSexoMap[m.nome.trim()] = m.sexo.trim();
+        }
+      });
+
+      renderizarPainelCoordenador();
+    } catch (err) {
+      alert("Erro ao carregar dados do ministério. Verifique o console.");
+      console.error(err);
+    } finally {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('painelMacroCoord').style.display = 'block';
     }
   }
-}
+
+  function renderizarPainelCoordenador() {
+    const totalRedes = perfisRedesMinisterio.length;
+    const redesOficiais = perfisRedesMinisterio.filter(r => r.status !== 'informal').length;
+    const redesInformais = perfisRedesMinisterio.filter(r => r.status === 'informal').length;
+
+    if (ministerioAtivo === 'TOPO') {
+      let redesHomens = 0, redesMulheres = 0;
+      perfisRedesMinisterio.forEach(r => {
+        const supSexo = (supervisoresSexoMap[r.supervisao] || '').toLowerCase();
+        if (supSexo === 'masculino') redesHomens++;
+        else if (supSexo === 'feminino') redesMulheres++;
+      });
+      document.getElementById('cardRedesMF').style.display = 'block';
+      document.getElementById('mRedesMF').innerText = `${redesHomens} / ${redesMulheres}`;
+
+      let membrosHomens = 0, membrosMulheres = 0;
+      membrosMinisterio.forEach(m => {
+        let sup = m.supervisao;
+        if (!sup && m.rede) {
+          const rObj = perfisRedesMinisterio.find(r => r.nome === m.rede);
+          if (rObj) sup = rObj.supervisao;
+        }
+        const supSexo = (supervisoresSexoMap[sup] || '').toLowerCase();
+        if (supSexo === 'masculino') membrosHomens++;
+        else if (supSexo === 'feminino') membrosMulheres++;
+      });
+      document.getElementById('cardMembrosMF').style.display = 'block';
+      document.getElementById('mMembrosMF').innerText = `${membrosHomens} / ${membrosMulheres}`;
+    }
+
+    const totalMembros = membrosMinisterio.length;
+    const totalBase = membrosMinisterio.filter(m => categoriasBase.includes(m.categoria)).length;
+    const batizados = membrosMinisterio.filter(m => m.batizado === 'Sim').length;
+    const naoBatizados = membrosMinisterio.filter(m => m.batizado !== 'Sim').length;
+    const batizadosNaoBase = membrosMinisterio.filter(m => m.batizado === 'Sim' && !categoriasBase.includes(m.categoria)).length;
+
+    const supervisoresSet = new Set();
+    membrosMinisterio.forEach(m => {
+      if (normalizarTexto(m.categoria) === 'supervisor' && m.nome) supervisoresSet.add(m.nome.trim());
+    });
+    perfisRedesMinisterio.forEach(r => {
+      if (r.supervisao) supervisoresSet.add(r.supervisao.trim());
+    });
+
+    listaSupervisoresGlobal = Array.from(supervisoresSet).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+    document.getElementById('mTotalRedes').innerText = totalRedes;
+    document.getElementById('mTotalMembros').innerText = totalMembros;
+    document.getElementById('mTotalBase').innerText = totalBase;
+    document.getElementById('mBatizados').innerText = batizados;
+    document.getElementById('mNaoBatizados').innerText = naoBatizados;
+    document.getElementById('mBatizadosNaoBase').innerText = batizadosNaoBase;
+    document.getElementById('mRedesOficiais').innerText = redesOficiais;
+    document.getElementById('mRedesInformais').innerText = redesInformais;
+    document.getElementById('mTotalSupervisores').innerText = listaSupervisoresGlobal.length;
+    document.getElementById('pillTotalArvore').innerText = `${listaSupervisoresGlobal.length} Supervisores`;
+
+    const tabelaSup = document.getElementById('tabelaSupervisoresBody');
+    tabelaSup.innerHTML = '';
+
+    if (listaSupervisoresGlobal.length === 0) {
+      tabelaSup.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Nenhum supervisor encontrado.</td></tr>`;
+    } else {
+      listaSupervisoresGlobal.forEach(supNome => {
+        const redesSup = perfisRedesMinisterio.filter(r => r.supervisao === supNome).map(r => r.nome);
+        const membrosSup = membrosMinisterio.filter(m => m.supervisao === supNome || redesSup.includes(m.rede));
+
+        const tRedes = redesSup.length;
+        const tMembros = membrosSup.length;
+        const tBase = membrosSup.filter(m => categoriasBase.includes(m.categoria)).length;
+        const tBatizados = membrosSup.filter(m => m.batizado === 'Sim').length;
+        const tNaoBatizados = membrosSup.filter(m => m.batizado !== 'Sim').length;
+        const tBatizadosNaoBase = membrosSup.filter(m => m.batizado === 'Sim' && !categoriasBase.includes(m.categoria)).length;
+
+        tabelaSup.innerHTML += `
+          <tr>
+            <td><strong>${escapeHtml(supNome)}</strong></td>
+            <td>${tRedes}</td>
+            <td>${tMembros}</td>
+            <td>${tBase}</td>
+            <td><span class="tag tag-green">${tBatizados}</span></td>
+            <td><span class="tag tag-yellow">${tNaoBatizados}</span></td>
+            <td><span class="tag tag-blue">${tBatizadosNaoBase}</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    renderizarArvoreSupervisao();
+  }
+
+  function renderizarArvoreSupervisao() {
+    const treeContainer = document.getElementById('treeContainerSupervisores');
+    const termo = normalizarTexto(document.getElementById('inputBuscaArvore')?.value || '');
+
+    const filtrados = listaSupervisoresGlobal.filter(supNome => {
+      if (!termo) return true;
+      return normalizarTexto(supNome).includes(termo);
+    });
+
+    treeContainer.innerHTML = '';
+
+    if (filtrados.length === 0) {
+      treeContainer.innerHTML = `<div class="loading-box">Nenhuma supervisão encontrada para este filtro.</div>`;
+      return;
+    }
+
+    filtrados.forEach(supNome => {
+      const redesSup = perfisRedesMinisterio
+        .filter(r => r.supervisao === supNome)
+        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+      const membrosSup = membrosMinisterio.filter(
+        m => m.supervisao === supNome || redesSup.some(r => r.nome === m.rede)
+      );
+
+      const estaAberta = supervisoesExpandidas.has(supNome);
+
+      const card = document.createElement('div');
+      card.className = `supervisao-card ${estaAberta ? 'ativo' : ''}`;
+
+      const header = document.createElement('div');
+      header.className = 'supervisao-header';
+      header.onclick = () => alternarSupervisao(supNome);
+
+      const left = document.createElement('div');
+      left.className = 'sup-left';
+      left.innerHTML = `
+        <div class="sup-avatar">${escapeHtml(iniciaisNome(supNome))}</div>
+        <div class="sup-meta">
+          <strong>${escapeHtml(supNome)}</strong>
+          <small>${redesSup.length} ${redesSup.length === 1 ? 'rede' : 'redes'} • ${membrosSup.length} ${membrosSup.length === 1 ? 'membro' : 'membros'}</small>
+        </div>
+      `;
+
+      const actions = document.createElement('div');
+      actions.className = 'sup-actions';
+      actions.onclick = e => e.stopPropagation();
+
+      const linkDet = document.createElement('a');
+      linkDet.href = `supervisor_macro.html?supervisor=${encodeURIComponent(supNome)}`;
+      linkDet.className = 'btn-detalhes-sup';
+      linkDet.textContent = 'Mais detalhes →';
+
+      const btnExcluir = document.createElement('button');
+      btnExcluir.type = 'button';
+      btnExcluir.className = 'btn-excluir-sup';
+      btnExcluir.textContent = 'Excluir';
+      btnExcluir.onclick = () => excluirSupervisao(supNome, btnExcluir);
+
+      const seta = document.createElement('span');
+      seta.className = 'seta-sanfona';
+      seta.textContent = '▼';
+      seta.onclick = () => alternarSupervisao(supNome);
+
+      actions.appendChild(linkDet);
+      actions.appendChild(btnExcluir);
+      actions.appendChild(seta);
+
+      header.appendChild(left);
+      header.appendChild(actions);
+
+      const listaRedes = document.createElement('div');
+      listaRedes.className = 'redes-list';
+
+      if (redesSup.length === 0) {
+        listaRedes.innerHTML = `<div style="color:var(--text-muted); padding:4px 0; font-size:0.82rem;">Nenhuma rede vinculada a esta supervisão.</div>`;
+      } else {
+        redesSup.forEach(r => {
+          const membrosRede = membrosMinisterio.filter(m => m.rede === r.nome);
+          const liderObj = membrosRede.find(m => m.categoria && m.categoria.trim() === 'Líder');
+          const nomeLider = liderObj ? liderObj.nome : (r.lider && r.lider !== 'A definir' ? r.lider : 'A definir');
+
+          const item = document.createElement('div');
+          item.className = 'rede-item';
+
+          const info = document.createElement('div');
+          info.style.minWidth = '0';
+          info.style.flex = '1';
+          info.innerHTML = `
+            <strong style="display:block; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(r.nome)}</strong>
+            <small style="color:var(--text-muted); font-size:0.75rem;">Líder: <span style="color:var(--success); font-weight:600;">${escapeHtml(nomeLider)}</span> • ${membrosRede.length} membros</small>
+          `;
+
+          const btnTransf = document.createElement('button');
+          btnTransf.type = 'button';
+          btnTransf.className = 'btn-transferir-mini';
+          btnTransf.textContent = 'Transf.';
+          btnTransf.onclick = () => abrirModalTransferencia(r.nome, supNome);
+
+          item.appendChild(info);
+          item.appendChild(btnTransf);
+          listaRedes.appendChild(item);
+        });
+      }
+
+      card.appendChild(header);
+      card.appendChild(listaRedes);
+      treeContainer.appendChild(card);
+    });
+  }
+
+  async function excluirSupervisao(supNome, btnEl = null) {
+    if (!supNome) return;
+    const alvoNorm = normalizarTexto(supNome);
+
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = 'Verificando...';
+    }
+
+    try {
+      const snapRedes = await db.collection('perfis_redes')
+        .where('ministerio', '==', ministerioAtivo)
+        .get();
+
+      const redesDaSup = [];
+      const redesVinculadas = [];
+
+      snapRedes.forEach(doc => {
+        const d = doc.data() || {};
+        if (normalizarTexto(d.supervisao) === alvoNorm) {
+          redesDaSup.push(doc);
+          if (d.tipoRegistro !== 'supervisao_meta' && doc.id !== supNome) {
+            redesVinculadas.push(d.rede || doc.id);
+          }
+        }
+      });
+
+      const snapMembrosMin = await db.collection('membros')
+        .where('ministerio', '==', ministerioAtivo)
+        .get();
+
+      const cadastrosSupParaInativar = [];
+
+      snapMembrosMin.forEach(doc => {
+        const d = doc.data() || {};
+        if (d.status === 'INATIVO') return;
+
+        const supMembro = normalizarTexto(d.supervisao);
+        const nomeMembro = normalizarTexto(d.nome);
+        const catMembro = normalizarTexto(d.categoria);
+
+        if (supMembro === alvoNorm && d.rede && d.rede !== 'Supervisão Geral') {
+          redesVinculadas.push(d.rede);
+        }
+
+        if (catMembro === 'supervisor' && (nomeMembro === alvoNorm || supMembro === alvoNorm)) {
+          cadastrosSupParaInativar.push(doc);
+        }
+      });
+
+      const redesUnicas = [...new Set(redesVinculadas)];
+
+      if (redesUnicas.length > 0) {
+        alert(
+          `Não é possível excluir a supervisão "${supNome}" porque ela ainda possui ${redesUnicas.length} rede(s) vinculada(s):\n• ${redesUnicas.join('\n• ')}\n\nTransfira ou exclua as redes antes de excluir a supervisão.`
+        );
+        return;
+      }
+
+      const confirmou = confirm(
+        `Tem certeza que deseja excluir a supervisão "${supNome}"?\nEsta ação não pode ser desfeita.`
+      );
+      if (!confirmou) return;
+
+      if (btnEl) btnEl.textContent = 'Excluindo...';
+
+      const batch = db.batch();
+
+      redesDaSup.forEach(doc => batch.delete(doc.ref));
+
+      const docSupRef = db.collection('supervisoes').doc(supNome);
+      const docSupSnap = await docSupRef.get();
+      if (docSupSnap.exists) batch.delete(docSupRef);
+
+      cadastrosSupParaInativar.forEach(doc => {
+        batch.update(doc.ref, {
+          status: 'INATIVO',
+          inativadoEm: new Date().toISOString()
+        });
+      });
+
+      await batch.commit();
+
+      membrosMinisterio = membrosMinisterio.filter(
+        m => !cadastrosSupParaInativar.some(doc => doc.id === m.id)
+      );
+      perfisRedesMinisterio = perfisRedesMinisterio.filter(
+        r => !redesDaSup.some(doc => doc.id === r.nome)
+      );
+      supervisoesExpandidas.delete(supNome);
+
+      alert(
+        `Supervisão "${supNome}" excluída com sucesso (${cadastrosSupParaInativar.length} cadastro(s) inativado(s)).`
+      );
+      await carregarDadosConsolidados();
+    } catch (err) {
+      console.error("Erro ao excluir supervisão:", err);
+      alert("Erro ao excluir a supervisão. Verifique o console.");
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = 'Excluir';
+      }
+    }
+  }
+
+  function alternarSupervisao(supNome) {
+    if (supervisoesExpandidas.has(supNome)) {
+      supervisoesExpandidas.delete(supNome);
+    } else {
+      supervisoesExpandidas.add(supNome);
+    }
+    renderizarArvoreSupervisao();
+  }
+
+  function abrirModalTransferencia(nomeRede, supervisaoAtual) {
+    redeParaTransferir = nomeRede;
+    supervisaoAtualRede = supervisaoAtual;
+
+    document.getElementById('modalDescRede').innerHTML =
+      `Selecione a nova supervisão para a rede <strong>${escapeHtml(nomeRede)}</strong> (Atual: ${escapeHtml(supervisaoAtual)}):`;
+
+    const selectEl = document.getElementById('selectNovaSupervisao');
+    selectEl.innerHTML = '';
+
+    const listaDisponivel = listaSupervisoresGlobal.filter(s => s !== supervisaoAtual);
+    if (listaDisponivel.length === 0) {
+      alert("Não há outras supervisões cadastradas para realizar a transferência.");
+      return;
+    }
+
+    listaDisponivel.forEach(sup => {
+      const opt = document.createElement('option');
+      opt.value = sup;
+      opt.textContent = sup;
+      selectEl.appendChild(opt);
+    });
+
+    document.getElementById('modalTransferencia').style.display = 'flex';
+  }
+
+  function fecharModalTransferencia() {
+    document.getElementById('modalTransferencia').style.display = 'none';
+  }
+
+  async function executarTransferencia() {
+    const novaSupervisao = document.getElementById('selectNovaSupervisao').value;
+    if (!novaSupervisao) {
+      alert("Selecione uma supervisão.");
+      return;
+    }
+
+    if (!confirm(`Deseja realmente transferir a rede "${redeParaTransferir}" para a supervisão de "${novaSupervisao}"?`)) return;
+
+    fecharModalTransferencia();
+    document.getElementById('loading').style.display = 'block';
+
+    try {
+      await db.collection('perfis_redes').doc(redeParaTransferir).update({
+        supervisao: novaSupervisao,
+        ministerio: ministerioAtivo
+      });
+
+      const batch = db.batch();
+      const snapMembrosRede = await db.collection('membros').where('rede', '==', redeParaTransferir).get();
+
+      snapMembrosRede.forEach(docMembro => {
+        batch.update(docMembro.ref, {
+          supervisao: novaSupervisao,
+          ministerio: ministerioAtivo
+        });
+      });
+
+      await batch.commit();
+
+      alert(`Rede "${redeParaTransferir}" transferida com sucesso para "${novaSupervisao}".`);
+      await carregarDadosConsolidados();
+    } catch (err) {
+      console.error("Erro ao transferir rede:", err);
+      alert("Erro ao realizar a transferência. Verifique o console.");
+      document.getElementById('loading').style.display = 'none';
+    }
+  }
+</script>
+</body>
+</html>
