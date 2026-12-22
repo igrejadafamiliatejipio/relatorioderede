@@ -340,8 +340,9 @@
     .sup-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .btn-detalhes-sup {
@@ -364,6 +365,29 @@
     .btn-detalhes-sup:hover {
       background: var(--primary);
       color: #FFFFFF;
+    }
+
+    .btn-excluir-sup {
+      background: var(--card-bg);
+      color: var(--danger);
+      border: 1px solid rgba(184, 58, 53, 0.35);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-excluir-sup:hover:not(:disabled) {
+      background: rgba(184, 58, 53, 0.1);
+      border-color: var(--danger);
+    }
+
+    .btn-excluir-sup:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .seta-sanfona {
@@ -534,7 +558,8 @@
         gap: 4px;
       }
 
-      .btn-detalhes-sup {
+      .btn-detalhes-sup,
+      .btn-excluir-sup {
         padding: 5px 9px;
         font-size: 0.7rem;
       }
@@ -893,12 +918,19 @@
       linkDet.className = 'btn-detalhes-sup';
       linkDet.textContent = 'Mais detalhes →';
 
+      const btnExcluir = document.createElement('button');
+      btnExcluir.type = 'button';
+      btnExcluir.className = 'btn-excluir-sup';
+      btnExcluir.textContent = 'Excluir';
+      btnExcluir.onclick = () => excluirSupervisao(supNome, btnExcluir);
+
       const seta = document.createElement('span');
       seta.className = 'seta-sanfona';
       seta.textContent = '▼';
       seta.onclick = () => alternarSupervisao(supNome);
 
       actions.appendChild(linkDet);
+      actions.appendChild(btnExcluir);
       actions.appendChild(seta);
 
       header.appendChild(left);
@@ -942,6 +974,79 @@
       card.appendChild(listaRedes);
       treeContainer.appendChild(card);
     });
+  }
+
+  async function excluirSupervisao(supNome, btnEl = null) {
+    if (!supNome) return;
+
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = 'Verificando...';
+    }
+
+    try {
+      const snapRedes = await db.collection('perfis_redes')
+        .where('ministerio', '==', ministerioAtivo)
+        .where('supervisao', '==', supNome)
+        .get();
+
+      const redesVinculadas = [];
+      snapRedes.forEach(doc => {
+        const d = doc.data() || {};
+        if (d.tipoRegistro !== 'supervisao_meta' && doc.id !== supNome) {
+          redesVinculadas.push(d.rede || doc.id);
+        }
+      });
+
+      const snapMembros = await db.collection('membros')
+        .where('ministerio', '==', ministerioAtivo)
+        .where('supervisao', '==', supNome)
+        .get();
+
+      snapMembros.forEach(doc => {
+        const d = doc.data() || {};
+        if (d.status !== 'INATIVO' && d.rede && d.rede !== 'Supervisão Geral') {
+          redesVinculadas.push(d.rede);
+        }
+      });
+
+      const redesUnicas = [...new Set(redesVinculadas)];
+
+      if (redesUnicas.length > 0) {
+        alert(
+          `Não é possível excluir a supervisão "${supNome}" porque ela ainda possui ${redesUnicas.length} rede(s) vinculada(s):\n• ${redesUnicas.join('\n• ')}\n\nTransfira ou exclua as redes antes de excluir a supervisão.`
+        );
+        return;
+      }
+
+      const confirmou = confirm(
+        `Tem certeza que deseja excluir a supervisão "${supNome}"?\nEsta ação não pode ser desfeita.`
+      );
+      if (!confirmou) return;
+
+      if (btnEl) btnEl.textContent = 'Excluindo...';
+
+      const batch = db.batch();
+      snapRedes.forEach(doc => batch.delete(doc.ref));
+
+      const docSupRef = db.collection('supervisoes').doc(supNome);
+      const docSupSnap = await docSupRef.get();
+      if (docSupSnap.exists) batch.delete(docSupRef);
+
+      await batch.commit();
+      supervisoesExpandidas.delete(supNome);
+
+      alert(`Supervisão "${supNome}" excluída com sucesso.`);
+      await carregarDadosConsolidados();
+    } catch (err) {
+      console.error("Erro ao excluir supervisão:", err);
+      alert("Erro ao excluir a supervisão. Verifique o console.");
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = 'Excluir';
+      }
+    }
   }
 
   function alternarSupervisao(supNome) {
