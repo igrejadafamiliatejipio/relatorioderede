@@ -3,67 +3,237 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Abrir Rede Informal - Ministério</title>
+  <title>Abrir Rede Informal - Ministério TOPO</title>
   <style>
     :root {
-      --bg: #0D0F12; --card-bg: #161B22; --card-border: #30363D;
-      --input-bg: #0D1117; --text: #F0F6FC; --text-muted: #8B949E;
-      --primary: #6E56CF; --primary-hover: #5B45B0;
-      --success: #23D160; --warning: #E3B341; --danger: #E5534B; --info: #388BFD;
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --warning: #A67C00;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); padding: 24px 12px; display: flex; justify-content: center; min-height: 100vh; }
-    .container { max-width: 540px; width: 100%; background: var(--card-bg); padding: 28px; border-radius: 16px; border: 1px solid var(--card-border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
-    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .btn-voltar { background: #21262D; color: var(--text); border: 1px solid var(--card-border); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-voltar:hover { background: #30363D; }
-    .header { text-align: center; margin-bottom: 24px; }
-    .header h1 { font-size: 1.6rem; font-weight: 700; margin-top: 6px; }
-    .badge-topo { display: inline-block; background: var(--warning); color: #000; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; }
-    .form-group { margin-bottom: 16px; text-align: left; }
-    label { display: block; font-weight: 500; font-size: 0.82rem; margin-bottom: 6px; color: var(--text-muted); text-transform: uppercase; }
-    input, textarea { width: 100%; padding: 12px 14px; background-color: var(--input-bg); border: 1px solid var(--card-border); border-radius: 8px; font-size: 0.95rem; color: var(--text); outline: none; }
-    input:focus, textarea:focus { border-color: var(--primary); }
-    textarea { resize: vertical; min-height: 80px; }
-    .helper-text { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block; }
-    .btn-salvar { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; width: 100%; transition: 0.2s; margin-top: 10px; }
-    .btn-salvar:hover { background: var(--primary-hover); }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 40px;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-voltar {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .btn-voltar:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 4px 12px 4px 6px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .logo-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    .hero-header {
+      text-align: center;
+      padding: 2px 4px;
+    }
+
+    .badge-topo {
+      display: inline-block;
+      background: rgba(166, 124, 0, 0.12);
+      color: var(--warning);
+      border: 1px solid rgba(166, 124, 0, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .hero-header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .form-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 22px 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.74rem;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary);
+      background-color: var(--card-bg);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    .helper-text {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      display: block;
+      line-height: 1.35;
+    }
+
+    .btn-salvar {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.98rem;
+      width: 100%;
+      transition: 0.2s;
+      margin-top: 6px;
+    }
+
+    .btn-salvar:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-salvar:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
   </style>
+  <link rel="stylesheet" href="tema-redes.css?v=1">
+
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
-<div class="container">
-  <div class="top-nav">
+
+<main class="page-shell">
+  <header class="top-bar">
     <a href="supervisor_menu.html" class="btn-voltar">← Voltar ao Menu</a>
-    <span id="labelSupervisorLogado" style="font-size: 0.85rem; color: var(--text-muted);"></span>
-  </div>
-
-  <div class="header">
-    <span class="badge-topo">NOVA REDE INFORMAL</span>
-    <h1>🌱 Cadastrar Rede de Multiplicação</h1>
-  </div>
-
-  <form id="formCriarRede" onsubmit="criarRedeInformal(event)">
-    <div class="form-group">
-      <label>Nome da Nova Rede (Informal)</label>
-      <input type="text" id="inputNomeRede" placeholder="Ex: Rede Esperança" required>
-      <span class="helper-text">Insira o nome da nova rede em processo de abertura.</span>
+    <div class="brand-pill">
+      <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+      <span id="labelSupervisorLogado">Supervisor(a)</span>
     </div>
+  </header>
 
-    <div class="form-group">
-      <label>Data de Início da Rede <span style="color: var(--text-muted); font-weight: normal; font-size: 0.75rem;">(Opcional)</span></label>
-      <input type="date" id="inputDataCriacao">
-    </div>
+  <section class="hero-header">
+    <span class="badge-topo" id="badgeMinisterio">NOVA REDE INFORMAL • MINISTÉRIO TOPO</span>
+    <h1>Cadastrar Rede de Multiplicação</h1>
+  </section>
 
-    <div class="form-group">
-      <label>Endereço Inicial dos Encontros <span style="color: var(--text-muted); font-weight: normal; font-size: 0.75rem;">(Opcional)</span></label>
-      <textarea id="inputEndereco" placeholder="Ex: Rua Principal, 45 - Bairro..."></textarea>
-    </div>
+  <section class="form-card">
+    <form id="formCriarRede" onsubmit="criarRedeInformal(event)">
+      <div class="form-group">
+        <label for="inputNomeRede">Nome da Nova Rede (Informal)</label>
+        <input type="text" id="inputNomeRede" placeholder="Ex: Rede Esperança" required>
+        <span class="helper-text">Insira o nome da nova rede em processo de abertura.</span>
+      </div>
 
-    <button type="submit" class="btn-salvar" id="btnSalvar">Criar Rede Informal</button>
-  </form>
-</div>
+      <div class="form-group">
+        <label for="inputDataCriacao">Data de Início da Rede <span style="text-transform: none; font-weight: 500;">(Opcional)</span></label>
+        <input type="date" id="inputDataCriacao">
+      </div>
+
+      <div class="form-group">
+        <label for="inputEndereco">Endereço Inicial dos Encontros <span style="text-transform: none; font-weight: 500;">(Opcional)</span></label>
+        <textarea id="inputEndereco" placeholder="Ex: Rua Principal, 45 - Bairro..."></textarea>
+      </div>
+
+      <button type="submit" class="btn-salvar" id="btnSalvar">Criar Rede Informal</button>
+    </form>
+  </section>
+</main>
 
 <script>
   const firebaseConfig = {
@@ -75,6 +245,7 @@
     appId: "1:954529090793:web:6702d102b6e5b178b6b478",
     measurementId: "G-2MJ96WMYQ5"
   };
+
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
@@ -84,14 +255,16 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     supervisorNome = sessionStorage.getItem('topo_sup_nome');
-    supervisorResp = sessionStorage.getItem('topo_sup_responsavel');
+    supervisorResp = sessionStorage.getItem('topo_sup_responsavel') || 'Supervisor(a)';
     ministerioAtual = sessionStorage.getItem('topo_ministerio') || 'TOPO';
 
     if (!supervisorNome) {
       window.location.href = "index.html";
       return;
     }
-    document.getElementById('labelSupervisorLogado').innerText = `${supervisorNome} - ${supervisorResp}`;
+
+    document.getElementById('badgeMinisterio').innerText = `NOVA REDE INFORMAL • MINISTÉRIO ${ministerioAtual}`;
+    document.getElementById('labelSupervisorLogado').innerText = `${supervisorNome} • ${supervisorResp}`;
   });
 
   async function criarRedeInformal(e) {
@@ -107,25 +280,24 @@
     btn.innerText = "Cadastrando...";
 
     try {
-      // Salva explicitamente vinculado à supervisão logada e ao ministério atual
       await db.collection('perfis_redes').doc(nomeRede).set({
         rede: nomeRede,
         supervisao: supervisorNome,
         supervisorResponsavel: supervisorResp,
         ministerio: ministerioAtual,
         status: "informal",
-        dataCriacao: dataCriacao,
-        endereco: endereco,
+        dataCriacao,
+        endereco,
         linkGoogleMaps: "",
         ultimaAtualizacao: new Date().toISOString()
       });
 
-      // Atualiza o sessionStorage local para incluir a nova rede imediatamente nas consultas do painel
-      let redesSalvas = JSON.parse(sessionStorage.getItem('topo_sup_redes') || '[]');
-      redesSalvas.push({ nome: nomeRede, lider: "A definir", informal: true });
-      sessionStorage.setItem('topo_sup_redes', JSON.stringify(redesSalvas));
+      const redesSalvas = JSON.parse(sessionStorage.getItem('topo_sup_redes') || '[]');
+      const semDuplicata = redesSalvas.filter(r => r.nome !== nomeRede);
+      semDuplicata.push({ nome: nomeRede, lider: "A definir", informal: true });
+      sessionStorage.setItem('topo_sup_redes', JSON.stringify(semDuplicata));
 
-      alert(`✅ Rede informal "${nomeRede}" criada com sucesso e adicionada à sua supervisão!`);
+      alert(`Rede informal "${nomeRede}" criada com sucesso e adicionada à sua supervisão.`);
       window.location.href = "supervisor_macro.html";
     } catch (err) {
       alert("Erro ao criar rede informal.");
