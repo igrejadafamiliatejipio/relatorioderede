@@ -385,6 +385,7 @@
 
   <!-- SDKs do Firebase -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
@@ -546,7 +547,11 @@
   }
 
   function irPara(pagina) { window.location.href = pagina; }
-  function sair() { sessionStorage.clear(); window.location.href = "index.html"; }
+  async function sair() {
+    try { await firebase.auth().signOut(); } catch (e) { console.error(e); }
+    sessionStorage.clear();
+    window.location.href = "index.html";
+  }
 
   async function abrirMeuPerfil() {
     const modal = document.getElementById('modalPerfil');
@@ -590,6 +595,34 @@
     const sexo = document.getElementById('perfilSexo').value;
     const batizado = document.getElementById('perfilBatizado').value;
 
+    const user = firebase.auth().currentUser;
+    const emailAtualAuth = (user?.email || '').trim().toLowerCase();
+    let emailConfirmacaoEnviado = false;
+    let avisoAuthSemSessao = false;
+
+    if (email && email !== emailAtualAuth) {
+      if (user) {
+        try {
+          await user.verifyBeforeUpdateEmail(email);
+          emailConfirmacaoEnviado = true;
+        } catch (authErr) {
+          console.error("Erro ao solicitar troca de e-mail no Auth:", authErr);
+          if (authErr.code === 'auth/requires-recent-login') {
+            alert("Por segurança, saia do sistema e entre novamente antes de alterar seu e-mail de acesso.");
+          } else if (authErr.code === 'auth/email-already-in-use') {
+            alert("Esse novo e-mail já está em uso por outra conta.");
+          } else if (authErr.code === 'auth/invalid-email') {
+            alert("Informe um e-mail válido.");
+          } else {
+            alert("Não foi possível enviar o e-mail de confirmação: " + authErr.message);
+          }
+          return;
+        }
+      } else {
+        avisoAuthSemSessao = true;
+      }
+    }
+
     fecharModalPerfil();
 
     try {
@@ -609,7 +642,14 @@
           criadoEm: new Date().toISOString()
         });
       }
-      alert("✅ Perfil atualizado com sucesso!");
+
+      if (emailConfirmacaoEnviado) {
+        alert(`Perfil salvo. Enviamos um link de confirmação para ${email}; clique nele para concluir a troca do e-mail de login.`);
+      } else if (avisoAuthSemSessao) {
+        alert("Dados salvos no perfil, mas não há sessão ativa no Firebase Auth para alterar o e-mail de login. Entre novamente com sua conta para confirmar a troca.");
+      } else {
+        alert("✅ Perfil atualizado com sucesso!");
+      }
     } catch (err) {
       console.error("Erro ao salvar perfil:", err);
       alert("Erro ao salvar suas informações.");
