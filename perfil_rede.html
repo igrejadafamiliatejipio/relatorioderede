@@ -188,7 +188,7 @@
 
     textarea {
       resize: vertical;
-      min-height: 84px;
+      min-height: 78px;
     }
 
     .helper-text {
@@ -199,10 +199,18 @@
       line-height: 1.35;
     }
 
+    .acoes-mapa-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .btn-acao-sec,
     .btn-mapa-preview {
       background: var(--sage-soft);
-      color: var(--info);
-      border: 1px solid rgba(58, 107, 92, 0.32);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
       padding: 7px 13px;
       border-radius: 999px;
       font-size: 0.78rem;
@@ -211,14 +219,56 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 8px;
       cursor: pointer;
       transition: 0.2s;
+    }
+
+    .btn-acao-sec:hover:not(:disabled) {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .btn-acao-sec:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-mapa-preview {
+      color: var(--info);
+      border-color: rgba(58, 107, 92, 0.32);
     }
 
     .btn-mapa-preview:hover {
       background: var(--info);
       color: #FFFFFF;
+    }
+
+    .mapa-box {
+      margin-top: 10px;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--input-bg);
+    }
+
+    #mapaRede {
+      width: 100%;
+      height: 260px;
+      z-index: 1;
+    }
+
+    .mapa-rodape {
+      padding: 8px 12px;
+      background: var(--sage-soft);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: var(--text-muted);
     }
 
     .btn-salvar {
@@ -257,12 +307,18 @@
       .form-card {
         padding: 18px 14px;
       }
+
+      #mapaRede {
+        height: 220px;
+      }
     }
   </style>
   <link rel="stylesheet" href="tema-redes.css?v=1">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
 <body>
 
@@ -309,15 +365,23 @@
 
         <div class="form-group">
           <label for="inputEndereco">Endereço Completo do Encontro</label>
-          <textarea id="inputEndereco" placeholder="Ex: Rua das Flores, 123 - Bairro Centro" required oninput="atualizarLinkMapa()"></textarea>
-          <a id="linkPreviewMapa" href="#" target="_blank" rel="noopener noreferrer" class="btn-mapa-preview" style="display: none;">
-            Ver localização no Google Maps
-          </a>
-        </div>
+          <textarea id="inputEndereco" placeholder="Ex: Av. Agamenon Magalhães, 1296 - Cavaleiro" required oninput="aoDigitarEndereco()"></textarea>
 
-        <div class="form-group">
-          <label for="inputGoogleMaps">Link de Compartilhamento do Google Maps <span style="text-transform: none; font-weight: 500;">(Opcional)</span></label>
-          <input type="url" id="inputGoogleMaps" placeholder="https://maps.app.goo.gl/...">
+          <div class="acoes-mapa-bar">
+            <button type="button" class="btn-acao-sec" id="btnBuscarMapa" onclick="buscarEnderecoNoMapa(true)">Buscar no mapa</button>
+            <button type="button" class="btn-acao-sec" id="btnGPS" onclick="usarLocalizacaoAtual()">Usar minha localização</button>
+            <a id="linkPreviewMapa" href="#" target="_blank" rel="noopener noreferrer" class="btn-mapa-preview" style="display: none;">
+              Abrir no Google Maps
+            </a>
+          </div>
+
+          <div class="mapa-box">
+            <div id="mapaRede"></div>
+            <div class="mapa-rodape">
+              <span id="statusCoords">Digite um endereço ou arraste o pino.</span>
+              <span id="statusBusca">Pronto</span>
+            </div>
+          </div>
         </div>
 
         <button type="submit" class="btn-salvar" id="btnSalvar">Salvar Alterações</button>
@@ -342,11 +406,20 @@
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
+  const COORD_PADRAO = { lat: -8.0845, lng: -34.9565 };
+
   let redeOriginal = '';
   let ministerioAtivo = 'TOPO';
   let supervisaoRede = '';
   let dadosPerfilExistentes = {};
   let isSupervisor = false;
+
+  let mapaLeaflet = null;
+  let marcadorRede = null;
+  let coordsSelecionadas = null;
+  let fonteGeoAtual = 'manual';
+  let timerBuscaEndereco = null;
+  let ultimoEnderecoBuscado = '';
 
   document.addEventListener("DOMContentLoaded", async () => {
     ministerioAtivo = sessionStorage.getItem('topo_ministerio') || 'TOPO';
@@ -387,6 +460,144 @@
     }
   }
 
+  function inicializarMapa(lat, lng) {
+    const ponto = [
+      typeof lat === 'number' && !Number.isNaN(lat) ? lat : COORD_PADRAO.lat,
+      typeof lng === 'number' && !Number.isNaN(lng) ? lng : COORD_PADRAO.lng
+    ];
+
+    if (!mapaLeaflet) {
+      mapaLeaflet = L.map('mapaRede').setView(ponto, coordsSelecionadas ? 16 : 13);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19,
+        subdomains: 'abcd',
+        attribution: '&copy; OpenStreetMap &copy; CARTO'
+      }).addTo(mapaLeaflet);
+
+      marcadorRede = L.marker(ponto, { draggable: true }).addTo(mapaLeaflet);
+
+      marcadorRede.on('dragend', () => {
+        const pos = marcadorRede.getLatLng();
+        definirCoordenadas(pos.lat, pos.lng, 'manual', false);
+      });
+
+      mapaLeaflet.on('click', (e) => {
+        definirCoordenadas(e.latlng.lat, e.latlng.lng, 'manual', true);
+      });
+    } else {
+      mapaLeaflet.setView(ponto, 16);
+      marcadorRede.setLatLng(ponto);
+    }
+
+    setTimeout(() => mapaLeaflet.invalidateSize(), 120);
+  }
+
+  function definirCoordenadas(lat, lng, fonte, moverPino) {
+    coordsSelecionadas = {
+      lat: Number(lat.toFixed(6)),
+      lng: Number(lng.toFixed(6))
+    };
+    fonteGeoAtual = fonte || 'manual';
+
+    if (moverPino && marcadorRede && mapaLeaflet) {
+      marcadorRede.setLatLng([coordsSelecionadas.lat, coordsSelecionadas.lng]);
+      mapaLeaflet.setView([coordsSelecionadas.lat, coordsSelecionadas.lng], 16);
+    }
+
+    document.getElementById('statusCoords').innerText =
+      `Ponto: ${coordsSelecionadas.lat}, ${coordsSelecionadas.lng}`;
+    atualizarLinkMapa();
+  }
+
+  function aoDigitarEndereco() {
+    atualizarLinkMapa();
+    const endereco = document.getElementById('inputEndereco').value.trim();
+    clearTimeout(timerBuscaEndereco);
+
+    if (endereco.length < 8) {
+      document.getElementById('statusBusca').innerText = 'Digite mais detalhes';
+      return;
+    }
+
+    timerBuscaEndereco = setTimeout(() => {
+      buscarEnderecoNoMapa(false);
+    }, 750);
+  }
+
+  async function buscarEnderecoNoMapa(mostrarAlertaSeFalhar) {
+    const endereco = document.getElementById('inputEndereco').value.trim();
+    if (endereco.length < 5) {
+      if (mostrarAlertaSeFalhar) alert("Digite um endereço mais completo para buscar.");
+      return;
+    }
+
+    const chaveConsulta = endereco.toLowerCase();
+    if (!mostrarAlertaSeFalhar && chaveConsulta === ultimoEnderecoBuscado) return;
+
+    const btn = document.getElementById('btnBuscarMapa');
+    const statusBusca = document.getElementById('statusBusca');
+    btn.disabled = true;
+    btn.innerText = "Buscando...";
+    statusBusca.innerText = "Localizando endereço...";
+
+    try {
+      const consulta = /pernambuco|recife|\bpe\b|jaboat[aã]o/i.test(endereco)
+        ? endereco
+        : `${endereco}, Recife - PE, Brasil`;
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(consulta)}`;
+      const res = await fetch(url, { headers: { 'Accept-Language': 'pt-BR' } });
+      const dados = await res.json();
+
+      if (!Array.isArray(dados) || dados.length === 0) {
+        statusBusca.innerText = "Não encontrado";
+        if (mostrarAlertaSeFalhar) {
+          alert("Endereço não encontrado no mapa. Ajuste o pino manualmente.");
+        }
+        return;
+      }
+
+      ultimoEnderecoBuscado = chaveConsulta;
+      const item = dados[0];
+      definirCoordenadas(Number(item.lat), Number(item.lon), 'geocoding', true);
+      statusBusca.innerText = "Mapa atualizado";
+    } catch (err) {
+      console.error("Erro ao geocodificar:", err);
+      statusBusca.innerText = "Erro na busca";
+      if (mostrarAlertaSeFalhar) {
+        alert("Não foi possível consultar o mapa agora. Arraste o pino manualmente.");
+      }
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Buscar no mapa";
+    }
+  }
+
+  function usarLocalizacaoAtual() {
+    if (!navigator.geolocation) {
+      return alert("Geolocalização não suportada neste navegador.");
+    }
+
+    const btn = document.getElementById('btnGPS');
+    btn.disabled = true;
+    btn.innerText = "Localizando...";
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        definirCoordenadas(pos.coords.latitude, pos.coords.longitude, 'gps', true);
+        document.getElementById('statusBusca').innerText = "GPS aplicado";
+        btn.disabled = false;
+        btn.innerText = "Usar minha localização";
+      },
+      (err) => {
+        console.error("Erro GPS:", err);
+        alert("Não foi possível obter sua localização atual.");
+        btn.disabled = false;
+        btn.innerText = "Usar minha localização";
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+
   async function carregarPerfilRede() {
     try {
       const snapMembros = await db.collection('membros').where('rede', '==', redeOriginal).get();
@@ -405,7 +616,14 @@
         if (dadosPerfilExistentes.ministerio) ministerioAtivo = dadosPerfilExistentes.ministerio;
         document.getElementById('inputDataCriacao').value = dadosPerfilExistentes.dataCriacao || '';
         document.getElementById('inputEndereco').value = dadosPerfilExistentes.endereco || '';
-        document.getElementById('inputGoogleMaps').value = dadosPerfilExistentes.linkGoogleMaps || '';
+        ultimoEnderecoBuscado = (dadosPerfilExistentes.endereco || '').trim().toLowerCase();
+
+        if (typeof dadosPerfilExistentes.lat === 'number' && typeof dadosPerfilExistentes.lng === 'number') {
+          coordsSelecionadas = { lat: dadosPerfilExistentes.lat, lng: dadosPerfilExistentes.lng };
+          fonteGeoAtual = dadosPerfilExistentes.fonteGeo || 'manual';
+          document.getElementById('statusCoords').innerText =
+            `Ponto: ${coordsSelecionadas.lat}, ${coordsSelecionadas.lng}`;
+        }
         atualizarLinkMapa();
       }
       document.getElementById('labelSupervisaoRede').innerText = supervisaoRede || '-';
@@ -414,28 +632,21 @@
     } finally {
       document.getElementById('loading').style.display = 'none';
       document.getElementById('conteudoPerfil').style.display = 'block';
+      inicializarMapa(coordsSelecionadas?.lat, coordsSelecionadas?.lng);
     }
   }
 
   function atualizarLinkMapa() {
     const endereco = document.getElementById('inputEndereco').value.trim();
     const btnPreview = document.getElementById('linkPreviewMapa');
-    if (endereco.length > 5) {
+    if (coordsSelecionadas) {
+      btnPreview.href = `https://www.google.com/maps/search/?api=1&query=${coordsSelecionadas.lat},${coordsSelecionadas.lng}`;
+      btnPreview.style.display = 'inline-flex';
+    } else if (endereco.length > 5) {
       btnPreview.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}`;
       btnPreview.style.display = 'inline-flex';
     } else {
       btnPreview.style.display = 'none';
-    }
-  }
-
-  function validarUrlMapa(url) {
-    if (!url) return '';
-    try {
-      const parsed = new URL(url);
-      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.toString();
-      return '';
-    } catch {
-      return '';
     }
   }
 
@@ -444,15 +655,21 @@
     const novoNomeRede = document.getElementById('inputNomeRede').value.trim();
     const dataCriacao = document.getElementById('inputDataCriacao').value;
     const endereco = document.getElementById('inputEndereco').value.trim();
-    const rawMaps = document.getElementById('inputGoogleMaps').value.trim();
-    const linkGoogleMaps = validarUrlMapa(rawMaps);
 
     if (!novoNomeRede) return alert("Informe o nome da rede.");
-    if (rawMaps && !linkGoogleMaps) return alert("Informe um link válido do Google Maps (começando com https://).");
 
     const btn = document.getElementById('btnSalvar');
     btn.disabled = true;
     btn.innerText = "Salvando...";
+
+    const payloadGeo = {
+      dataCriacao,
+      endereco,
+      lat: coordsSelecionadas ? coordsSelecionadas.lat : null,
+      lng: coordsSelecionadas ? coordsSelecionadas.lng : null,
+      fonteGeo: coordsSelecionadas ? fonteGeoAtual : null,
+      ultimaAtualizacao: new Date().toISOString()
+    };
 
     try {
       const batch = db.batch();
@@ -463,13 +680,10 @@
 
         batch.set(novoPerfilRef, {
           ...dadosPerfilExistentes,
+          ...payloadGeo,
           rede: novoNomeRede,
           ministerio: ministerioAtivo,
-          supervisao: supervisaoRede,
-          dataCriacao,
-          endereco,
-          linkGoogleMaps,
-          ultimaAtualizacao: new Date().toISOString()
+          supervisao: supervisaoRede
         });
         batch.delete(perfilRef);
 
@@ -488,18 +702,16 @@
       } else {
         const perfilRef = db.collection('perfis_redes').doc(redeOriginal);
         batch.set(perfilRef, {
+          ...payloadGeo,
           rede: redeOriginal,
           ministerio: ministerioAtivo,
-          supervisao: supervisaoRede,
-          dataCriacao,
-          endereco,
-          linkGoogleMaps,
-          ultimaAtualizacao: new Date().toISOString()
+          supervisao: supervisaoRede
         }, { merge: true });
       }
 
       await batch.commit();
-      alert("Perfil e histórico da rede atualizados com sucesso.");
+      dadosPerfilExistentes = { ...dadosPerfilExistentes, ...payloadGeo };
+      alert("Perfil e localização da rede atualizados com sucesso.");
     } catch (err) {
       alert("Erro ao salvar o perfil.");
       console.error(err);

@@ -196,7 +196,7 @@
       font-size: 1.5rem;
     }
 
-    /* Card Próximas Redes - Opção 3: Timeline com Chips */
+    /* Card Próximas Redes - Timeline com Chips */
     .proximas-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -389,6 +389,31 @@
       color: var(--danger);
       background: rgba(184, 58, 53, 0.1);
       border-color: rgba(184, 58, 53, 0.25);
+    }
+
+    .timeline-footer-acoes {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    .btn-carregar-mais {
+      background: var(--input-bg);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .btn-carregar-mais:hover {
+      background: var(--sage-soft);
+      border-color: var(--primary);
     }
 
     .pendentes-box {
@@ -702,7 +727,7 @@
     <div class="rede-badge-box" aria-hidden="true">📊</div>
   </section>
 
-  <!-- Card Próximas Redes (Opção 3: Timeline com Chips) -->
+  <!-- Card Próximas Redes (Timeline com Chips) -->
   <section class="proximas-card">
     <div class="proximas-header">
       <h3>📅 Próximas Redes</h3>
@@ -711,6 +736,7 @@
     <div id="listaProximasRedes" class="timeline-list">
       <div class="proximas-vazio">Carregando agenda...</div>
     </div>
+    <div id="acoesTimelineRedes" class="timeline-footer-acoes" style="display:none;"></div>
     <div id="boxPendentesLider" class="pendentes-box">
       <div class="pendentes-titulo">⏳ Aguardando aprovação do supervisor (<span id="qtdPendentes">0</span>)</div>
       <div id="listaPendentesLider"></div>
@@ -730,19 +756,13 @@
       <p>Registrar encontro da rede</p>
     </div>
 
-    <div class="menu-card" onclick="abrirModalAgenda()">
-      <div class="icon">🗓️</div>
-      <h3>Agenda da Rede</h3>
-      <p>Marcar data e exportar</p>
-    </div>
-
     <div class="menu-card" onclick="irPara('perfil_rede.html')">
       <div class="icon">🏠</div>
       <h3>Perfil da Rede</h3>
       <p>Dados, horário e endereço</p>
     </div>
 
-    <div class="menu-card" onclick="abrirMeuPerfil()" style="grid-column: span 2;">
+    <div class="menu-card" onclick="abrirMeuPerfil()">
       <div class="icon">⚙️</div>
       <h3>Meu Perfil</h3>
       <p>Contato e dados pessoais</p>
@@ -845,6 +865,7 @@
   const db = firebase.firestore();
 
   const ANTECEDENCIA_MIN_HORAS = 168; // 7 dias
+  const LIMITE_INICIAL_TIMELINE = 2;
 
   let nomeLider = '';
   let nomeRede = '';
@@ -853,6 +874,7 @@
   let enderecoPadraoRede = '';
   let agendaAprovadaCache = [];
   let agendaPendenteCache = [];
+  let limiteTimelineRedes = LIMITE_INICIAL_TIMELINE;
 
   function escapeHtml(txt) {
     return String(txt ?? '')
@@ -1054,13 +1076,91 @@
     }
   }
 
+  function renderizarTimelineRedes() {
+    const container = document.getElementById('listaProximasRedes');
+    const acoesEl = document.getElementById('acoesTimelineRedes');
+
+    if (agendaAprovadaCache.length === 0) {
+      container.innerHTML = '<div class="proximas-vazio">Nenhuma rede agendada. Clique em <strong>+ Marcar data</strong> para adicionar.</div>';
+      acoesEl.style.display = 'none';
+      acoesEl.innerHTML = '';
+      return;
+    }
+
+    const visiveis = agendaAprovadaCache.slice(0, limiteTimelineRedes);
+    const restantes = agendaAprovadaCache.length - visiveis.length;
+
+    container.innerHTML = visiveis.map(item => {
+      const chipLabel = formatarChipData(item.data, item.hora);
+      const linkGoogle = gerarLinkGoogleAgenda(item);
+      const idAttr = escapeHtml(item.id);
+      const badgeAutorizado = item.requerAutorizacao
+        ? `<span class="timeline-chip timeline-chip-alerta">Aut. Supervisor</span>`
+        : '';
+
+      return `
+        <div class="timeline-item">
+          <div class="timeline-dot" aria-hidden="true"></div>
+          <div class="timeline-content">
+            <div class="timeline-top-row">
+              <span class="timeline-chip">${escapeHtml(chipLabel)}</span>
+              ${badgeAutorizado}
+            </div>
+            <div class="timeline-main-row">
+              <div class="timeline-info">
+                <div class="timeline-local">${escapeHtml(item.local || 'Local não informado')}</div>
+                ${item.observacoes ? `<div class="timeline-obs">Obs: ${escapeHtml(item.observacoes)}</div>` : ''}
+              </div>
+              <div class="timeline-actions">
+                <a class="btn-chip-acao" href="${escapeHtml(linkGoogle)}" target="_blank" rel="noopener noreferrer">G+ Google</a>
+                <button type="button" class="btn-chip-acao" onclick="baixarICSPorId('${idAttr}')">iPhone</button>
+                <button type="button" class="btn-chip-del" onclick="excluirDataAgenda('${idAttr}')" title="Excluir data" aria-label="Excluir data">🗑</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (agendaAprovadaCache.length > LIMITE_INICIAL_TIMELINE) {
+      const botoes = [];
+      if (restantes > 0) {
+        botoes.push(
+          `<button type="button" class="btn-carregar-mais" onclick="carregarMaisRedes()">Carregar mais (${restantes})</button>`
+        );
+      }
+      if (limiteTimelineRedes > LIMITE_INICIAL_TIMELINE) {
+        botoes.push(
+          `<button type="button" class="btn-chip-acao" onclick="mostrarMenosRedes()">Mostrar apenas 2</button>`
+        );
+      }
+      acoesEl.innerHTML = botoes.join('');
+      acoesEl.style.display = 'flex';
+    } else {
+      acoesEl.style.display = 'none';
+      acoesEl.innerHTML = '';
+    }
+  }
+
+  function carregarMaisRedes() {
+    limiteTimelineRedes = Math.min(agendaAprovadaCache.length, limiteTimelineRedes + 3);
+    renderizarTimelineRedes();
+  }
+
+  function mostrarMenosRedes() {
+    limiteTimelineRedes = LIMITE_INICIAL_TIMELINE;
+    renderizarTimelineRedes();
+  }
+
   async function carregarAgendaRede() {
     const container = document.getElementById('listaProximasRedes');
+    const acoesEl = document.getElementById('acoesTimelineRedes');
     const boxPend = document.getElementById('boxPendentesLider');
     const listaPend = document.getElementById('listaPendentesLider');
 
     if (!nomeRede) {
       container.innerHTML = '<div class="proximas-vazio">Rede não identificada.</div>';
+      acoesEl.style.display = 'none';
       boxPend.style.display = 'none';
       return;
     }
@@ -1087,43 +1187,11 @@
       agendaAprovadaCache.sort((a, b) => `${a.data} ${a.hora || ''}`.localeCompare(`${b.data} ${b.hora || ''}`));
       agendaPendenteCache.sort((a, b) => `${a.data} ${a.hora || ''}`.localeCompare(`${b.data} ${b.hora || ''}`));
 
-      const proximas = agendaAprovadaCache.slice(0, 2);
-
-      if (proximas.length === 0) {
-        container.innerHTML = '<div class="proximas-vazio">Nenhuma rede agendada. Clique em <strong>+ Marcar data</strong> para adicionar.</div>';
-      } else {
-        container.innerHTML = proximas.map(item => {
-          const chipLabel = formatarChipData(item.data, item.hora);
-          const linkGoogle = gerarLinkGoogleAgenda(item);
-          const idAttr = escapeHtml(item.id);
-          const badgeAutorizado = item.requerAutorizacao
-            ? `<span class="timeline-chip timeline-chip-alerta">Aut. Supervisor</span>`
-            : '';
-
-          return `
-            <div class="timeline-item">
-              <div class="timeline-dot" aria-hidden="true"></div>
-              <div class="timeline-content">
-                <div class="timeline-top-row">
-                  <span class="timeline-chip">${escapeHtml(chipLabel)}</span>
-                  ${badgeAutorizado}
-                </div>
-                <div class="timeline-main-row">
-                  <div class="timeline-info">
-                    <div class="timeline-local">${escapeHtml(item.local || 'Local não informado')}</div>
-                    ${item.observacoes ? `<div class="timeline-obs">Obs: ${escapeHtml(item.observacoes)}</div>` : ''}
-                  </div>
-                  <div class="timeline-actions">
-                    <a class="btn-chip-acao" href="${escapeHtml(linkGoogle)}" target="_blank" rel="noopener noreferrer">G+ Google</a>
-                    <button type="button" class="btn-chip-acao" onclick="baixarICSPorId('${idAttr}')">iPhone</button>
-                    <button type="button" class="btn-chip-del" onclick="excluirDataAgenda('${idAttr}')" title="Excluir data" aria-label="Excluir data">🗑</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
+      if (limiteTimelineRedes > agendaAprovadaCache.length && agendaAprovadaCache.length >= LIMITE_INICIAL_TIMELINE) {
+        limiteTimelineRedes = agendaAprovadaCache.length;
       }
+
+      renderizarTimelineRedes();
 
       if (agendaPendenteCache.length > 0) {
         document.getElementById('qtdPendentes').innerText = agendaPendenteCache.length;
@@ -1143,6 +1211,7 @@
     } catch (err) {
       console.error("Erro ao carregar agenda:", err);
       container.innerHTML = '<div class="proximas-vazio">Não foi possível carregar a agenda.</div>';
+      acoesEl.style.display = 'none';
       boxPend.style.display = 'none';
     }
   }
