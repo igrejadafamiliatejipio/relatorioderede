@@ -16,6 +16,8 @@
       --primary-hover: #464E12;
       --sage-soft: #E9EFE0;
       --warning: #A67C00;
+      --danger: #B83A35;
+      --ok: #2E6F40;
     }
 
     * {
@@ -156,6 +158,11 @@
       font-weight: 800;
     }
 
+    .notif-badge.alerta {
+      background: rgba(166, 124, 0, 0.18);
+      color: var(--warning);
+    }
+
     .btn-notif-tab.active .notif-badge {
       background: rgba(255, 255, 255, 0.22);
       color: #FFFFFF;
@@ -215,7 +222,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 320px;
+      max-height: 360px;
       overflow-y: auto;
     }
 
@@ -225,16 +232,21 @@
       border-radius: 14px;
       padding: 11px 13px;
       display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: 0.15s;
+    }
+
+    .notif-item-top {
+      display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
       cursor: pointer;
-      transition: 0.15s;
     }
 
-    .notif-item:hover {
-      border-color: var(--primary);
-      background: var(--sage-soft);
+    .notif-item-top:hover .notif-titulo {
+      color: var(--primary);
     }
 
     .notif-item.nao-lida {
@@ -244,6 +256,12 @@
 
     .notif-item.aniversario.nao-lida {
       border-left-color: var(--warning);
+    }
+
+    .notif-item.pendente-agenda {
+      background: #FFFFFF;
+      border-left: 4px solid var(--warning);
+      border-color: rgba(166, 124, 0, 0.35);
     }
 
     .notif-titulo {
@@ -256,6 +274,16 @@
       font-size: 0.79rem;
       color: var(--text-muted);
       margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .notif-justificativa {
+      font-size: 0.77rem;
+      color: var(--text);
+      background: rgba(166, 124, 0, 0.08);
+      border: 1px solid rgba(166, 124, 0, 0.25);
+      border-radius: 10px;
+      padding: 7px 10px;
     }
 
     .notif-meta {
@@ -263,6 +291,36 @@
       color: var(--text-muted);
       text-align: right;
       white-space: nowrap;
+    }
+
+    .notif-acoes-aprovacao {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      padding-top: 4px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .btn-aprovar {
+      background: var(--ok);
+      color: #FFFFFF;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-recusar {
+      background: var(--card-bg);
+      color: var(--danger);
+      border: 1px solid rgba(184, 58, 53, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .notif-empty {
@@ -545,6 +603,7 @@
   <section class="notif-panel" id="painelNotificacoes">
     <div class="notif-filters">
       <button type="button" class="notif-filter active" onclick="setFiltroNotif('todas', this)">Todas</button>
+      <button type="button" class="notif-filter" onclick="setFiltroNotif('agenda', this)">Agenda</button>
       <button type="button" class="notif-filter" onclick="setFiltroNotif('membros', this)">Membros</button>
       <button type="button" class="notif-filter" onclick="setFiltroNotif('relatorios', this)">Relatórios</button>
       <button type="button" class="notif-filter" onclick="setFiltroNotif('aniversarios', this)">Aniversários</button>
@@ -652,8 +711,10 @@
   let nomeSup = '';
   let ministerioAtivo = 'TOPO';
   let notificacoesCache = [];
+  let agendasPendentesCache = [];
   let filtroNotifAtual = 'todas';
   let unsubscribeNotif = null;
+  let unsubscribeAgenda = null;
 
   function escapeHtml(txt) {
     return String(txt ?? '')
@@ -661,6 +722,12 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function formatarDataBR(dataISO) {
+    const p = String(dataISO || '').split('-');
+    if (p.length !== 3) return dataISO || '';
+    return `${p[2]}/${p[1]}/${p[0]}`;
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -678,6 +745,7 @@
 
     carregarResumoRapido();
     iniciarEscutaNotificacoes(nomeSup);
+    iniciarEscutaAgendasPendentes(nomeSup);
   });
 
   async function carregarResumoRapido() {
@@ -774,6 +842,24 @@
       });
   }
 
+  function iniciarEscutaAgendasPendentes(nomeSupervisao) {
+    if (!nomeSupervisao) return;
+    if (unsubscribeAgenda) unsubscribeAgenda();
+
+    unsubscribeAgenda = db.collection('agenda_redes')
+      .where('supervisao', '==', nomeSupervisao)
+      .where('status', '==', 'pendente_aprovacao')
+      .onSnapshot(snap => {
+        const lista = [];
+        snap.forEach(doc => lista.push({ id: doc.id, ...doc.data() }));
+        lista.sort((a, b) => (a.data || '').localeCompare(b.data || ''));
+        agendasPendentesCache = lista;
+        renderizarNotificacoesSupervisor();
+      }, err => {
+        console.error('Erro ao escutar agendas pendentes:', err);
+      });
+  }
+
   function montarDestinoNotificacao(n) {
     if (n.destinoUrl) return n.destinoUrl;
     const r = encodeURIComponent(n.rede || '');
@@ -785,6 +871,9 @@
     if (n.tipo === 'membro_cadastro' || n.tipo === 'membro_exclusao') {
       return `supervisor_detalhes_rede.html?rede=${r}&tab=membros`;
     }
+    if (n.tipo === 'agenda_nova' || n.tipo === 'agenda_pendente') {
+      return `supervisor_detalhes_rede.html?rede=${r}&tab=agenda`;
+    }
     if (n.tipo === 'aniversario') {
       return `supervisor_macro.html?supervisor=${sup}&tab=panelNiver`;
     }
@@ -792,18 +881,48 @@
   }
 
   function renderizarNotificacoesSupervisor() {
-    const naoLidas = notificacoesCache.filter(n => !n.lida).length;
-    document.getElementById('badgeNotifNaoLidas').innerText = naoLidas;
+    const naoLidasNotif = notificacoesCache.filter(n => !n.lida).length;
+    const qtdPendentesAgenda = agendasPendentesCache.length;
+    const badgeEl = document.getElementById('badgeNotifNaoLidas');
+    badgeEl.innerText = naoLidasNotif + qtdPendentesAgenda;
+    badgeEl.classList.toggle('alerta', qtdPendentesAgenda > 0);
 
-    const filtradas = notificacoesCache.filter(n => {
+    const itensCombinados = [];
+
+    agendasPendentesCache.forEach(ag => {
+      itensCombinados.push({
+        kind: 'agenda_pendente',
+        id: ag.id,
+        rede: ag.rede || '',
+        lider: ag.lider || '',
+        data: ag.data || '',
+        hora: ag.hora || '19:30',
+        local: ag.local || '',
+        justificativaLider: ag.justificativaLider || '',
+        criadoEm: ag.criadoEm || '',
+        lida: false
+      });
+    });
+
+    notificacoesCache.forEach(n => {
+      itensCombinados.push({
+        kind: 'notif',
+        ...n
+      });
+    });
+
+    const filtradas = itensCombinados.filter(item => {
+      if (filtroNotifAtual === 'agenda') {
+        return item.kind === 'agenda_pendente' || item.tipo === 'agenda_nova' || item.tipo === 'agenda_pendente';
+      }
       if (filtroNotifAtual === 'membros') {
-        return n.tipo === 'membro_cadastro' || n.tipo === 'membro_exclusao';
+        return item.tipo === 'membro_cadastro' || item.tipo === 'membro_exclusao';
       }
       if (filtroNotifAtual === 'relatorios') {
-        return n.tipo === 'relatorio_envio' || n.tipo === 'relatorio_edicao';
+        return item.tipo === 'relatorio_envio' || item.tipo === 'relatorio_edicao';
       }
       if (filtroNotifAtual === 'aniversarios') {
-        return n.tipo === 'aniversario';
+        return item.tipo === 'aniversario';
       }
       return true;
     });
@@ -819,30 +938,98 @@
       membro_exclusao: 'Exclusão',
       relatorio_envio: 'Relatório enviado',
       relatorio_edicao: 'Relatório editado',
+      agenda_nova: 'Nova rede na agenda',
+      agenda_pendente: 'Aprovação de agenda',
       aniversario: 'Aniversário'
     };
 
-    container.innerHTML = filtradas.map(n => {
-      const dt = n.criadoEm ? new Date(n.criadoEm) : null;
+    container.innerHTML = filtradas.map(item => {
+      const dt = item.criadoEm ? new Date(item.criadoEm) : null;
       const dataFmt = dt && !isNaN(dt)
         ? `${dt.toLocaleDateString('pt-BR')} ${dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
         : '';
-      const destino = escapeHtml(montarDestinoNotificacao(n));
 
-      return `
-        <div class="notif-item ${n.tipo === 'aniversario' ? 'aniversario' : ''} ${n.lida ? '' : 'nao-lida'}"
-             onclick="abrirNotificacao('${escapeHtml(n.id)}', '${destino}')">
-          <div>
-            <div class="notif-titulo">${escapeHtml(rotulos[n.tipo] || 'Atualização')} • ${escapeHtml(n.rede || '')}</div>
-            <div class="notif-desc">${escapeHtml(n.descricao || n.titulo || '')}</div>
+      if (item.kind === 'agenda_pendente') {
+        const idAttr = escapeHtml(item.id);
+        return `
+          <div class="notif-item pendente-agenda">
+            <div class="notif-item-top" onclick="irPara('supervisor_detalhes_rede.html?rede=${encodeURIComponent(item.rede)}&tab=agenda')">
+              <div>
+                <div class="notif-titulo">⏳ Aprovação de agenda (< 7 dias) • ${escapeHtml(item.rede)}</div>
+                <div class="notif-desc">
+                  ${escapeHtml(formatarDataBR(item.data))} às ${escapeHtml(item.hora)}${item.local ? ' • ' + escapeHtml(item.local) : ''}
+                  ${item.lider ? ' • Líder: ' + escapeHtml(item.lider) : ''}
+                </div>
+              </div>
+              <div class="notif-meta">
+                <div>${escapeHtml(dataFmt)}</div>
+                <div style="color:var(--warning); font-weight:700;">Pendente</div>
+              </div>
+            </div>
+            <div class="notif-justificativa">
+              <strong>Justificativa:</strong> ${escapeHtml(item.justificativaLider || 'Não informada')}
+            </div>
+            <div class="notif-acoes-aprovacao">
+              <button type="button" class="btn-recusar" onclick="decidirAgenda('${idAttr}', 'recusada')">Recusar</button>
+              <button type="button" class="btn-aprovar" onclick="decidirAgenda('${idAttr}', 'aprovada')">Aprovar</button>
+            </div>
           </div>
-          <div class="notif-meta">
-            <div>${escapeHtml(dataFmt)}</div>
-            <div>${n.lida ? 'Lida' : 'Abrir →'}</div>
+        `;
+      }
+
+      const destino = escapeHtml(montarDestinoNotificacao(item));
+      return `
+        <div class="notif-item ${item.tipo === 'aniversario' ? 'aniversario' : ''} ${item.lida ? '' : 'nao-lida'}">
+          <div class="notif-item-top" onclick="abrirNotificacao('${escapeHtml(item.id)}', '${destino}')">
+            <div>
+              <div class="notif-titulo">${escapeHtml(rotulos[item.tipo] || 'Atualização')} • ${escapeHtml(item.rede || '')}</div>
+              <div class="notif-desc">${escapeHtml(item.descricao || item.titulo || '')}</div>
+            </div>
+            <div class="notif-meta">
+              <div>${escapeHtml(dataFmt)}</div>
+              <div>${item.lida ? 'Lida' : 'Abrir →'}</div>
+            </div>
           </div>
         </div>
       `;
     }).join('');
+  }
+
+  async function decidirAgenda(agendaId, novoStatus) {
+    let motivoRecusa = '';
+    if (novoStatus === 'recusada') {
+      motivoRecusa = prompt('Motivo da recusa para o líder (opcional):') || '';
+    }
+
+    try {
+      const payload = {
+        status: novoStatus,
+        decididoPor: nomeSup,
+        decididoEm: new Date().toISOString()
+      };
+      if (novoStatus === 'recusada') {
+        payload.motivoRecusa = motivoRecusa.trim();
+      }
+
+      await db.collection('agenda_redes').doc(agendaId).update(payload);
+
+      // Marca notificações vinculadas a essa agenda como lidas
+      const snapNotif = await db.collection('notificacoes_supervisao')
+        .where('referenciaId', '==', agendaId)
+        .get();
+      if (!snapNotif.empty) {
+        const batch = db.batch();
+        snapNotif.forEach(doc => batch.update(doc.ref, { lida: true }));
+        await batch.commit();
+      }
+
+      alert(novoStatus === 'aprovada'
+        ? 'Rede aprovada e liberada na agenda do líder.'
+        : 'Solicitação recusada.');
+    } catch (err) {
+      console.error('Erro ao decidir agenda:', err);
+      alert('Não foi possível atualizar a solicitação.');
+    }
   }
 
   async function abrirNotificacao(id, destinoUrl) {
