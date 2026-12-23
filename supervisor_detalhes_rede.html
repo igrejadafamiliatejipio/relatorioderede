@@ -789,6 +789,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-functions-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -928,8 +929,8 @@
     </div>
     <div class="form-group"><label>WhatsApp</label><input type="text" id="editWhatsapp"></div>
     <div class="form-group"><label>E-mail de Acesso (Login)</label><input type="email" id="editEmail"></div>
-    <small id="avisoConviteLider" style="display:none; color:var(--primary); font-size:0.76rem; margin-top:-6px; margin-bottom:12px; display:block;">
-      Ao salvar com e-mail para um Líder, o sistema enviará automaticamente um link de criação de senha.
+    <small id="avisoConviteLider" style="display:none; color:var(--primary); font-size:0.76rem; margin-top:-6px; margin-bottom:12px;">
+      Ao salvar com e-mail para um Líder, o sistema gerará um link exclusivo para envio no WhatsApp.
     </small>
     <div class="form-group">
       <label>Batizado?</label>
@@ -945,7 +946,7 @@
     </div>
 
     <div class="modal-footer" style="justify-content: space-between;">
-      <button class="btn-invite" id="btnReenviarConvite" type="button" onclick="reenviarConviteLiderModal()" style="display:none;">Reenviar Convite</button>
+      <button class="btn-invite" id="btnReenviarConvite" type="button" onclick="reenviarConviteLiderModal()" style="display:none;">Link WhatsApp</button>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn-cancelar" onclick="fecharModalEdicao()">Cancelar</button>
         <button type="button" class="btn-salvar" onclick="salvarEdicaoMembro()">Salvar Alterações</button>
@@ -1132,30 +1133,54 @@
     await carregarDadosCompletosRede();
   });
 
-  async function enviarConvitePrimeiroAcesso(email, apenasReenviar = false) {
+  function formatarFoneWhatsApp(fone) {
+    const digits = String(fone || '').replace(/\D/g, '');
+    if (!digits) return '';
+    return digits.startsWith('55') ? digits : `55${digits}`;
+  }
+
+  function abrirWhatsAppComLink(membro, email, link) {
+    const fone = formatarFoneWhatsApp(membro?.whatsapp);
+    const nome = membro?.nome || 'líder';
+    const msg =
+      `Olá ${nome}, tudo bem? Segue seu link exclusivo para criar/redefinir sua senha de acesso ao painel de redes (${email}):\n\n` +
+      `${link}\n\n` +
+      `Por segurança, esse link expira em breve. Se precisar, me avise por aqui.`;
+
+    if (fone) {
+      window.open(`https://api.whatsapp.com/send?phone=${fone}&text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    } else if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(link).catch(() => {});
+      alert(`Líder sem WhatsApp cadastrado. Link copiado:\n${link}`);
+    } else {
+      prompt('Copie o link do líder:', link);
+    }
+  }
+
+  async function gerarLinkConviteLider(email) {
     const emailLimpo = (email || '').trim().toLowerCase();
     if (!emailLimpo) return { ok: false, motivo: 'E-mail vazio.' };
 
-    const secondaryApp = firebase.apps.find(app => app.name === 'SecondaryInviteApp')
-      || firebase.initializeApp(firebaseConfig, 'SecondaryInviteApp');
-    const secondaryAuth = secondaryApp.auth();
+    // Se publicar a Function em us-central1, troque para firebase.app().functions()
+    const fn = firebase.app().functions('southamerica-east1').httpsCallable('gerarLinkAcessoLider');
+    const res = await fn({ email: emailLimpo, origin: window.location.origin });
+    if (!res?.data?.link) throw new Error('Link não retornado pela função.');
+    return { ok: true, link: res.data.link };
+  }
 
+  async function enviarLinkLiderNoWhatsApp(docId) {
+    const m = membrosCache.find(x => x.id === docId);
+    const email = (m?.email || '').trim().toLowerCase();
+    if (!m || !email) {
+      alert("Cadastre um e-mail de acesso para este líder antes de gerar o link.");
+      return;
+    }
     try {
-      if (apenasReenviar) {
-        await secondaryAuth.sendPasswordResetEmail(emailLimpo);
-        return { ok: true, tipo: 'reenvio' };
-      }
-      const senhaTemp = `${Math.random().toString(36).slice(-10)}A1!`;
-      await secondaryAuth.createUserWithEmailAndPassword(emailLimpo, senhaTemp);
-      await secondaryAuth.sendPasswordResetEmail(emailLimpo);
-      await secondaryAuth.signOut();
-      return { ok: true, tipo: 'criado' };
+      const { link } = await gerarLinkConviteLider(email);
+      abrirWhatsAppComLink(m, email, link);
     } catch (err) {
-      if (err.code === 'auth/email-already-in-use') {
-        await secondaryAuth.sendPasswordResetEmail(emailLimpo);
-        return { ok: true, tipo: 'existente' };
-      }
-      throw err;
+      console.error("Erro ao gerar link de convite:", err);
+      alert(`Não foi possível gerar o link: ${err.message || err}`);
     }
   }
 
@@ -1267,6 +1292,9 @@
       const whatsDigits = liderObj.whatsapp ? liderObj.whatsapp.replace(/\D/g, '') : '';
       if (whatsDigits) {
         acoesLider.innerHTML += `<a href="https://api.whatsapp.com/send?phone=55${whatsDigits}&text=${encodeURIComponent('Olá líder ' + liderObj.nome + ', passando para alinhar sobre a rede!')}" target="_blank" rel="noopener noreferrer" class="btn-whats-mini">WhatsApp</a>`;
+      }
+      if (liderObj.email) {
+        acoesLider.innerHTML += `<button type="button" class="btn-invite" style="padding:7px 10px; font-size:0.75rem;" onclick="enviarLinkLiderNoWhatsApp('${escapeHtml(liderObj.id)}')">Link WhatsApp</button>`;
       }
       acoesLider.innerHTML += `<button type="button" class="btn-edit" onclick="abrirModalAlterarLider()">Alterar</button>`;
       acoesLider.innerHTML += `<button type="button" class="btn-edit" onclick="abrirModalEdicao('${escapeHtml(liderObj.id)}')">Editar</button>`;
@@ -1650,14 +1678,16 @@
     const categoria = document.getElementById('editCategoria').value;
     const email = document.getElementById('editEmail').value.trim().toLowerCase();
     const nome = document.getElementById('editNome').value.trim() || 'líder';
-    if (categoria !== 'Líder') return alert("O envio de convite é permitido apenas para Líderes.");
-    if (!email) return alert("Preencha o e-mail do líder antes de reenviar o convite.");
+    const whatsapp = document.getElementById('editWhatsapp').value.trim();
+
+    if (categoria !== 'Líder') return alert("A geração de link é permitida apenas para Líderes.");
+    if (!email) return alert("Preencha o e-mail do líder antes de gerar o link.");
     try {
-      const resultado = await enviarConvitePrimeiroAcesso(email, false);
-      alert(resultado.tipo === 'criado' ? `Conta criada e convite enviado para ${nome} (${email}).` : `Convite de definição de senha reenviado para ${nome} (${email}).`);
+      const { link } = await gerarLinkConviteLider(email);
+      abrirWhatsAppComLink({ nome, whatsapp }, email, link);
     } catch (err) {
-      console.error("Erro ao reenviar convite:", err);
-      alert(`Não foi possível enviar o convite: ${err.message || err}`);
+      console.error("Erro ao gerar link de convite:", err);
+      alert(`Não foi possível gerar o link: ${err.message || err}`);
     }
   }
 
@@ -1685,10 +1715,11 @@
       let avisoConvite = "";
       if (ehLiderAgora && email && (emailMudou || !eraLider)) {
         try {
-          const resultado = await enviarConvitePrimeiroAcesso(email, false);
-          if (resultado.ok) avisoConvite = resultado.tipo === 'existente' ? `\nLink de definição/redefinição de senha enviado para ${email}.` : `\nConvite de primeiro acesso enviado para ${email}.`;
+          const { link } = await gerarLinkConviteLider(email);
+          abrirWhatsAppComLink({ nome, whatsapp }, email, link);
+          avisoConvite = `\nLink exclusivo gerado para ${email} (envio via WhatsApp).`;
         } catch (authErr) {
-          avisoConvite = `\nMembro salvo, mas houve erro ao enviar o e-mail: ${authErr.message || authErr}`;
+          avisoConvite = `\nMembro salvo, mas houve erro ao gerar o link: ${authErr.message || authErr}`;
         }
       }
       limparCacheRede();
