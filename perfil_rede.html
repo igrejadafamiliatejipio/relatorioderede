@@ -468,11 +468,33 @@
 
     if (!mapaLeaflet) {
       mapaLeaflet = L.map('mapaRede').setView(ponto, coordsSelecionadas ? 16 : 13);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19,
-        subdomains: 'abcd',
-        attribution: '&copy; OpenStreetMap &copy; CARTO'
-      }).addTo(mapaLeaflet);
+
+      const camadaPrincipal = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 19,
+          attribution: 'Tiles &copy; Esri'
+        }
+      );
+
+      const camadaReserva = L.tileLayer(
+        'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+        {
+          maxZoom: 19,
+          attribution: '&copy; OpenStreetMap France'
+        }
+      );
+
+      let usouReserva = false;
+      camadaPrincipal.on('tileerror', () => {
+        if (usouReserva) return;
+        usouReserva = true;
+        mapaLeaflet.removeLayer(camadaPrincipal);
+        camadaReserva.addTo(mapaLeaflet);
+        document.getElementById('statusBusca').innerText = 'Mapa reserva ativo';
+      });
+
+      camadaPrincipal.addTo(mapaLeaflet);
 
       marcadorRede = L.marker(ponto, { draggable: true }).addTo(mapaLeaflet);
 
