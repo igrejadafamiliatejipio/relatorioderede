@@ -1161,8 +1161,7 @@
     const emailLimpo = (email || '').trim().toLowerCase();
     if (!emailLimpo) return { ok: false, motivo: 'E-mail vazio.' };
 
-    // Se publicar a Function em us-central1, troque para firebase.app().functions()
-    const fn = firebase.app().functions('southamerica-east1').httpsCallable('gerarLinkAcessoLider');
+    const fn = firebase.app().functions('us-central1').httpsCallable('gerarLinkAcessoLider');
     const res = await fn({ email: emailLimpo, origin: window.location.origin });
     if (!res?.data?.link) throw new Error('Link não retornado pela função.');
     return { ok: true, link: res.data.link };
