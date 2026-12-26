@@ -122,7 +122,7 @@
       line-height: 1.2;
     }
 
-    /* Métricas Responsivas (todos os 11 indicadores) */
+    /* Métricas Responsivas */
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -206,6 +206,31 @@
 
     tr:last-child td {
       border-bottom: none;
+    }
+
+    .email-muted {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .btn-editar-sup {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-editar-sup:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+      color: var(--primary);
     }
 
     .tag {
@@ -453,7 +478,7 @@
       color: #FFFFFF;
     }
 
-    /* Modal de Transferência */
+    /* Modais */
     .modal-overlay {
       position: fixed;
       top: 0;
@@ -474,13 +499,15 @@
       border-radius: 18px;
       padding: 22px;
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
     }
 
     .modal-title {
       font-size: 1.08rem;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       color: var(--text);
     }
 
@@ -491,15 +518,57 @@
       line-height: 1.4;
     }
 
-    .modal-select {
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.72rem;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .modal-select,
+    .modal-input {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       background-color: var(--input-bg);
       border: 1px solid var(--card-border);
       border-radius: 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--text);
       outline: none;
+    }
+
+    .modal-select:focus,
+    .modal-input:focus {
+      border-color: var(--primary);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: var(--sage-soft);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
     }
 
     .modal-actions {
@@ -507,6 +576,7 @@
       gap: 8px;
       justify-content: flex-end;
       margin-top: 18px;
+      flex-wrap: wrap;
     }
 
     .btn-modal-cancel {
@@ -531,8 +601,13 @@
       cursor: pointer;
     }
 
-    .btn-modal-confirm:hover {
+    .btn-modal-confirm:hover:not(:disabled) {
       background: var(--primary-hover);
+    }
+
+    .btn-modal-confirm:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .loading-box {
@@ -568,6 +643,7 @@
   <link rel="stylesheet" href="tema-redes.css?v=2">
 
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
 </head>
 <body>
@@ -618,6 +694,7 @@
               <th>Batizados</th>
               <th>Não Batizados</th>
               <th>Batiz. (Não Base)</th>
+              <th>Perfil</th>
             </tr>
           </thead>
           <tbody id="tabelaSupervisoresBody"></tbody>
@@ -625,7 +702,7 @@
       </div>
     </section>
 
-    <!-- ÁRVORE DE SUPERVISÃO (EXPLORAÇÃO INLINE) -->
+    <!-- ÁRVORE DE SUPERVISÃO -->
     <section>
       <div class="section-row">
         <div class="section-title">Árvore de Supervisão do Ministério</div>
@@ -648,6 +725,64 @@
 
   <div id="loading" class="loading-box">Carregando dados consolidados do Ministério...</div>
 </main>
+
+<!-- MODAL EDITAR PERFIL DO SUPERVISOR -->
+<div id="modalSupervisorPerfil" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-title">✏️ Editar Perfil do Supervisor</div>
+    <div class="modal-desc">Atualize os dados no cadastro e, se desejar, envie um e-mail de redefinição de senha para o endereço informado.</div>
+
+    <input type="hidden" id="supDocId">
+    <input type="hidden" id="supEmailAnterior">
+
+    <div class="form-group">
+      <label for="supNome">Nome Completo</label>
+      <input type="text" id="supNome" class="modal-input" readonly style="opacity: 0.75; cursor: not-allowed;">
+    </div>
+
+    <div class="form-group">
+      <label for="supEmail">E-mail de Acesso</label>
+      <input type="email" id="supEmail" class="modal-input" placeholder="supervisor@exemplo.com" oninput="aoAlterarEmailSupervisor()">
+    </div>
+
+    <div class="form-group">
+      <label for="supWhatsapp">WhatsApp</label>
+      <input type="text" id="supWhatsapp" class="modal-input" placeholder="(81) 99999-9999">
+    </div>
+
+    <div class="form-group">
+      <label for="supNascimento">Data de Nascimento</label>
+      <input type="date" id="supNascimento" class="modal-input">
+    </div>
+
+    <div class="form-group">
+      <label for="supSexo">Sexo</label>
+      <select id="supSexo" class="modal-select">
+        <option value="">Selecione...</option>
+        <option value="Masculino">Masculino</option>
+        <option value="Feminino">Feminino</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="supBatizado">Batizado?</label>
+      <select id="supBatizado" class="modal-select">
+        <option value="Sim">Sim</option>
+        <option value="Não">Não</option>
+      </select>
+    </div>
+
+    <label class="checkbox-row" for="chkEnviarResetSenha">
+      <input type="checkbox" id="chkEnviarResetSenha">
+      <span>Enviar e-mail de redefinição de senha para o e-mail informado acima ao salvar (requer conta ativa com esse e-mail no Firebase Auth).</span>
+    </label>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-modal-cancel" onclick="fecharModalSupervisorPerfil()">Cancelar</button>
+      <button type="button" class="btn-modal-confirm" id="btnSalvarPerfilSup" onclick="salvarPerfilSupervisor()">Salvar Perfil</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL DE TRANSFERÊNCIA DE REDE -->
 <div id="modalTransferencia" class="modal-overlay">
@@ -678,6 +813,7 @@
 
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
+  const auth = firebase.auth();
 
   db.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
     if (err.code == 'failed-precondition') {
@@ -842,11 +978,14 @@
     tabelaSup.innerHTML = '';
 
     if (listaSupervisoresGlobal.length === 0) {
-      tabelaSup.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Nenhum supervisor encontrado.</td></tr>`;
+      tabelaSup.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Nenhum supervisor encontrado.</td></tr>`;
     } else {
       listaSupervisoresGlobal.forEach(supNome => {
         const redesSup = perfisRedesMinisterio.filter(r => r.supervisao === supNome).map(r => r.nome);
         const membrosSup = membrosMinisterio.filter(m => m.supervisao === supNome || redesSup.includes(m.rede));
+        const cadastroSup = membrosMinisterio.find(
+          m => normalizarTexto(m.categoria) === 'supervisor' && normalizarTexto(m.nome) === normalizarTexto(supNome)
+        );
 
         const tRedes = redesSup.length;
         const tMembros = membrosSup.length;
@@ -855,21 +994,135 @@
         const tNaoBatizados = membrosSup.filter(m => m.batizado !== 'Sim').length;
         const tBatizadosNaoBase = membrosSup.filter(m => m.batizado === 'Sim' && !categoriasBase.includes(m.categoria)).length;
 
-        tabelaSup.innerHTML += `
-          <tr>
-            <td><strong>${escapeHtml(supNome)}</strong></td>
-            <td>${tRedes}</td>
-            <td>${tMembros}</td>
-            <td>${tBase}</td>
-            <td><span class="tag tag-green">${tBatizados}</span></td>
-            <td><span class="tag tag-yellow">${tNaoBatizados}</span></td>
-            <td><span class="tag tag-blue">${tBatizadosNaoBase}</span></td>
-          </tr>
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <strong>${escapeHtml(supNome)}</strong>
+            <span class="email-muted">${escapeHtml(cadastroSup?.email || 'Sem e-mail')}</span>
+          </td>
+          <td>${tRedes}</td>
+          <td>${tMembros}</td>
+          <td>${tBase}</td>
+          <td><span class="tag tag-green">${tBatizados}</span></td>
+          <td><span class="tag tag-yellow">${tNaoBatizados}</span></td>
+          <td><span class="tag tag-blue">${tBatizadosNaoBase}</span></td>
+          <td></td>
         `;
+
+        const btnEdit = document.createElement('button');
+        btnEdit.type = 'button';
+        btnEdit.className = 'btn-editar-sup';
+        btnEdit.textContent = 'Editar';
+        btnEdit.onclick = () => abrirModalSupervisorPerfil(supNome);
+        tr.lastElementChild.appendChild(btnEdit);
+
+        tabelaSup.appendChild(tr);
       });
     }
 
     renderizarArvoreSupervisao();
+  }
+
+  function abrirModalSupervisorPerfil(supNome) {
+    const cadastro = membrosMinisterio.find(
+      m => normalizarTexto(m.categoria) === 'supervisor' && normalizarTexto(m.nome) === normalizarTexto(supNome)
+    );
+
+    const emailAtual = (cadastro?.email || '').trim().toLowerCase();
+
+    document.getElementById('supDocId').value = cadastro?.id || '';
+    document.getElementById('supEmailAnterior').value = emailAtual;
+    document.getElementById('supNome').value = cadastro?.nome || supNome;
+    document.getElementById('supEmail').value = emailAtual;
+    document.getElementById('supWhatsapp').value = cadastro?.whatsapp || '';
+    document.getElementById('supNascimento').value = cadastro?.nascimento || '';
+    document.getElementById('supSexo').value = cadastro?.sexo || '';
+    document.getElementById('supBatizado').value = cadastro?.batizado || 'Sim';
+    document.getElementById('chkEnviarResetSenha').checked = false;
+
+    document.getElementById('modalSupervisorPerfil').style.display = 'flex';
+  }
+
+  function aoAlterarEmailSupervisor() {
+    const anterior = (document.getElementById('supEmailAnterior').value || '').trim().toLowerCase();
+    const atual = (document.getElementById('supEmail').value || '').trim().toLowerCase();
+    const chk = document.getElementById('chkEnviarResetSenha');
+    if (atual && atual !== anterior) {
+      chk.checked = true;
+    }
+  }
+
+  function fecharModalSupervisorPerfil() {
+    document.getElementById('modalSupervisorPerfil').style.display = 'none';
+  }
+
+  async function salvarPerfilSupervisor() {
+    const btn = document.getElementById('btnSalvarPerfilSup');
+    const docId = document.getElementById('supDocId').value;
+    const nome = document.getElementById('supNome').value.trim();
+    const email = document.getElementById('supEmail').value.trim().toLowerCase();
+    const emailAnterior = (document.getElementById('supEmailAnterior').value || '').trim().toLowerCase();
+    const whatsapp = document.getElementById('supWhatsapp').value.trim();
+    const nascimento = document.getElementById('supNascimento').value;
+    const sexo = document.getElementById('supSexo').value;
+    const batizado = document.getElementById('supBatizado').value;
+    const enviarReset = document.getElementById('chkEnviarResetSenha').checked;
+
+    if (enviarReset && !email) {
+      alert("Informe um e-mail para enviar o link de redefinição de senha.");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Salvando...';
+
+    try {
+      const payload = { email, whatsapp, nascimento, sexo, batizado };
+
+      if (docId) {
+        await db.collection('membros').doc(docId).update(payload);
+      } else {
+        await db.collection('membros').add({
+          nome,
+          ministerio: ministerioAtivo,
+          categoria: 'Supervisor',
+          rede: 'Supervisão Geral',
+          supervisao: nome,
+          ...payload,
+          status: 'ATIVO',
+          criadoEm: new Date().toISOString()
+        });
+      }
+
+      let msgReset = '';
+      if (enviarReset && email) {
+        try {
+          await auth.sendPasswordResetEmail(email);
+          msgReset = `\n• E-mail de redefinição de senha enviado para ${email} (verifique Spam/Lixo eletrônico).`;
+        } catch (authErr) {
+          console.error("Erro ao enviar reset de senha:", authErr);
+          if (authErr.code === 'auth/user-not-found') {
+            msgReset = `\n• Perfil salvo, mas o e-mail ${email} ainda não possui conta no Firebase Auth para receber redefinição de senha.`;
+          } else if (authErr.code === 'auth/invalid-email') {
+            msgReset = `\n• Perfil salvo, mas o e-mail ${email} é inválido para redefinição de senha.`;
+          } else {
+            msgReset = `\n• Perfil salvo, mas não foi possível enviar o e-mail de redefinição (${authErr.message}).`;
+          }
+        }
+      } else if (email && email !== emailAnterior) {
+        msgReset = `\n• E-mail atualizado no cadastro (nenhum e-mail de redefinição foi disparado).`;
+      }
+
+      fecharModalSupervisorPerfil();
+      alert(`Perfil de "${nome}" atualizado com sucesso.${msgReset}`);
+      await carregarDadosConsolidados();
+    } catch (err) {
+      console.error("Erro ao salvar perfil do supervisor:", err);
+      alert("Erro ao salvar o perfil do supervisor.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Salvar Perfil';
+    }
   }
 
   function renderizarArvoreSupervisao() {
