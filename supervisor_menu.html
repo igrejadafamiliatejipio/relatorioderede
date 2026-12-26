@@ -518,6 +518,17 @@
     input:focus, select:focus { border-color: var(--primary); }
     select option { background-color: var(--card-bg); color: var(--text); }
 
+    .perfil-aviso-auth {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+
     .modal-footer {
       display: flex;
       gap: 8px;
@@ -656,6 +667,8 @@
     <div class="modal-header">👤 Meu Perfil</div>
     <input type="hidden" id="perfilDocId">
 
+    <div id="perfilAvisoAuth" class="perfil-aviso-auth" style="display:none;"></div>
+
     <div class="form-group">
       <label>Nome Completo</label>
       <input type="text" id="perfilNome" readonly style="opacity: 0.7; cursor: not-allowed;">
@@ -690,7 +703,7 @@
 
     <div class="modal-footer">
       <button type="button" class="btn-cancelar" onclick="fecharModalPerfil()">Cancelar</button>
-      <button type="button" class="btn-salvar" onclick="salvarMeuPerfil()">Salvar Alterações</button>
+      <button type="button" class="btn-salvar" id="btnSalvarPerfil" onclick="salvarMeuPerfil()">Salvar Alterações</button>
     </div>
   </div>
 </div>
@@ -708,6 +721,7 @@
 
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
+  const auth = firebase.auth();
 
   let nomeSup = '';
   let ministerioAtivo = 'TOPO';
@@ -716,6 +730,28 @@
   let filtroNotifAtual = 'todas';
   let unsubscribeNotif = null;
   let unsubscribeAgenda = null;
+
+  function aguardarUsuarioAuth(timeoutMs = 2500) {
+    if (auth.currentUser) return Promise.resolve(auth.currentUser);
+    return new Promise(resolve => {
+      let resolvido = false;
+      const timer = setTimeout(() => {
+        if (!resolvido) {
+          resolvido = true;
+          unsub();
+          resolve(auth.currentUser || null);
+        }
+      }, timeoutMs);
+      const unsub = auth.onAuthStateChanged(user => {
+        if (!resolvido) {
+          resolvido = true;
+          clearTimeout(timer);
+          unsub();
+          resolve(user || null);
+        }
+      });
+    });
+  }
 
   function escapeHtml(txt) {
     return String(txt ?? '')
@@ -1053,20 +1089,25 @@
 
   function irPara(pagina) { window.location.href = pagina; }
   async function sair() {
-    try { await firebase.auth().signOut(); } catch (e) { console.error(e); }
+    try { await auth.signOut(); } catch (e) { console.error(e); }
     sessionStorage.clear();
     window.location.href = "index.html";
   }
 
   async function abrirMeuPerfil() {
     const modal = document.getElementById('modalPerfil');
+    const avisoEl = document.getElementById('perfilAvisoAuth');
     modal.style.display = 'flex';
+    avisoEl.style.display = 'none';
 
     try {
-      const snapshot = await db.collection('membros')
-        .where('nome', '==', nomeSup)
-        .where('categoria', '==', 'Supervisor')
-        .get();
+      const [snapshot, user] = await Promise.all([
+        db.collection('membros')
+          .where('nome', '==', nomeSup)
+          .where('categoria', '==', 'Supervisor')
+          .get(),
+        aguardarUsuarioAuth()
+      ]);
 
       if (!snapshot.empty) {
         const doc = snapshot.docs[0];
@@ -1074,13 +1115,24 @@
 
         document.getElementById('perfilDocId').value = doc.id;
         document.getElementById('perfilNome').value = data.nome || nomeSup;
-        document.getElementById('perfilEmail').value = data.email || '';
+        document.getElementById('perfilEmail').value = (user?.email || data.email || '').trim().toLowerCase();
         document.getElementById('perfilWhatsapp').value = data.whatsapp || '';
         document.getElementById('perfilNascimento').value = data.nascimento || '';
         document.getElementById('perfilSexo').value = data.sexo || '';
         document.getElementById('perfilBatizado').value = data.batizado || 'Sim';
       } else {
         document.getElementById('perfilNome').value = nomeSup;
+        if (user?.email) {
+          document.getElementById('perfilEmail').value = user.email.trim().toLowerCase();
+        }
+      }
+
+      if (!user) {
+        avisoEl.style.display = 'block';
+        avisoEl.textContent = 'Sessão do Firebase Auth não detectada neste navegador. Os dados do perfil serão salvos, mas para alterar o e-mail de login é preciso entrar novamente pela tela inicial.';
+      } else if (user.email) {
+        avisoEl.style.display = 'block';
+        avisoEl.textContent = `Conta autenticada: ${user.email}. Ao trocar, o link de confirmação vai para o novo e-mail (verifique Spam/Lixo eletrônico).`;
       }
     } catch (err) {
       console.error("Erro ao carregar perfil:", err);
@@ -1093,6 +1145,7 @@
   }
 
   async function salvarMeuPerfil() {
+    const btnSalvar = document.getElementById('btnSalvarPerfil');
     const docId = document.getElementById('perfilDocId').value;
     const email = document.getElementById('perfilEmail').value.trim().toLowerCase();
     const whatsapp = document.getElementById('perfilWhatsapp').value.trim();
@@ -1100,41 +1153,58 @@
     const sexo = document.getElementById('perfilSexo').value;
     const batizado = document.getElementById('perfilBatizado').value;
 
-    const user = firebase.auth().currentUser;
-    const emailAtualAuth = (user?.email || '').trim().toLowerCase();
+    btnSalvar.disabled = true;
+    btnSalvar.innerText = 'Salvando...';
+
     let emailConfirmacaoEnviado = false;
     let avisoAuthSemSessao = false;
 
-    if (email && email !== emailAtualAuth) {
-      if (user) {
-        try {
-          await user.verifyBeforeUpdateEmail(email);
-          emailConfirmacaoEnviado = true;
-        } catch (authErr) {
-          console.error("Erro ao solicitar troca de e-mail no Auth:", authErr);
-          if (authErr.code === 'auth/requires-recent-login') {
-            alert("Por segurança, saia do sistema e entre novamente antes de alterar seu e-mail de acesso.");
-          } else if (authErr.code === 'auth/email-already-in-use') {
-            alert("Esse novo e-mail já está em uso por outra conta.");
-          } else if (authErr.code === 'auth/invalid-email') {
-            alert("Informe um e-mail válido.");
-          } else {
-            alert("Não foi possível enviar o e-mail de confirmação: " + authErr.message);
-          }
-          return;
-        }
-      } else {
-        avisoAuthSemSessao = true;
-      }
-    }
-
-    fecharModalPerfil();
-
     try {
+      const user = await aguardarUsuarioAuth();
+      if (user) {
+        try { await user.reload(); } catch (_) {}
+      }
+      const usuarioAtual = auth.currentUser || user;
+      const emailAtualAuth = (usuarioAtual?.email || '').trim().toLowerCase();
+
+      if (email && email !== emailAtualAuth) {
+        if (usuarioAtual) {
+          try {
+            await usuarioAtual.verifyBeforeUpdateEmail(email);
+            emailConfirmacaoEnviado = true;
+          } catch (authErr) {
+            console.error("Erro ao solicitar troca de e-mail no Auth:", authErr);
+            if (authErr.code === 'auth/requires-recent-login') {
+              alert("Por segurança, saia do sistema e entre novamente antes de alterar seu e-mail de acesso.");
+            } else if (authErr.code === 'auth/email-already-in-use') {
+              alert("Esse novo e-mail já está em uso por outra conta.");
+            } else if (authErr.code === 'auth/invalid-email') {
+              alert("Informe um e-mail válido.");
+            } else if (authErr.code === 'auth/operation-not-allowed') {
+              alert("A verificação antes de atualizar e-mail não está habilitada no Firebase Console.");
+            } else {
+              alert("Não foi possível enviar o e-mail de confirmação: " + authErr.message);
+            }
+            return;
+          }
+        } else {
+          avisoAuthSemSessao = true;
+        }
+      }
+
+      const dadosPerfil = {
+        whatsapp,
+        nascimento,
+        sexo,
+        batizado
+      };
+      // Só atualiza o e-mail no Firestore se não houver troca pendente no Auth (ou se já coincidir)
+      if (!emailConfirmacaoEnviado && !avisoAuthSemSessao) {
+        dadosPerfil.email = email;
+      }
+
       if (docId) {
-        await db.collection('membros').doc(docId).update({
-          email, whatsapp, nascimento, sexo, batizado
-        });
+        await db.collection('membros').doc(docId).update(dadosPerfil);
       } else {
         await db.collection('membros').add({
           nome: nomeSup,
@@ -1142,14 +1212,20 @@
           categoria: 'Supervisor',
           rede: 'Supervisão Geral',
           supervisao: nomeSup,
-          email, whatsapp, nascimento, sexo, batizado,
+          email: emailConfirmacaoEnviado ? (emailAtualAuth || '') : email,
+          whatsapp,
+          nascimento,
+          sexo,
+          batizado,
           status: 'ATIVO',
           criadoEm: new Date().toISOString()
         });
       }
 
+      fecharModalPerfil();
+
       if (emailConfirmacaoEnviado) {
-        alert(`Perfil salvo. Enviamos um link de confirmação para ${email}; clique nele para concluir a troca do e-mail de login.`);
+        alert(`Enviamos um link de confirmação para ${email} (verifique também o Spam). O e-mail de login só muda após clicar no link; o e-mail salvo no cadastro permanece até a confirmação.`);
       } else if (avisoAuthSemSessao) {
         alert("Dados salvos no perfil, mas não há sessão ativa no Firebase Auth para alterar o e-mail de login. Entre novamente com sua conta para confirmar a troca.");
       } else {
@@ -1158,6 +1234,9 @@
     } catch (err) {
       console.error("Erro ao salvar perfil:", err);
       alert("Erro ao salvar suas informações.");
+    } finally {
+      btnSalvar.disabled = false;
+      btnSalvar.innerText = 'Salvar Alterações';
     }
   }
 </script>
