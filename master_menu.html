@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu Master - IF Tejipió</title>
+  <style>
+    :root {
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --ok: #2F7D3E;
+      --warn: #A67C00;
+      --danger: #B83A35;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 880px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-voltar {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-voltar:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .logo-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    .hero-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .badge-topo {
+      display: inline-block;
+      width: fit-content;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .hero-header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Grade de módulos (estilo menu) */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .menu-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.12s, background 0.2s;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .menu-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .menu-card.ativo {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
+
+    .menu-card.breve {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .menu-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--sage-soft);
+      border: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    .menu-card.ativo .menu-icon {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .menu-card h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .menu-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Painel de gestão */
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .panel-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.7fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+
+    label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="search"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    /* Autocomplete de membros */
+    .search-results {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(36, 41, 18, 0.14);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 60;
+    }
+
+    .search-results.aberto {
+      display: block;
+    }
+
+    .search-option {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--card-border);
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .search-option:last-child {
+      border-bottom: none;
+    }
+
+    .search-option:hover {
+      background: var(--sage-soft);
+    }
+
+    .search-option strong {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .search-option small {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .selected-chip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--sage-soft);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .selected-chip.visivel {
+      display: flex;
+    }
+
+    .btn-limpar-chip {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .field-warn {
+      font-size: 0.74rem;
+      color: var(--warn);
+      font-weight: 600;
+    }
+
+    .checks-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .check-pill input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-soft {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-soft:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background: rgba(184, 58, 53, 0.1);
+      color: var(--danger);
+      border: 1px solid rgba(184, 58, 53, 0.25);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .lista-acessos {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .acesso-item {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .acesso-item.inativo {
+      border-left-color: var(--warn);
+      opacity: 0.8;
+    }
+
+    .acesso-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .acesso-info strong {
+      font-size: 0.94rem;
+    }
+
+    .acesso-email {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text-muted);
+    }
+
+    .tag.ok {
+      background: rgba(47, 125, 62, 0.12);
+      color: var(--ok);
+      border-color: rgba(47, 125, 62, 0.28);
+    }
+
+    .tag.warn {
+      background: rgba(166, 124, 0, 0.12);
+      color: var(--warn);
+      border-color: rgba(166, 124, 0, 0.28);
+    }
+
+    .state-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .toast {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 1200;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.visivel {
+      display: block;
+    }
+
+    @media (max-width: 700px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="tema-redes.css?v=1">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<main class="page-shell">
+  <header class="top-bar">
+    <a href="index.html" class="btn-voltar">← Voltar ao início</a>
+    <div class="brand-pill">
+      <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+      <span id="labelUsuario">Verificando acesso Master...</span>
+    </div>
+  </header>
+
+  <section class="hero-header">
+    <span class="badge-topo">IF TEJIPIÓ • ACESSO MASTER</span>
+    <h1>Menu Master</h1>
+    <p>Central administrativa para liberar acessos e gerenciar módulos do sistema.</p>
+  </section>
+
+  <div id="loading" class="state-box">Validando sessão Master...</div>
+  <div id="areaBloqueio" class="state-box" style="display: none;"></div>
+
+  <div id="areaMaster" style="display: none; flex-direction: column; gap: 18px;">
+    <!-- Grade de opções estilo supervisor_menu -->
+    <section class="menu-grid">
+      <button type="button" class="menu-card ativo" id="cardModuloConsolidacao" onclick="abrirModulo('consolidacao')">
+        <div class="menu-icon">🔐</div>
+        <h3>Acessos à Consolidação</h3>
+        <p>Busque o membro pelo nome para puxar o e-mail e liberar acesso às fichas de consolidação.</p>
+      </button>
+
+      <a href="consolidacao_painel.html" class="menu-card">
+        <div class="menu-icon">📋</div>
+        <h3>Painel de Consolidação</h3>
+        <p>Abrir o painel operacional com indicações de rede, histórico e encaminhamento.</p>
+      </a>
+
+      <div class="menu-card breve">
+        <div class="menu-icon">⚙️</div>
+        <h3>Novos módulos Master</h3>
+        <p>Espaço reservado para próximas configurações globais do sistema.</p>
+      </div>
+    </section>
+
+    <!-- Módulo: E-mails de acesso à consolidação -->
+    <section class="panel-card" id="moduloConsolidacao">
+      <div class="panel-header">
+        <div>
+          <h2>Acessos à Consolidação</h2>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+            Pesquise pelo nome do membro para puxar o e-mail automaticamente e definir as permissões.
+          </p>
+        </div>
+        <button type="button" class="btn-soft" onclick="carregarTudo()">↻ Atualizar lista</button>
+      </div>
+
+      <form id="formAcesso" onsubmit="salvarAcesso(event)" style="display: flex; flex-direction: column; gap: 12px;">
+        <!-- Campo de busca por membro -->
+        <div class="form-group" id="boxBuscaMembro">
+          <label for="buscaMembroAcesso">Buscar Membro pelo Nome *</label>
+          <input
+            type="text"
+            id="buscaMembroAcesso"
+            placeholder="Digite o nome, rede ou e-mail do membro..."
+            autocomplete="off"
+            oninput="filtrarMembros()"
+            onfocus="filtrarMembros()"
+          >
+          <div class="search-results" id="resultadosMembros"></div>
+          <div class="selected-chip" id="chipMembroSelecionado">
+            <span id="textoMembroSelecionado"></span>
+            <button type="button" class="btn-limpar-chip" onclick="limparMembroSelecionado()" title="Trocar membro">✕</button>
+          </div>
+          <span id="avisoSemEmail" class="field-warn" style="display: none;">
+            Este membro ainda não possui e-mail cadastrado em "membros". Digite o e-mail de login dele abaixo.
+          </span>
+        </div>
+
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="emailAcesso">E-mail de Login (puxado do membro) *</label>
+            <input type="email" id="emailAcesso" required placeholder="Selecione um membro acima">
+          </div>
+          <div class="form-group">
+            <label for="nomeAcesso">Nome do Membro *</label>
+            <input type="text" id="nomeAcesso" required placeholder="Nome completo">
+          </div>
+          <div class="form-group">
+            <label for="ministerioAcesso">Ministério</label>
+            <input type="text" id="ministerioAcesso" value="TOPO" placeholder="Ex.: TOPO">
+          </div>
+        </div>
+
+        <div class="checks-row">
+          <label class="check-pill"><input type="checkbox" id="chkAtivo" checked> Ativo</label>
+          <label class="check-pill"><input type="checkbox" id="chkPodeVer" checked> Pode ver</label>
+          <label class="check-pill"><input type="checkbox" id="chkPodeEncaminhar" checked> Pode encaminhar</label>
+          <label class="check-pill"><input type="checkbox" id="chkPodeExcluir"> Pode excluir</label>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="btn-primary" id="btnSalvarAcesso">Autorizar membro</button>
+          <button type="button" class="btn-soft" id="btnLimparForm" onclick="limparFormulario()" style="display: none;">Cancelar edição</button>
+        </div>
+      </form>
+
+      <div class="form-group">
+        <input type="search" id="buscaAcesso" placeholder="Filtrar autorizados por nome, e-mail ou ministério..." oninput="renderizarListaAcessos()">
+      </div>
+
+      <div class="lista-acessos" id="listaAcessos">
+        <div class="state-box">Carregando e-mails cadastrados...</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB7FJXs9wiRFYIs2ugZoWrw7jTXPR5weGk",
+    authDomain: "app-redes-iftejipio.firebaseapp.com",
+    projectId: "app-redes-iftejipio",
+    storageBucket: "app-redes-iftejipio.firebasestorage.app",
+    messagingSenderId: "954529090793",
+    appId: "1:954529090793:web:6702d102b6e5b178b6b478",
+    measurementId: "G-2MJ96WMYQ5"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const auth = firebase.auth();
+
+  // Adicione aqui os e-mails com acesso ao Menu Master (em minúsculas)
+  const EMAILS_MASTER = [
+    // 'seuemail@dominio.com.br'
+  ];
+
+  let usuarioAtual = null;
+  let membrosCache = [];
+  let membroSelecionado = null;
+  let acessosCache = [];
+  let editandoEmailId = null;
+
+  function normalizarTexto(txt) {
+    return String(txt || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+  function normalizarEmail(email) {
+    return String(email || '').trim().toLowerCase();
+  }
+
+  function escapeHtml(txt) {
+    return String(txt ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function mostrarToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('visivel');
+    setTimeout(() => t.classList.remove('visivel'), 2800);
+  }
+
+  function ehMasterAutorizado(email) {
+    if (!EMAILS_MASTER.length) return true;
+    return EMAILS_MASTER.map(normalizarEmail).includes(normalizarEmail(email));
+  }
+
+  function abrirModulo(nome) {
+    if (nome === 'consolidacao') {
+      document.getElementById('moduloConsolidacao').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#boxBuscaMembro')) {
+      document.getElementById('resultadosMembros')?.classList.remove('aberto');
+    }
+  });
+
+  auth.onAuthStateChanged(async (user) => {
+    const loading = document.getElementById('loading');
+    const bloq = document.getElementById('areaBloqueio');
+
+    if (!user || !user.email) {
+      loading.style.display = 'none';
+      bloq.style.display = 'block';
+      bloq.innerHTML = 'Você precisa fazer login para acessar o Menu Master.<br><br><a class="btn-soft" href="index.html">Ir para o Login</a>';
+      document.getElementById('labelUsuario').textContent = 'Não autenticado';
+      return;
+    }
+
+    usuarioAtual = user;
+    const email = normalizarEmail(user.email);
+
+    if (!ehMasterAutorizado(email)) {
+      loading.style.display = 'none';
+      bloq.style.display = 'block';
+      bloq.innerHTML = `Acesso restrito.<br>O e-mail <strong>${escapeHtml(email)}</strong> não está na lista de administradores Master.`;
+      document.getElementById('labelUsuario').textContent = 'Acesso negado';
+      return;
+    }
+
+    document.getElementById('labelUsuario').textContent = `Master: ${email}`;
+    loading.style.display = 'none';
+    document.getElementById('areaMaster').style.display = 'flex';
+    await carregarTudo();
+  });
+
+  async function carregarTudo() {
+    await Promise.all([carregarMembros(), carregarAcessos()]);
+  }
+
+  async function carregarMembros() {
+    try {
+      const snap = await db.collection('membros').get();
+      const temp = [];
+      snap.forEach(doc => {
+        const d = doc.data() || {};
+        if (d.status === 'INATIVO') return;
+        const nome = String(d.nome || '').trim();
+        if (!nome) return;
+        temp.push({
+          id: doc.id,
+          nome,
+          email: normalizarEmail(d.email || d.emailLogin || ''),
+          rede: String(d.rede || '').trim() || 'Sem rede',
+          categoria: String(d.categoria || '').trim()
+        });
+      });
+      membrosCache = temp.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    } catch (err) {
+      console.error('Erro ao carregar membros:', err);
+    }
+  }
+
+  function filtrarMembros() {
+    const termo = normalizarTexto(document.getElementById('buscaMembroAcesso').value);
+    const box = document.getElementById('resultadosMembros');
+
+    const matches = membrosCache
+      .filter(m =>
+        !termo ||
+        normalizarTexto(m.nome).includes(termo) ||
+        normalizarTexto(m.rede).includes(termo) ||
+        normalizarTexto(m.email).includes(termo)
+      )
+      .slice(0, 12);
+
+    if (!matches.length) {
+      box.innerHTML = '<div class="search-option"><small>Nenhum membro encontrado para essa busca.</small></div>';
+      box.classList.add('aberto');
+      return;
+    }
+
+    box.innerHTML = matches.map((m, idx) => `
+      <button type="button" class="search-option" onclick="selecionarMembro(${idx})">
+        <strong>${escapeHtml(m.nome)}</strong>
+        <small>Rede: ${escapeHtml(m.rede)} • ${m.email ? escapeHtml(m.email) : 'Sem e-mail cadastrado'}</small>
+      </button>
+    `).join('');
+
+    box._matches = matches;
+    box.classList.add('aberto');
+  }
+
+  function selecionarMembro(idx) {
+    const box = document.getElementById('resultadosMembros');
+    const item = box._matches?.[idx];
+    if (!item) return;
+
+    membroSelecionado = item;
+    document.getElementById('buscaMembroAcesso').value = item.nome;
+    document.getElementById('nomeAcesso').value = item.nome;
+    document.getElementById('emailAcesso').value = item.email || '';
+
+    const chipTexto = item.email
+      ? `${item.nome} • ${item.email} • Rede: ${item.rede}`
+      : `${item.nome} • Rede: ${item.rede} (sem e-mail no cadastro)`;
+
+    document.getElementById('textoMembroSelecionado').textContent = chipTexto;
+    document.getElementById('chipMembroSelecionado').classList.add('visivel');
+    document.getElementById('avisoSemEmail').style.display = item.email ? 'none' : 'block';
+    box.classList.remove('aberto');
+
+    if (!item.email) {
+      document.getElementById('emailAcesso').focus();
+    }
+  }
+
+  function limparMembroSelecionado() {
+    membroSelecionado = null;
+    document.getElementById('buscaMembroAcesso').value = '';
+    document.getElementById('chipMembroSelecionado').classList.remove('visivel');
+    document.getElementById('avisoSemEmail').style.display = 'none';
+    if (!editandoEmailId) {
+      document.getElementById('nomeAcesso').value = '';
+      document.getElementById('emailAcesso').value = '';
+    }
+  }
+
+  async function carregarAcessos() {
+    const container = document.getElementById('listaAcessos');
+    try {
+      const snap = await db.collection('permissoes_consolidacao').get();
+      acessosCache = [];
+      snap.forEach(doc => {
+        acessosCache.push({ id: doc.id, ...doc.data() });
+      });
+      acessosCache.sort((a, b) => String(a.nome || a.id).localeCompare(String(b.nome || b.id), 'pt-BR'));
+      renderizarListaAcessos();
+    } catch (err) {
+      console.error('Erro ao carregar permissoes_consolidacao:', err);
+      container.innerHTML = '<div class="state-box">Não foi possível carregar os acessos. Verifique as regras do Firestore.</div>';
+    }
+  }
+
+  function renderizarListaAcessos() {
+    const container = document.getElementById('listaAcessos');
+    const termo = normalizarTexto(document.getElementById('buscaAcesso').value);
+
+    const filtrados = acessosCache.filter(item => {
+      if (!termo) return true;
+      const hay = normalizarTexto(`${item.nome || ''} ${item.email || item.id} ${item.ministerio || ''}`);
+      return hay.includes(termo);
+    });
+
+    if (!filtrados.length) {
+      container.innerHTML = '<div class="state-box">Nenhum membro autorizado em <code>permissoes_consolidacao</code> ainda.</div>';
+      return;
+    }
+
+    container.innerHTML = filtrados.map(item => {
+      const ativo = item.ativo === true;
+      const email = item.email || item.id;
+      return `
+        <article class="acesso-item ${ativo ? '' : 'inativo'}">
+          <div class="acesso-info">
+            <strong>${escapeHtml(item.nome || 'Sem nome')}</strong>
+            <span class="acesso-email">${escapeHtml(email)} • Ministério: ${escapeHtml(item.ministerio || 'TOPO')}</span>
+            <div class="badges-row">
+              <span class="tag ${ativo ? 'ok' : 'warn'}">${ativo ? 'Ativo' : 'Pausado'}</span>
+              ${item.podeVer ? '<span class="tag">Ver</span>' : ''}
+              ${item.podeEncaminhar ? '<span class="tag">Encaminhar</span>' : ''}
+              ${item.podeExcluir ? '<span class="tag">Excluir</span>' : ''}
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-soft" onclick="editarAcesso('${escapeHtml(item.id)}')">Editar</button>
+            <button type="button" class="btn-soft" onclick="alternarAtivo('${escapeHtml(item.id)}', ${ativo})">
+              ${ativo ? 'Pausar' : 'Ativar'}
+            </button>
+            <button type="button" class="btn-danger" onclick="removerAcesso('${escapeHtml(item.id)}')">Remover</button>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  async function salvarAcesso(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSalvarAcesso');
+    const email = normalizarEmail(document.getElementById('emailAcesso').value);
+    const nome = document.getElementById('nomeAcesso').value.trim();
+    const ministerio = document.getElementById('ministerioAcesso').value.trim() || 'TOPO';
+
+    if (!email || !nome) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Salvando...';
+
+    try {
+      await db.collection('permissoes_consolidacao').doc(email).set({
+        email,
+        nome,
+        ministerio,
+        membroId: membroSelecionado?.id || null,
+        redeMembro: membroSelecionado?.rede || '',
+        ativo: document.getElementById('chkAtivo').checked,
+        podeVer: document.getElementById('chkPodeVer').checked,
+        podeEncaminhar: document.getElementById('chkPodeEncaminhar').checked,
+        podeExcluir: document.getElementById('chkPodeExcluir').checked,
+        atualizadoPor: normalizarEmail(usuarioAtual.email),
+        atualizadoEm: new Date().toISOString()
+      }, { merge: true });
+
+      mostrarToast(editandoEmailId ? 'Permissão atualizada!' : 'Membro autorizado com sucesso!');
+      limparFormulario();
+      await carregarAcessos();
+    } catch (err) {
+      console.error('Erro ao salvar permissão:', err);
+      alert('Não foi possível salvar. Verifique as regras do Firestore para permissoes_consolidacao.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Autorizar membro';
+    }
+  }
+
+  function editarAcesso(docId) {
+    const item = acessosCache.find(x => x.id === docId);
+    if (!item) return;
+
+    editandoEmailId = docId;
+    membroSelecionado = item.membroId ? { id: item.membroId, rede: item.redeMembro || '' } : null;
+    document.getElementById('buscaMembroAcesso').value = item.nome || '';
+    document.getElementById('emailAcesso').value = item.email || item.id;
+    document.getElementById('emailAcesso').disabled = true;
+    document.getElementById('nomeAcesso').value = item.nome || '';
+    document.getElementById('ministerioAcesso').value = item.ministerio || 'TOPO';
+    document.getElementById('chkAtivo').checked = item.ativo === true;
+    document.getElementById('chkPodeVer').checked = item.podeVer === true;
+    document.getElementById('chkPodeEncaminhar').checked = item.podeEncaminhar === true;
+    document.getElementById('chkPodeExcluir').checked = item.podeExcluir === true;
+    document.getElementById('avisoSemEmail').style.display = 'none';
+    document.getElementById('btnLimparForm').style.display = 'inline-block';
+    document.getElementById('formAcesso').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function limparFormulario() {
+    editandoEmailId = null;
+    membroSelecionado = null;
+    document.getElementById('formAcesso').reset();
+    document.getElementById('emailAcesso').disabled = false;
+    document.getElementById('ministerioAcesso').value = 'TOPO';
+    document.getElementById('chkAtivo').checked = true;
+    document.getElementById('chkPodeVer').checked = true;
+    document.getElementById('chkPodeEncaminhar').checked = true;
+    document.getElementById('chkPodeExcluir').checked = false;
+    document.getElementById('chipMembroSelecionado').classList.remove('visivel');
+    document.getElementById('avisoSemEmail').style.display = 'none';
+    document.getElementById('btnLimparForm').style.display = 'none';
+  }
+
+  async function alternarAtivo(docId, estadoAtual) {
+    try {
+      await db.collection('permissoes_consolidacao').doc(docId).update({
+        ativo: !estadoAtual,
+        atualizadoPor: normalizarEmail(usuarioAtual.email),
+        atualizadoEm: new Date().toISOString()
+      });
+      mostrarToast(!estadoAtual ? 'Acesso ativado!' : 'Acesso pausado!');
+      await carregarAcessos();
+    } catch (err) {
+      console.error('Erro ao alternar status:', err);
+      alert('Não foi possível alterar o status.');
+    }
+  }
+
+  async function removerAcesso(docId) {
+    if (!confirm(`Remover o acesso de ${docId}?`)) return;
+    try {
+      await db.collection('permissoes_consolidacao').doc(docId).delete();
+      mostrarToast('Acesso removido!');
+      await carregarAcessos();
+    } catch (err) {
+      console.error('Erro ao remover acesso:', err);
+      alert('Não foi possível remover o acesso.');
+    }
+  }
+</script>
+</body>
+</html>
