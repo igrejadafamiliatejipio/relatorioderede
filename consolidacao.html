@@ -141,16 +141,11 @@
       gap: 12px;
     }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 12px;
-    }
-
     .form-group {
       display: flex;
       flex-direction: column;
       gap: 5px;
+      position: relative;
     }
 
     label {
@@ -163,6 +158,12 @@
 
     .req {
       color: var(--danger);
+    }
+
+    .field-hint {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.3;
     }
 
     input, select, textarea {
@@ -182,15 +183,119 @@
       background-color: #FFFFFF;
     }
 
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-maps {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-maps:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
     .condicional-box {
       display: none;
-      margin-top: 2px;
+      position: relative;
     }
 
     .condicional-box.ativo {
       display: flex;
       flex-direction: column;
       gap: 5px;
+    }
+
+    /* Autocomplete / Combobox */
+    .search-results {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      margin-top: 4px;
+      background: var(--card-bg);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(36, 41, 18, 0.14);
+      max-height: 230px;
+      overflow-y: auto;
+      z-index: 50;
+    }
+
+    .search-results.aberto {
+      display: block;
+    }
+
+    .search-option {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--card-border);
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .search-option:last-child {
+      border-bottom: none;
+    }
+
+    .search-option:hover {
+      background: var(--sage-soft);
+    }
+
+    .search-option strong {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .search-option small {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .selected-chip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--sage-soft);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .selected-chip.visivel {
+      display: flex;
+    }
+
+    .btn-limpar-chip {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.82rem;
     }
 
     .btn-submit {
@@ -211,10 +316,6 @@
       background: var(--primary-hover);
     }
 
-    .btn-submit:active:not(:disabled) {
-      transform: scale(0.99);
-    }
-
     .btn-submit:disabled {
       opacity: 0.65;
       cursor: not-allowed;
@@ -228,7 +329,6 @@
       padding: 4px 8px;
     }
 
-    /* Tela de Sucesso */
     .sucesso-card {
       display: none;
       background: var(--card-bg);
@@ -287,8 +387,12 @@
     }
 
     @media (max-width: 520px) {
-      .grid-2, .grid-3 {
+      .grid-2 {
         grid-template-columns: 1fr;
+      }
+      .input-with-btn {
+        flex-direction: column;
+        align-items: stretch;
       }
       .top-bar {
         flex-wrap: wrap;
@@ -317,18 +421,17 @@
     <p>Preencha os dados para acompanhamento pastoral. Não é necessário fazer login.</p>
   </section>
 
-  <!-- FORMULÁRIO -->
   <form id="formConsolidacao" class="form-card" onsubmit="salvarFicha(event)">
     <div class="section-divider">Dados Pessoais</div>
 
-    <div class="grid-3">
+    <div class="grid-2">
       <div class="form-group">
         <label for="nome">Nome Completo <span class="req">*</span></label>
         <input type="text" id="nome" required placeholder="Nome completo da pessoa">
       </div>
       <div class="form-group">
-        <label for="idade">Idade <span class="req">*</span></label>
-        <input type="number" id="idade" min="1" max="120" required placeholder="Ex.: 18">
+        <label for="dataNascimento">Data de Nascimento <span class="req">*</span></label>
+        <input type="date" id="dataNascimento" required>
       </div>
     </div>
 
@@ -370,21 +473,27 @@
       <input type="text" id="profissao" placeholder="Ex.: Estudante, Autônomo...">
     </div>
 
-    <div class="section-divider">Endereço</div>
+    <div class="section-divider">Endereço &amp; Localização</div>
 
     <div class="form-group">
       <label for="endereco">Endereço <span class="req">*</span></label>
-      <input type="text" id="endereco" required placeholder="Rua, número e complemento">
+      <div class="input-with-btn">
+        <input type="text" id="endereco" required placeholder="Rua, número e complemento" oninput="atualizarLinkMaps()">
+        <a id="linkMaps" class="btn-maps" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">
+          Abrir no Maps ↗
+        </a>
+      </div>
+      <span class="field-hint" id="statusMaps">Link do Google Maps atualizado automaticamente com endereço, bairro e cidade.</span>
     </div>
 
     <div class="grid-2">
       <div class="form-group">
         <label for="bairro">Bairro <span class="req">*</span></label>
-        <input type="text" id="bairro" required placeholder="Ex.: Coqueiral">
+        <input type="text" id="bairro" required placeholder="Ex.: Coqueiral" oninput="atualizarLinkMaps()">
       </div>
       <div class="form-group">
         <label for="cidade">Cidade <span class="req">*</span></label>
-        <input type="text" id="cidade" required value="Recife">
+        <input type="text" id="cidade" required value="Recife" oninput="atualizarLinkMaps()">
       </div>
     </div>
 
@@ -430,8 +539,21 @@
     </div>
 
     <div class="condicional-box" id="boxConvidadoPor">
-      <label for="convidadoPor">Convidado por (Nome)</label>
-      <input type="text" id="convidadoPor" placeholder="Ex.: Letícia">
+      <label for="buscaMembroConvidou">Convidado por (Buscar Membro)</label>
+      <input
+        type="text"
+        id="buscaMembroConvidou"
+        placeholder="Digite o nome do membro ou rede..."
+        autocomplete="off"
+        oninput="filtrarMembros()"
+        onfocus="filtrarMembros()"
+      >
+      <div class="search-results" id="resultadosMembros"></div>
+      <div class="selected-chip" id="chipMembroSelecionado">
+        <span id="textoMembroSelecionado"></span>
+        <button type="button" class="btn-limpar-chip" onclick="limparMembroSelecionado()">✕</button>
+      </div>
+      <span class="field-hint">Se não estiver na lista, você pode manter o nome digitado acima.</span>
     </div>
 
     <div class="form-group">
@@ -444,27 +566,32 @@
     </div>
 
     <div class="condicional-box" id="boxQualRedeAnterior">
-      <label for="qualRedeAnterior">Qual rede / supervisão?</label>
-      <input type="text" id="qualRedeAnterior" placeholder="Ex.: Monte das Oliveiras">
+      <label for="buscaRedeAnterior">Buscar Rede Ativa ou Líder</label>
+      <input
+        type="text"
+        id="buscaRedeAnterior"
+        placeholder="Busque pelo nome da rede ou do líder..."
+        autocomplete="off"
+        oninput="filtrarRedesAtivas()"
+        onfocus="filtrarRedesAtivas()"
+      >
+      <div class="search-results" id="resultadosRedes"></div>
+      <div class="selected-chip" id="chipRedeSelecionada">
+        <span id="textoRedeSelecionada"></span>
+        <button type="button" class="btn-limpar-chip" onclick="limparRedeSelecionada()">✕</button>
+      </div>
     </div>
 
-    <div class="section-divider">Registro &amp; Encaminhamento</div>
+    <div class="section-divider">Registro</div>
 
-    <div class="grid-2">
-      <div class="form-group">
-        <label for="preenchidoPor">Preenchido por <span class="req">*</span></label>
-        <input type="text" id="preenchidoPor" required placeholder="Nome de quem preencheu a ficha">
-      </div>
-      <div class="form-group">
-        <label for="encaminhadoRede">Encaminhado(a) à Rede</label>
-        <input type="text" id="encaminhadoRede" placeholder="Ex.: Topo - Topo">
-      </div>
+    <div class="form-group">
+      <label for="preenchidoPor">Preenchido por <span class="req">*</span></label>
+      <input type="text" id="preenchidoPor" required placeholder="Nome de quem preencheu a ficha">
     </div>
 
     <button type="submit" class="btn-submit" id="btnEnviar">Enviar Ficha de Consolidação</button>
   </form>
 
-  <!-- TELA DE CONFIRMAÇÃO -->
   <section class="sucesso-card" id="telaSucesso">
     <div class="sucesso-icon">✓</div>
     <h2>Ficha registrada com sucesso!</h2>
@@ -494,6 +621,27 @@
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
+  let membrosCache = [];
+  let redesAtivasCache = [];
+  let membroConvidouSelecionado = null;
+  let redeAnteriorSelecionada = null;
+
+  function normalizar(txt) {
+    return String(txt || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+  function escapeHtml(txt) {
+    return String(txt ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function formatarDataHoraBR(dateObj) {
     const d = String(dateObj.getDate()).padStart(2, '0');
     const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -503,6 +651,37 @@
     return `${d}/${m}/${y} às ${hh}:${mm}`;
   }
 
+  function calcularIdade(dataNascISO) {
+    if (!dataNascISO) return null;
+    const [y, m, d] = dataNascISO.split('-').map(Number);
+    if (!y || !m || !d) return null;
+    const hoje = new Date();
+    let idade = hoje.getFullYear() - y;
+    const mesDiff = hoje.getMonth() + 1 - m;
+    if (mesDiff < 0 || (mesDiff === 0 && hoje.getDate() < d)) idade--;
+    return idade >= 0 ? idade : null;
+  }
+
+  function montarConsultaMaps() {
+    const end = document.getElementById('endereco').value.trim();
+    const bairro = document.getElementById('bairro').value.trim();
+    const cidade = document.getElementById('cidade').value.trim();
+    return [end, bairro, cidade].filter(Boolean).join(', ');
+  }
+
+  function atualizarLinkMaps() {
+    const query = montarConsultaMaps();
+    const link = document.getElementById('linkMaps');
+    const status = document.getElementById('statusMaps');
+    if (!query) {
+      link.href = 'https://www.google.com/maps';
+      status.textContent = 'Link do Google Maps atualizado automaticamente com endereço, bairro e cidade.';
+      return;
+    }
+    link.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    status.textContent = `Destino Maps: ${query}`;
+  }
+
   function atualizarRelogio() {
     const el = document.getElementById('relogioAuto');
     if (el) el.textContent = formatarDataHoraBR(new Date());
@@ -510,6 +689,70 @@
 
   atualizarRelogio();
   setInterval(atualizarRelogio, 15000);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    carregarBasesBusca();
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#boxConvidadoPor')) {
+        document.getElementById('resultadosMembros').classList.remove('aberto');
+      }
+      if (!e.target.closest('#boxQualRedeAnterior')) {
+        document.getElementById('resultadosRedes').classList.remove('aberto');
+      }
+    });
+  });
+
+  async function carregarBasesBusca() {
+    try {
+      const [snapMembros, snapRedes] = await Promise.all([
+        db.collection('membros').get(),
+        db.collection('perfis_redes').get()
+      ]);
+
+      const mapaLiderPorRede = new Map();
+      const membrosTemp = [];
+
+      snapMembros.forEach(doc => {
+        const d = doc.data() || {};
+        if (d.status === 'INATIVO') return;
+        const nome = (d.nome || '').trim();
+        const rede = (d.rede || '').trim();
+        if (!nome) return;
+
+        membrosTemp.push({
+          id: doc.id,
+          nome,
+          rede: rede || 'Sem rede',
+          categoria: (d.categoria || '').trim()
+        });
+
+        if (normalizar(d.categoria) === 'lider' && rede && !mapaLiderPorRede.has(rede)) {
+          mapaLiderPorRede.set(rede, nome);
+        }
+      });
+
+      membrosCache = membrosTemp.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+      const redesTemp = [];
+      snapRedes.forEach(doc => {
+        const d = doc.data() || {};
+        if (d.status === 'INATIVA' || d.tipoRegistro === 'supervisao_meta') return;
+        const nomeRede = (d.nome || d.rede || doc.id || '').trim();
+        if (!nomeRede) return;
+        const lider = (d.lider && d.lider !== 'A definir' ? d.lider : mapaLiderPorRede.get(nomeRede)) || 'Líder não informado';
+        redesTemp.push({
+          id: doc.id,
+          nome: nomeRede,
+          lider: lider.trim(),
+          supervisao: (d.supervisao || '').trim()
+        });
+      });
+
+      redesAtivasCache = redesTemp.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    } catch (err) {
+      console.warn('Não foi possível carregar bases de busca (verifique permissões públicas no Firestore):', err);
+    }
+  }
 
   function aplicarMascaraTelefone(input) {
     let v = input.value.replace(/\D/g, '').slice(0, 11);
@@ -528,14 +771,106 @@
     const val = document.getElementById('comoChegou').value;
     const box = document.getElementById('boxConvidadoPor');
     box.classList.toggle('ativo', val === 'Convidado por');
-    if (val !== 'Convidado por') document.getElementById('convidadoPor').value = '';
+    if (val !== 'Convidado por') limparMembroSelecionado(true);
   }
 
   function toggleQualRedeAnterior() {
     const val = document.getElementById('jaParticipouRede').value;
     const box = document.getElementById('boxQualRedeAnterior');
     box.classList.toggle('ativo', val === 'Sim');
-    if (val !== 'Sim') document.getElementById('qualRedeAnterior').value = '';
+    if (val !== 'Sim') limparRedeSelecionada(true);
+  }
+
+  function filtrarMembros() {
+    const termo = normalizar(document.getElementById('buscaMembroConvidou').value);
+    const box = document.getElementById('resultadosMembros');
+    membroConvidouSelecionado = null;
+    document.getElementById('chipMembroSelecionado').classList.remove('visivel');
+
+    const matches = membrosCache
+      .filter(m => !termo || normalizar(m.nome).includes(termo) || normalizar(m.rede).includes(termo))
+      .slice(0, 12);
+
+    if (!matches.length) {
+      box.innerHTML = '<div class="search-option"><small>Nenhum membro encontrado. O nome digitado será salvo como texto livre.</small></div>';
+      box.classList.add('aberto');
+      return;
+    }
+
+    box.innerHTML = matches.map((m, idx) => `
+      <button type="button" class="search-option" onclick="selecionarMembro(${idx})" data-idx="${idx}">
+        <strong>${escapeHtml(m.nome)}</strong>
+        <small>Rede: ${escapeHtml(m.rede)}</small>
+      </button>
+    `).join('');
+
+    box._matches = matches;
+    box.classList.add('aberto');
+  }
+
+  function selecionarMembro(idx) {
+    const box = document.getElementById('resultadosMembros');
+    const item = box._matches?.[idx];
+    if (!item) return;
+
+    membroConvidouSelecionado = item;
+    document.getElementById('buscaMembroConvidou').value = item.nome;
+    document.getElementById('textoMembroSelecionado').textContent = `${item.nome} • Rede: ${item.rede}`;
+    document.getElementById('chipMembroSelecionado').classList.add('visivel');
+    box.classList.remove('aberto');
+  }
+
+  function limparMembroSelecionado(limparInput = false) {
+    membroConvidouSelecionado = null;
+    if (limparInput) document.getElementById('buscaMembroConvidou').value = '';
+    document.getElementById('chipMembroSelecionado').classList.remove('visivel');
+    document.getElementById('resultadosMembros').classList.remove('aberto');
+  }
+
+  function filtrarRedesAtivas() {
+    const termo = normalizar(document.getElementById('buscaRedeAnterior').value);
+    const box = document.getElementById('resultadosRedes');
+    redeAnteriorSelecionada = null;
+    document.getElementById('chipRedeSelecionada').classList.remove('visivel');
+
+    const matches = redesAtivasCache
+      .filter(r => !termo || normalizar(r.nome).includes(termo) || normalizar(r.lider).includes(termo))
+      .slice(0, 12);
+
+    if (!matches.length) {
+      box.innerHTML = '<div class="search-option"><small>Nenhuma rede ativa encontrada para essa busca.</small></div>';
+      box.classList.add('aberto');
+      return;
+    }
+
+    box.innerHTML = matches.map((r, idx) => `
+      <button type="button" class="search-option" onclick="selecionarRede(${idx})">
+        <strong>${escapeHtml(r.nome)}</strong>
+        <small>Líder: ${escapeHtml(r.lider)}</small>
+      </button>
+    `).join('');
+
+    box._matches = matches;
+    box.classList.add('aberto');
+  }
+
+  function selecionarRede(idx) {
+    const box = document.getElementById('resultadosRedes');
+    const item = box._matches?.[idx];
+    if (!item) return;
+
+    redeAnteriorSelecionada = item;
+    document.getElementById('buscaRedeAnterior').value = item.nome;
+    document.getElementById('textoRedeSelecionada').textContent = `${item.nome} • Líder: ${item.lider}`;
+    document.getElementById('chipRedeSelecionada').classList.add('visivel');
+    box.classList.remove('aberto');
+  }
+
+  function limparRedeSelecionada(limparInput = false) {
+    redeAnteriorSelecionada = null;
+    if (limparInput) document.getElementById('buscaRedeAnterior').value = '';
+    document.getElementById('chipRedeSelecionada').classList.remove('visivel');
+    document.getElementById('resultadosRedes').classList.remove('aberto');
   }
 
   async function salvarFicha(e) {
@@ -547,17 +882,28 @@
     try {
       const agora = new Date();
       const dataCadastroBR = formatarDataHoraBR(agora);
+      const dataNascimento = document.getElementById('dataNascimento').value;
+      const idadeCalculada = calcularIdade(dataNascimento);
+
+      const consultaMaps = montarConsultaMaps();
+      const googleMapsUrl = consultaMaps
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consultaMaps)}`
+        : '';
 
       const comoChegouBase = document.getElementById('comoChegou').value;
-      const convidadoPor = document.getElementById('convidadoPor').value.trim();
-      const comoChegouFinal = comoChegouBase === 'Convidado por' && convidadoPor
-        ? `Convidado por: ${convidadoPor}`
+      const convidadoTexto = document.getElementById('buscaMembroConvidou').value.trim();
+      const comoChegouFinal = comoChegouBase === 'Convidado por' && convidadoTexto
+        ? (membroConvidouSelecionado
+            ? `Convidado por: ${membroConvidouSelecionado.nome} (${membroConvidouSelecionado.rede})`
+            : `Convidado por: ${convidadoTexto}`)
         : comoChegouBase;
 
       const participouBase = document.getElementById('jaParticipouRede').value;
-      const qualRedeAnt = document.getElementById('qualRedeAnterior').value.trim();
-      const participouFinal = participouBase === 'Sim' && qualRedeAnt
-        ? `Sim (${qualRedeAnt})`
+      const redeTexto = document.getElementById('buscaRedeAnterior').value.trim();
+      const participouFinal = participouBase === 'Sim'
+        ? (redeAnteriorSelecionada
+            ? `Sim (${redeAnteriorSelecionada.nome} - Líder: ${redeAnteriorSelecionada.lider})`
+            : (redeTexto ? `Sim (${redeTexto})` : 'Sim'))
         : participouBase;
 
       let instagram = document.getElementById('instagram').value.trim();
@@ -565,7 +911,8 @@
 
       const payload = {
         nome: document.getElementById('nome').value.trim(),
-        idade: Number(document.getElementById('idade').value) || null,
+        dataNascimento,
+        idadeNoCadastro: idadeCalculada,
         telefone: document.getElementById('telefone').value.trim(),
         instagram,
         profissao: document.getElementById('profissao').value.trim(),
@@ -574,13 +921,18 @@
         endereco: document.getElementById('endereco').value.trim(),
         bairro: document.getElementById('bairro').value.trim(),
         cidade: document.getElementById('cidade').value.trim() || 'Recife',
+        googleMapsUrl,
         pontoReferencia: document.getElementById('pontoReferencia').value.trim(),
         decisao: document.getElementById('decisao').value,
         qualCulto: document.getElementById('qualCulto').value,
         comoChegou: comoChegouFinal,
+        convidadoPorId: membroConvidouSelecionado?.id || null,
+        convidadoPorNome: comoChegouBase === 'Convidado por' ? (membroConvidouSelecionado?.nome || convidadoTexto) : '',
+        convidadoPorRede: membroConvidouSelecionado?.rede || '',
         jaParticipouRede: participouFinal,
+        redeAnteriorNome: participouBase === 'Sim' ? (redeAnteriorSelecionada?.nome || redeTexto) : '',
+        redeAnteriorLider: redeAnteriorSelecionada?.lider || '',
         preenchidoPor: document.getElementById('preenchidoPor').value.trim(),
-        encaminhadoRede: document.getElementById('encaminhadoRede').value.trim(),
         dataCadastroBR,
         criadoEm: agora.toISOString(),
         timestamp: firebase.firestore.FieldValue.serverTimestamp(),
@@ -591,6 +943,7 @@
 
       document.getElementById('resumoEnvio').innerHTML = `
         <strong>Nome:</strong> ${escapeHtml(payload.nome)}<br>
+        <strong>Nascimento:</strong> ${escapeHtml(dataNascimento.split('-').reverse().join('/'))}${idadeCalculada !== null ? ` (${idadeCalculada} anos)` : ''}<br>
         <strong>Decisão:</strong> ${escapeHtml(payload.decisao)}<br>
         <strong>Preenchido por:</strong> ${escapeHtml(payload.preenchidoPor)}<br>
         <strong>Data de cadastro:</strong> ${escapeHtml(payload.dataCadastroBR)}
@@ -601,7 +954,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       console.error('Erro ao salvar ficha de consolidação:', err);
-      alert('Não foi possível salvar a ficha. Verifique sua conexão e as regras do Firestore para a coleção "consolidacoes".');
+      alert('Não foi possível salvar a ficha. Verifique sua conexão e as regras do Firestore.');
     } finally {
       btn.disabled = false;
       btn.textContent = 'Enviar Ficha de Consolidação';
@@ -611,20 +964,13 @@
   function novaFicha() {
     document.getElementById('formConsolidacao').reset();
     document.getElementById('cidade').value = 'Recife';
+    atualizarLinkMaps();
     toggleConvidadoPor();
     toggleQualRedeAnterior();
     document.getElementById('telaSucesso').classList.remove('ativo');
     document.getElementById('formConsolidacao').style.display = 'flex';
     atualizarRelogio();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  function escapeHtml(txt) {
-    return String(txt ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
   }
 </script>
 </body>
