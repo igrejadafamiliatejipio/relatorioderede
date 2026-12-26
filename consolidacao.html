@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha de Consolidação - IF Tejipió</title>
+  <style>
+    :root {
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --ok: #2E6F40;
+      --danger: #B83A35;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .logo-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    .clock-pill {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .hero-header {
+      padding: 2px 2px 0;
+    }
+
+    .badge-topo {
+      display: inline-block;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .hero-header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .hero-header p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .form-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-divider {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--card-border);
+      margin-top: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-weight: 700;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .req {
+      color: var(--danger);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      background-color: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-size: 0.92rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background-color: #FFFFFF;
+    }
+
+    .condicional-box {
+      display: none;
+      margin-top: 2px;
+    }
+
+    .condicional-box.ativo {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 14px 18px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 6px;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-submit:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .nota-uso {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.4;
+      padding: 4px 8px;
+    }
+
+    /* Tela de Sucesso */
+    .sucesso-card {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 28px 20px;
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sucesso-card.ativo {
+      display: flex;
+    }
+
+    .sucesso-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      background: rgba(46, 111, 64, 0.12);
+      color: var(--ok);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+    }
+
+    .sucesso-resumo {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      text-align: left;
+      line-height: 1.5;
+    }
+
+    .btn-nova {
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-nova:hover {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .top-bar {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="tema-redes.css?v=1">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<main class="page-shell">
+  <header class="top-bar">
+    <div class="brand-pill">
+      <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+      <span>IF TEJIPIÓ • CONSOLIDAÇÃO</span>
+    </div>
+    <div class="clock-pill" id="relogioAuto">--/--/---- às --:--</div>
+  </header>
+
+  <section class="hero-header">
+    <span class="badge-topo">DECISÃO POR CRISTO</span>
+    <h1>Ficha de Consolidação</h1>
+    <p>Preencha os dados para acompanhamento pastoral. Não é necessário fazer login.</p>
+  </section>
+
+  <!-- FORMULÁRIO -->
+  <form id="formConsolidacao" class="form-card" onsubmit="salvarFicha(event)">
+    <div class="section-divider">Dados Pessoais</div>
+
+    <div class="grid-3">
+      <div class="form-group">
+        <label for="nome">Nome Completo <span class="req">*</span></label>
+        <input type="text" id="nome" required placeholder="Nome completo da pessoa">
+      </div>
+      <div class="form-group">
+        <label for="idade">Idade <span class="req">*</span></label>
+        <input type="number" id="idade" min="1" max="120" required placeholder="Ex.: 18">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="telefone">Telefone / WhatsApp <span class="req">*</span></label>
+        <input type="tel" id="telefone" required placeholder="(81) 99999-9999" oninput="aplicarMascaraTelefone(this)">
+      </div>
+      <div class="form-group">
+        <label for="instagram">Instagram</label>
+        <input type="text" id="instagram" placeholder="@usuario">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="estadoCivil">Estado Civil <span class="req">*</span></label>
+        <select id="estadoCivil" required>
+          <option value="">Selecione...</option>
+          <option value="Solteiro(a)">Solteiro(a)</option>
+          <option value="Casado(a)">Casado(a)</option>
+          <option value="Divorciado(a)">Divorciado(a)</option>
+          <option value="Viúvo(a)">Viúvo(a)</option>
+          <option value="União Estável">União Estável</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="temFilhos">Tem Filhos? <span class="req">*</span></label>
+        <select id="temFilhos" required>
+          <option value="">Selecione...</option>
+          <option value="Não">Não</option>
+          <option value="Sim">Sim</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="profissao">Profissão</label>
+      <input type="text" id="profissao" placeholder="Ex.: Estudante, Autônomo...">
+    </div>
+
+    <div class="section-divider">Endereço</div>
+
+    <div class="form-group">
+      <label for="endereco">Endereço <span class="req">*</span></label>
+      <input type="text" id="endereco" required placeholder="Rua, número e complemento">
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="bairro">Bairro <span class="req">*</span></label>
+        <input type="text" id="bairro" required placeholder="Ex.: Coqueiral">
+      </div>
+      <div class="form-group">
+        <label for="cidade">Cidade <span class="req">*</span></label>
+        <input type="text" id="cidade" required value="Recife">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="pontoReferencia">Ponto de Referência</label>
+      <input type="text" id="pontoReferencia" placeholder="Ex.: Próximo à padaria, rua tal...">
+    </div>
+
+    <div class="section-divider">Decisão &amp; Igreja</div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="decisao">Decisão Hoje <span class="req">*</span></label>
+        <select id="decisao" required>
+          <option value="">Selecione...</option>
+          <option value="Aceitando Jesus">Aceitando Jesus</option>
+          <option value="Voltando para Jesus">Voltando para Jesus</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="qualCulto">Qual Culto <span class="req">*</span></label>
+        <select id="qualCulto" required>
+          <option value="">Selecione...</option>
+          <option value="Noite da Unção (Quarta)">Noite da Unção (Quarta)</option>
+          <option value="Culto da Família (Domingo)">Culto da Família (Domingo)</option>
+          <option value="Culto dos Jovens / TOPO">Culto dos Jovens / TOPO</option>
+          <option value="Rede / Célula">Rede / Célula</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="comoChegou">Como Chegou à Igreja <span class="req">*</span></label>
+      <select id="comoChegou" required onchange="toggleConvidadoPor()">
+        <option value="">Selecione...</option>
+        <option value="Convidado por">Convidado por alguém</option>
+        <option value="Redes Sociais / Instagram">Redes Sociais / Instagram</option>
+        <option value="Passou na frente">Passou na frente</option>
+        <option value="Evento / Ação Social">Evento / Ação Social</option>
+        <option value="Outro">Outro</option>
+      </select>
+    </div>
+
+    <div class="condicional-box" id="boxConvidadoPor">
+      <label for="convidadoPor">Convidado por (Nome)</label>
+      <input type="text" id="convidadoPor" placeholder="Ex.: Letícia">
+    </div>
+
+    <div class="form-group">
+      <label for="jaParticipouRede">Já participou de alguma rede? <span class="req">*</span></label>
+      <select id="jaParticipouRede" required onchange="toggleQualRedeAnterior()">
+        <option value="">Selecione...</option>
+        <option value="Não">Não</option>
+        <option value="Sim">Sim</option>
+      </select>
+    </div>
+
+    <div class="condicional-box" id="boxQualRedeAnterior">
+      <label for="qualRedeAnterior">Qual rede / supervisão?</label>
+      <input type="text" id="qualRedeAnterior" placeholder="Ex.: Monte das Oliveiras">
+    </div>
+
+    <div class="section-divider">Registro &amp; Encaminhamento</div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label for="preenchidoPor">Preenchido por <span class="req">*</span></label>
+        <input type="text" id="preenchidoPor" required placeholder="Nome de quem preencheu a ficha">
+      </div>
+      <div class="form-group">
+        <label for="encaminhadoRede">Encaminhado(a) à Rede</label>
+        <input type="text" id="encaminhadoRede" placeholder="Ex.: Topo - Topo">
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit" id="btnEnviar">Enviar Ficha de Consolidação</button>
+  </form>
+
+  <!-- TELA DE CONFIRMAÇÃO -->
+  <section class="sucesso-card" id="telaSucesso">
+    <div class="sucesso-icon">✓</div>
+    <h2>Ficha registrada com sucesso!</h2>
+    <p style="font-size: 0.88rem; color: var(--text-muted);">
+      Os dados foram salvos para acompanhamento pastoral.
+    </p>
+    <div class="sucesso-resumo" id="resumoEnvio"></div>
+    <button type="button" class="btn-nova" onclick="novaFicha()">+ Preencher nova ficha</button>
+  </section>
+
+  <p class="nota-uso">
+    Documento de uso interno — dados usados apenas para acompanhamento pastoral.
+  </p>
+</main>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyB7FJXs9wiRFYIs2ugZoWrw7jTXPR5weGk",
+    authDomain: "app-redes-iftejipio.firebaseapp.com",
+    projectId: "app-redes-iftejipio",
+    storageBucket: "app-redes-iftejipio.firebasestorage.app",
+    messagingSenderId: "954529090793",
+    appId: "1:954529090793:web:6702d102b6e5b178b6b478",
+    measurementId: "G-2MJ96WMYQ5"
+  };
+
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+
+  function formatarDataHoraBR(dateObj) {
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const y = dateObj.getFullYear();
+    const hh = String(dateObj.getHours()).padStart(2, '0');
+    const mm = String(dateObj.getMinutes()).padStart(2, '0');
+    return `${d}/${m}/${y} às ${hh}:${mm}`;
+  }
+
+  function atualizarRelogio() {
+    const el = document.getElementById('relogioAuto');
+    if (el) el.textContent = formatarDataHoraBR(new Date());
+  }
+
+  atualizarRelogio();
+  setInterval(atualizarRelogio, 15000);
+
+  function aplicarMascaraTelefone(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 11);
+    if (v.length > 6) {
+      input.value = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
+    } else if (v.length > 2) {
+      input.value = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+    } else if (v.length > 0) {
+      input.value = `(${v}`;
+    } else {
+      input.value = '';
+    }
+  }
+
+  function toggleConvidadoPor() {
+    const val = document.getElementById('comoChegou').value;
+    const box = document.getElementById('boxConvidadoPor');
+    box.classList.toggle('ativo', val === 'Convidado por');
+    if (val !== 'Convidado por') document.getElementById('convidadoPor').value = '';
+  }
+
+  function toggleQualRedeAnterior() {
+    const val = document.getElementById('jaParticipouRede').value;
+    const box = document.getElementById('boxQualRedeAnterior');
+    box.classList.toggle('ativo', val === 'Sim');
+    if (val !== 'Sim') document.getElementById('qualRedeAnterior').value = '';
+  }
+
+  async function salvarFicha(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnEnviar');
+    btn.disabled = true;
+    btn.textContent = 'Salvando ficha...';
+
+    try {
+      const agora = new Date();
+      const dataCadastroBR = formatarDataHoraBR(agora);
+
+      const comoChegouBase = document.getElementById('comoChegou').value;
+      const convidadoPor = document.getElementById('convidadoPor').value.trim();
+      const comoChegouFinal = comoChegouBase === 'Convidado por' && convidadoPor
+        ? `Convidado por: ${convidadoPor}`
+        : comoChegouBase;
+
+      const participouBase = document.getElementById('jaParticipouRede').value;
+      const qualRedeAnt = document.getElementById('qualRedeAnterior').value.trim();
+      const participouFinal = participouBase === 'Sim' && qualRedeAnt
+        ? `Sim (${qualRedeAnt})`
+        : participouBase;
+
+      let instagram = document.getElementById('instagram').value.trim();
+      if (instagram && !instagram.startsWith('@')) instagram = '@' + instagram;
+
+      const payload = {
+        nome: document.getElementById('nome').value.trim(),
+        idade: Number(document.getElementById('idade').value) || null,
+        telefone: document.getElementById('telefone').value.trim(),
+        instagram,
+        profissao: document.getElementById('profissao').value.trim(),
+        estadoCivil: document.getElementById('estadoCivil').value,
+        temFilhos: document.getElementById('temFilhos').value,
+        endereco: document.getElementById('endereco').value.trim(),
+        bairro: document.getElementById('bairro').value.trim(),
+        cidade: document.getElementById('cidade').value.trim() || 'Recife',
+        pontoReferencia: document.getElementById('pontoReferencia').value.trim(),
+        decisao: document.getElementById('decisao').value,
+        qualCulto: document.getElementById('qualCulto').value,
+        comoChegou: comoChegouFinal,
+        jaParticipouRede: participouFinal,
+        preenchidoPor: document.getElementById('preenchidoPor').value.trim(),
+        encaminhadoRede: document.getElementById('encaminhadoRede').value.trim(),
+        dataCadastroBR,
+        criadoEm: agora.toISOString(),
+        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+        status: 'NOVA'
+      };
+
+      await db.collection('consolidacoes').add(payload);
+
+      document.getElementById('resumoEnvio').innerHTML = `
+        <strong>Nome:</strong> ${escapeHtml(payload.nome)}<br>
+        <strong>Decisão:</strong> ${escapeHtml(payload.decisao)}<br>
+        <strong>Preenchido por:</strong> ${escapeHtml(payload.preenchidoPor)}<br>
+        <strong>Data de cadastro:</strong> ${escapeHtml(payload.dataCadastroBR)}
+      `;
+
+      document.getElementById('formConsolidacao').style.display = 'none';
+      document.getElementById('telaSucesso').classList.add('ativo');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      console.error('Erro ao salvar ficha de consolidação:', err);
+      alert('Não foi possível salvar a ficha. Verifique sua conexão e as regras do Firestore para a coleção "consolidacoes".');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Enviar Ficha de Consolidação';
+    }
+  }
+
+  function novaFicha() {
+    document.getElementById('formConsolidacao').reset();
+    document.getElementById('cidade').value = 'Recife';
+    toggleConvidadoPor();
+    toggleQualRedeAnterior();
+    document.getElementById('telaSucesso').classList.remove('ativo');
+    document.getElementById('formConsolidacao').style.display = 'flex';
+    atualizarRelogio();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function escapeHtml(txt) {
+    return String(txt ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
