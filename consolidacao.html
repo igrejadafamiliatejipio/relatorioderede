@@ -17,6 +17,7 @@
       --sage-soft: #E9EFE0;
       --ok: #2E6F40;
       --danger: #B83A35;
+      --warn: #8A6500;
     }
 
     * {
@@ -166,6 +167,12 @@
       line-height: 1.3;
     }
 
+    .field-warn {
+      font-size: 0.73rem;
+      color: var(--warn);
+      line-height: 1.3;
+    }
+
     input, select, textarea {
       width: 100%;
       padding: 11px 12px;
@@ -219,7 +226,6 @@
       gap: 5px;
     }
 
-    /* Autocomplete / Combobox */
     .search-results {
       display: none;
       position: absolute;
@@ -437,12 +443,27 @@
 
     <div class="grid-2">
       <div class="form-group">
+        <label for="sexo">Sexo <span class="req">*</span></label>
+        <select id="sexo" required>
+          <option value="">Selecione...</option>
+          <option value="Feminino">Feminino</option>
+          <option value="Masculino">Masculino</option>
+        </select>
+      </div>
+      <div class="form-group">
         <label for="telefone">Telefone / WhatsApp <span class="req">*</span></label>
         <input type="tel" id="telefone" required placeholder="(81) 99999-9999" oninput="aplicarMascaraTelefone(this)">
       </div>
+    </div>
+
+    <div class="grid-2">
       <div class="form-group">
         <label for="instagram">Instagram</label>
         <input type="text" id="instagram" placeholder="@usuario">
+      </div>
+      <div class="form-group">
+        <label for="profissao">Profissão</label>
+        <input type="text" id="profissao" placeholder="Ex.: Estudante, Autônomo...">
       </div>
     </div>
 
@@ -466,11 +487,6 @@
           <option value="Sim">Sim</option>
         </select>
       </div>
-    </div>
-
-    <div class="form-group">
-      <label for="profissao">Profissão</label>
-      <input type="text" id="profissao" placeholder="Ex.: Estudante, Autônomo...">
     </div>
 
     <div class="section-divider">Endereço &amp; Localização</div>
@@ -553,7 +569,7 @@
         <span id="textoMembroSelecionado"></span>
         <button type="button" class="btn-limpar-chip" onclick="limparMembroSelecionado()">✕</button>
       </div>
-      <span class="field-hint">Se não estiver na lista, você pode manter o nome digitado acima.</span>
+      <span id="avisoBuscaMembros" class="field-hint">Se não estiver na lista, você pode manter o nome digitado acima.</span>
     </div>
 
     <div class="form-group">
@@ -580,6 +596,7 @@
         <span id="textoRedeSelecionada"></span>
         <button type="button" class="btn-limpar-chip" onclick="limparRedeSelecionada()">✕</button>
       </div>
+      <span id="avisoBuscaRedes" class="field-hint">Prioridade de indicação: retornar à mesma rede caso esteja ativa.</span>
     </div>
 
     <div class="section-divider">Registro</div>
@@ -623,6 +640,7 @@
 
   let membrosCache = [];
   let redesAtivasCache = [];
+  let baseBloqueadaPorPermissao = false;
   let membroConvidouSelecionado = null;
   let redeAnteriorSelecionada = null;
 
@@ -703,8 +721,11 @@
   });
 
   async function carregarBasesBusca() {
+    const avisoMembros = document.getElementById('avisoBuscaMembros');
+    const avisoRedes = document.getElementById('avisoBuscaRedes');
+
     try {
-      const [snapMembros, snapRedes] = await Promise.all([
+      const [resMembros, resRedes] = await Promise.allSettled([
         db.collection('membros').get(),
         db.collection('perfis_redes').get()
       ]);
@@ -712,45 +733,56 @@
       const mapaLiderPorRede = new Map();
       const membrosTemp = [];
 
-      snapMembros.forEach(doc => {
-        const d = doc.data() || {};
-        if (d.status === 'INATIVO') return;
-        const nome = (d.nome || '').trim();
-        const rede = (d.rede || '').trim();
-        if (!nome) return;
+      if (resMembros.status === 'fulfilled') {
+        resMembros.value.forEach(doc => {
+          const d = doc.data() || {};
+          if (d.status === 'INATIVO') return;
+          const nome = (d.nome || '').trim();
+          const rede = (d.rede || '').trim();
+          if (!nome) return;
 
-        membrosTemp.push({
-          id: doc.id,
-          nome,
-          rede: rede || 'Sem rede',
-          categoria: (d.categoria || '').trim()
+          membrosTemp.push({
+            id: doc.id,
+            nome,
+            rede: rede || 'Sem rede',
+            sexo: (d.sexo || '').trim(),
+            categoria: (d.categoria || '').trim()
+          });
+
+          if (normalizar(d.categoria) === 'lider' && rede && !mapaLiderPorRede.has(rede)) {
+            mapaLiderPorRede.set(rede, nome);
+          }
         });
-
-        if (normalizar(d.categoria) === 'lider' && rede && !mapaLiderPorRede.has(rede)) {
-          mapaLiderPorRede.set(rede, nome);
-        }
-      });
-
-      membrosCache = membrosTemp.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+        membrosCache = membrosTemp.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      } else {
+        baseBloqueadaPorPermissao = true;
+        avisoMembros.className = 'field-warn';
+        avisoMembros.textContent = 'Busca de membros bloqueada sem login nas regras do Firestore. Digite o nome manualmente.';
+      }
 
       const redesTemp = [];
-      snapRedes.forEach(doc => {
-        const d = doc.data() || {};
-        if (d.status === 'INATIVA' || d.tipoRegistro === 'supervisao_meta') return;
-        const nomeRede = (d.nome || d.rede || doc.id || '').trim();
-        if (!nomeRede) return;
-        const lider = (d.lider && d.lider !== 'A definir' ? d.lider : mapaLiderPorRede.get(nomeRede)) || 'Líder não informado';
-        redesTemp.push({
-          id: doc.id,
-          nome: nomeRede,
-          lider: lider.trim(),
-          supervisao: (d.supervisao || '').trim()
+      if (resRedes.status === 'fulfilled') {
+        resRedes.value.forEach(doc => {
+          const d = doc.data() || {};
+          if (d.status === 'INATIVA' || d.tipoRegistro === 'supervisao_meta') return;
+          const nomeRede = (d.nome || d.rede || doc.id || '').trim();
+          if (!nomeRede) return;
+          const lider = (d.lider && d.lider !== 'A definir' ? d.lider : mapaLiderPorRede.get(nomeRede)) || 'Líder não informado';
+          redesTemp.push({
+            id: doc.id,
+            nome: nomeRede,
+            lider: lider.trim(),
+            supervisao: (d.supervisao || '').trim()
+          });
         });
-      });
-
-      redesAtivasCache = redesTemp.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+        redesAtivasCache = redesTemp.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      } else {
+        baseBloqueadaPorPermissao = true;
+        avisoRedes.className = 'field-warn';
+        avisoRedes.textContent = 'Busca de redes bloqueada sem login nas regras do Firestore. Digite o nome manualmente.';
+      }
     } catch (err) {
-      console.warn('Não foi possível carregar bases de busca (verifique permissões públicas no Firestore):', err);
+      console.warn('Erro ao carregar bases de busca:', err);
     }
   }
 
@@ -792,15 +824,18 @@
       .slice(0, 12);
 
     if (!matches.length) {
-      box.innerHTML = '<div class="search-option"><small>Nenhum membro encontrado. O nome digitado será salvo como texto livre.</small></div>';
+      const msg = baseBloqueadaPorPermissao && !membrosCache.length
+        ? 'Sem permissão de leitura pública em "membros". Digite o nome do membro manualmente.'
+        : 'Nenhum membro encontrado. O nome digitado será salvo como texto livre.';
+      box.innerHTML = `<div class="search-option"><small>${escapeHtml(msg)}</small></div>`;
       box.classList.add('aberto');
       return;
     }
 
     box.innerHTML = matches.map((m, idx) => `
-      <button type="button" class="search-option" onclick="selecionarMembro(${idx})" data-idx="${idx}">
+      <button type="button" class="search-option" onclick="selecionarMembro(${idx})">
         <strong>${escapeHtml(m.nome)}</strong>
-        <small>Rede: ${escapeHtml(m.rede)}</small>
+        <small>Rede: ${escapeHtml(m.rede)}${m.sexo ? ` • ${escapeHtml(m.sexo)}` : ''}</small>
       </button>
     `).join('');
 
@@ -838,7 +873,10 @@
       .slice(0, 12);
 
     if (!matches.length) {
-      box.innerHTML = '<div class="search-option"><small>Nenhuma rede ativa encontrada para essa busca.</small></div>';
+      const msg = baseBloqueadaPorPermissao && !redesAtivasCache.length
+        ? 'Sem permissão de leitura pública em "perfis_redes". Digite o nome da rede manualmente.'
+        : 'Nenhuma rede ativa encontrada para essa busca.';
+      box.innerHTML = `<div class="search-option"><small>${escapeHtml(msg)}</small></div>`;
       box.classList.add('aberto');
       return;
     }
@@ -884,6 +922,9 @@
       const dataCadastroBR = formatarDataHoraBR(agora);
       const dataNascimento = document.getElementById('dataNascimento').value;
       const idadeCalculada = calcularIdade(dataNascimento);
+      const sexo = document.getElementById('sexo').value;
+      const estadoCivil = document.getElementById('estadoCivil').value;
+      const temFilhos = document.getElementById('temFilhos').value;
 
       const consultaMaps = montarConsultaMaps();
       const googleMapsUrl = consultaMaps
@@ -909,15 +950,19 @@
       let instagram = document.getElementById('instagram').value.trim();
       if (instagram && !instagram.startsWith('@')) instagram = '@' + instagram;
 
+      const prefereElesElas = (estadoCivil === 'Casado(a)' || temFilhos === 'Sim');
+
       const payload = {
         nome: document.getElementById('nome').value.trim(),
         dataNascimento,
         idadeNoCadastro: idadeCalculada,
+        sexo,
         telefone: document.getElementById('telefone').value.trim(),
         instagram,
         profissao: document.getElementById('profissao').value.trim(),
-        estadoCivil: document.getElementById('estadoCivil').value,
-        temFilhos: document.getElementById('temFilhos').value,
+        estadoCivil,
+        temFilhos,
+        perfilElesElasSugerido: prefereElesElas,
         endereco: document.getElementById('endereco').value.trim(),
         bairro: document.getElementById('bairro').value.trim(),
         cidade: document.getElementById('cidade').value.trim() || 'Recife',
@@ -929,6 +974,7 @@
         convidadoPorId: membroConvidouSelecionado?.id || null,
         convidadoPorNome: comoChegouBase === 'Convidado por' ? (membroConvidouSelecionado?.nome || convidadoTexto) : '',
         convidadoPorRede: membroConvidouSelecionado?.rede || '',
+        convidadoPorSexo: membroConvidouSelecionado?.sexo || '',
         jaParticipouRede: participouFinal,
         redeAnteriorNome: participouBase === 'Sim' ? (redeAnteriorSelecionada?.nome || redeTexto) : '',
         redeAnteriorLider: redeAnteriorSelecionada?.lider || '',
@@ -943,7 +989,7 @@
 
       document.getElementById('resumoEnvio').innerHTML = `
         <strong>Nome:</strong> ${escapeHtml(payload.nome)}<br>
-        <strong>Nascimento:</strong> ${escapeHtml(dataNascimento.split('-').reverse().join('/'))}${idadeCalculada !== null ? ` (${idadeCalculada} anos)` : ''}<br>
+        <strong>Sexo:</strong> ${escapeHtml(payload.sexo)} • <strong>Nascimento:</strong> ${escapeHtml(dataNascimento.split('-').reverse().join('/'))}${idadeCalculada !== null ? ` (${idadeCalculada} anos)` : ''}<br>
         <strong>Decisão:</strong> ${escapeHtml(payload.decisao)}<br>
         <strong>Preenchido por:</strong> ${escapeHtml(payload.preenchidoPor)}<br>
         <strong>Data de cadastro:</strong> ${escapeHtml(payload.dataCadastroBR)}
