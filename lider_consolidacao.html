@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consolidação da Rede - Ministério TOPO</title>
+  <style>
+    :root {
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --orange: #E08A2E;
+      --orange-soft: #FFF6EC;
+      --orange-text: #9A4E08;
+      --green: #3E8E52;
+      --green-soft: #F1F8F2;
+      --danger: #B83A35;
+      --warning: #8A6500;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 16px 44px;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-voltar {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-voltar:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
+
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .header-box h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .header-box p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* 3 KPIs clicáveis (filtros principais) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.18s, box-shadow 0.18s, background 0.18s;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary);
+    }
+
+    .kpi-card.kpi-laranja {
+      background: var(--orange-soft);
+      border-color: rgba(224, 138, 46, 0.55);
+    }
+
+    .kpi-card.kpi-verde {
+      background: var(--green-soft);
+      border-color: rgba(62, 142, 82, 0.5);
+    }
+
+    .kpi-card.ativo {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(91, 100, 24, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .kpi-card.kpi-laranja.ativo {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(224, 138, 46, 0.24);
+    }
+
+    .kpi-card.kpi-verde.ativo {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(62, 142, 82, 0.22);
+    }
+
+    .kpi-card strong {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .kpi-card span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+
+    /* Busca */
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .filtro-ativo-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 0 2px;
+    }
+
+    /* Cards compactos na lista */
+    .lista-fichas {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ficha-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--orange);
+      border-radius: 16px;
+      padding: 14px 15px;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.12s, border-color 0.18s, background 0.18s;
+      color: var(--text);
+    }
+
+    .ficha-card:hover {
+      transform: translateY(-1px);
+      background: var(--input-bg);
+    }
+
+    .ficha-card.status-rede {
+      border-left-color: var(--green);
+    }
+
+    .ficha-card.status-encerrado {
+      border-left-color: var(--text-muted);
+      opacity: 0.9;
+    }
+
+    .ficha-resumo {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .ficha-nome {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .ficha-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .ficha-direita {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .pill-estagio {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--orange-soft);
+      color: var(--orange-text);
+      border: 1px solid rgba(224, 138, 46, 0.35);
+      white-space: nowrap;
+    }
+
+    .pill-estagio.rede {
+      background: var(--green-soft);
+      color: #215E2D;
+      border-color: rgba(62, 142, 82, 0.35);
+    }
+
+    .pill-estagio.encerrado {
+      background: var(--input-bg);
+      color: var(--text-muted);
+    }
+
+    .ver-detalhes-hint {
+      font-size: 0.7rem;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .vazio-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    /* Modal de Detalhes + Acompanhamento */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 41, 18, 0.52);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 18px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .btn-fechar-x {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .secao-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+    }
+
+    .info-grid strong {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .info-grid a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .info-full {
+      grid-column: 1 / -1;
+    }
+
+    .ficha-acoes-contato {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--primary);
+      background: var(--sage-soft);
+    }
+
+    .btn-mini.destaque-laranja {
+      background: var(--orange);
+      color: #FFFFFF;
+      border-color: var(--orange);
+    }
+
+    /* Checklist de etapas */
+    .checklist-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: background 0.14s, opacity 0.14s;
+    }
+
+    .check-item:hover {
+      background: var(--sage-soft);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .check-item input[type="checkbox"]:disabled {
+      cursor: not-allowed;
+    }
+
+    .check-item.marcada-verde {
+      background: var(--green-soft);
+      color: #215E2D;
+    }
+
+    .check-item.marcada-alerta {
+      background: var(--orange-soft);
+      color: var(--orange-text);
+    }
+
+    .campo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    label.campo-label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .historico-mini {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .modal-rodape {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed var(--card-border);
+    }
+
+    .acoes-direita {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-salvar-ficha {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-salvar-ficha:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-devolver {
+      background: transparent;
+      color: var(--warning);
+      border: 1px solid rgba(138, 101, 0, 0.35);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 480px) {
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (min-width: 768px) {
+      body { padding: 36px 20px; }
+      .page-shell { max-width: 680px; }
+    }
+  </style>
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="top-bar">
+      <a href="lider.html" class="btn-voltar">← Menu do Líder</a>
+      <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+    </header>
+
+    <section class="header-box">
+      <h1>Consolidação da Rede</h1>
+      <p id="subRedeLider">Carregando rede...</p>
+    </section>
+
+    <section class="kpi-grid" aria-label="Filtros da consolidação">
+      <button type="button" class="kpi-card" data-filtro="todas" onclick="selecionarFiltro('todas')">
+        <strong id="kpiEnviadas">0</strong>
+        <span>Todas as fichas enviadas pra rede</span>
+      </button>
+      <button type="button" class="kpi-card kpi-verde" data-filtro="consolidadas_membros" onclick="selecionarFiltro('consolidadas_membros')">
+        <strong id="kpiConsolidadasMembros">0</strong>
+        <span>Consolidadas (membros da rede)</span>
+      </button>
+      <button type="button" class="kpi-card kpi-laranja ativo" data-filtro="acompanhamento" onclick="selecionarFiltro('acompanhamento')">
+        <strong id="kpiAcompanhamento">0</strong>
+        <span>Em acompanhamento</span>
+      </button>
+    </section>
+
+    <input type="text" id="campoBusca" class="search-input" placeholder="Buscar por nome ou telefone..." oninput="renderizarLista()">
+    <div id="filtroAtivoLabel" class="filtro-ativo-label">Mostrando: Em acompanhamento</div>
+
+    <section id="listaFichas" class="lista-fichas">
+      <div class="vazio-box">Carregando fichas encaminhadas...</div>
+    </section>
+  </main>
+
+  <!-- MODAL DE MAIS DETALHES E CHECKLIST -->
+  <div id="modalDetalhes" class="modal-overlay" onclick="fecharModalSeFundo(event)">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalNomePessoa">
+      <div class="modal-topo">
+        <div>
+          <div class="modal-title" id="modalNomePessoa">Pessoa</div>
+          <div class="ficha-meta" id="modalSubDecisao"></div>
+        </div>
+        <button type="button" class="btn-fechar-x" onclick="fecharModal()" aria-label="Fechar">✕</button>
+      </div>
+
+      <div id="modalAcoesContato" class="ficha-acoes-contato"></div>
+
+      <div>
+        <div class="secao-label">Mais detalhes</div>
+        <div id="modalInfoGrid" class="info-grid"></div>
+      </div>
+
+      <div>
+        <div class="secao-label">Checklist de acompanhamento</div>
+        <div class="checklist-box" id="modalChecklist">
+          <label class="check-item" id="lbl-primeiroContato">
+            <input type="checkbox" id="chk-primeiroContato" onchange="aoAlternarCheck('primeiroContato')">
+            <span>Primeiro Contato</span>
+          </label>
+          <label class="check-item" id="lbl-convidadoRede">
+            <input type="checkbox" id="chk-convidadoRede" onchange="aoAlternarCheck('convidadoRede')">
+            <span>Convidado para a Rede</span>
+          </label>
+          <label class="check-item" id="lbl-respondeu">
+            <input type="checkbox" id="chk-respondeu" onchange="aoAlternarCheck('respondeu')">
+            <span>Respondeu</span>
+          </label>
+          <label class="check-item" id="lbl-confirmouProximaRede">
+            <input type="checkbox" id="chk-confirmouProximaRede" onchange="aoAlternarCheck('confirmouProximaRede')">
+            <span>Confirmou ida pra próxima rede</span>
+          </label>
+          <label class="check-item" id="lbl-semInteresse">
+            <input type="checkbox" id="chk-semInteresse" onchange="aoAlternarCheck('semInteresse')">
+            <span>Não tem interesse em participar da rede</span>
+          </label>
+          <label class="check-item" id="lbl-naoRetornou">
+            <input type="checkbox" id="chk-naoRetornou" onchange="aoAlternarCheck('naoRetornou')">
+            <span>Não retornou as mensagens</span>
+          </label>
+        </div>
+
+        <div class="campo-grid">
+          <div>
+            <label class="campo-label" for="modalRetorno">Retorno da pessoa</label>
+            <input type="text" id="modalRetorno" placeholder="Ex.: Confirmou presença na quinta">
+          </div>
+          <div>
+            <label class="campo-label" for="modalObs">Observação do líder</label>
+            <textarea id="modalObs" rows="2" placeholder="Anotação interna da rede..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div id="modalHistorico" class="historico-mini"></div>
+
+      <div class="modal-rodape">
+        <span class="ficha-meta" id="modalDataEnc"></span>
+        <div class="acoes-direita">
+          <button type="button" class="btn-devolver" id="btnModalDevolver" onclick="devolverDaModal()">Devolver</button>
+          <button type="button" class="btn-salvar-ficha" onclick="salvarDaModal()">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyB7FJXs9wiRFYIs2ugZoWrw7jTXPR5weGk",
+      authDomain: "app-redes-iftejipio.firebaseapp.com",
+      projectId: "app-redes-iftejipio",
+      storageBucket: "app-redes-iftejipio.firebasestorage.app",
+      messagingSenderId: "954529090793",
+      appId: "1:954529090793:web:6702d102b6e5b178b6b478",
+      measurementId: "G-2MJ96WMYQ5"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const CHECK_DEFS = [
+      { key: 'primeiroContato', inputId: 'chk-primeiroContato', labelId: 'lbl-primeiroContato', texto: 'Primeiro Contato' },
+      { key: 'convidadoRede', inputId: 'chk-convidadoRede', labelId: 'lbl-convidadoRede', texto: 'Convidado para a Rede' },
+      { key: 'respondeu', inputId: 'chk-respondeu', labelId: 'lbl-respondeu', texto: 'Respondeu' },
+      { key: 'confirmouProximaRede', inputId: 'chk-confirmouProximaRede', labelId: 'lbl-confirmouProximaRede', texto: 'Confirmou ida pra próxima rede' },
+      { key: 'semInteresse', inputId: 'chk-semInteresse', labelId: 'lbl-semInteresse', texto: 'Não tem interesse em participar da rede' },
+      { key: 'naoRetornou', inputId: 'chk-naoRetornou', labelId: 'lbl-naoRetornou', texto: 'Não retornou as mensagens' }
+    ];
+
+    const ESTAGIOS_LABEL = {
+      PENDENTE: 'Aguardando 1.º contato',
+      CONTATADO: 'Primeiro contato',
+      CONVIDADO: 'Convidado para a rede',
+      RETORNOU: 'Respondeu',
+      SEM_RETORNO: 'Não retornou as mensagens',
+      SEM_INTERESSE: 'Não tem interesse',
+      VAI_PARA_REDE: 'Confirmou ida pra próxima rede'
+    };
+
+    const LABELS_FILTRO = {
+      todas: 'Todas as fichas enviadas pra rede',
+      consolidadas_membros: 'Consolidadas (membros da rede)',
+      acompanhamento: 'Em acompanhamento'
+    };
+
+    let nomeLider = '';
+    let nomeRede = '';
+    let ministerio = 'TOPO';
+    let fichasCache = [];
+    let membrosOrigemIds = new Set();
+    let filtroAtual = 'acompanhamento';
+    let fichaModalId = '';
+
+    function escapeHtml(txt) {
+      return String(txt ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function soDigitos(tel) {
+      return String(tel || '').replace(/\D/g, '');
+    }
+
+    function montarLinkInstagram(ig) {
+      const bruto = String(ig || '').trim();
+      if (!bruto) return '';
+      if (/^https?:\/\//i.test(bruto)) return bruto;
+      const usuario = bruto
+        .replace(/^@+/, '')
+        .replace(/^instagram\.com\/?/i, '')
+        .replace(/^www\.instagram\.com\/?/i, '')
+        .split(/[/?#]/)[0]
+        .replace(/[^a-zA-Z0-9._]/g, '');
+      return usuario ? `https://www.instagram.com/${usuario}/` : '';
+    }
+
+    function formatarDataCurta(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+    }
+
+    function formatarDataBR(dataISO) {
+      if (!dataISO) return '-';
+      const partes = String(dataISO).split('-');
+      if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+      return dataISO;
+    }
+
+    function normalizarChecklist(d) {
+      const raw = d.checklistLider || {};
+      const estagio = d.estagioLider || 'PENDENTE';
+
+      let primeiroContato = Boolean(raw.primeiroContato ?? ['CONTATADO', 'CONVIDADO', 'RETORNOU', 'VAI_PARA_REDE'].includes(estagio));
+      let convidadoRede = Boolean(raw.convidadoRede ?? ['CONVIDADO', 'RETORNOU', 'VAI_PARA_REDE'].includes(estagio));
+      let respondeu = Boolean(raw.respondeu ?? ['RETORNOU', 'VAI_PARA_REDE'].includes(estagio));
+      let confirmouProximaRede = Boolean(raw.confirmouProximaRede ?? (estagio === 'VAI_PARA_REDE'));
+      let semInteresse = Boolean(raw.semInteresse ?? (estagio === 'SEM_INTERESSE'));
+      let naoRetornou = Boolean(raw.naoRetornou ?? (estagio === 'SEM_RETORNO'));
+
+      if (confirmouProximaRede) {
+        semInteresse = false;
+        naoRetornou = false;
+        respondeu = true;
+        convidadoRede = true;
+        primeiroContato = true;
+      } else if (naoRetornou) {
+        respondeu = false;
+        semInteresse = false;
+      } else if (semInteresse) {
+        naoRetornou = false;
+      }
+
+      return {
+        primeiroContato,
+        convidadoRede,
+        respondeu,
+        confirmouProximaRede,
+        semInteresse,
+        naoRetornou
+      };
+    }
+
+    function derivarEstagioDeChecklist(chk) {
+      if (chk.confirmouProximaRede) return 'VAI_PARA_REDE';
+      if (chk.semInteresse) return 'SEM_INTERESSE';
+      if (chk.naoRetornou) return 'SEM_RETORNO';
+      if (chk.respondeu) return 'RETORNOU';
+      if (chk.convidadoRede) return 'CONVIDADO';
+      if (chk.primeiroContato) return 'CONTATADO';
+      return 'PENDENTE';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      nomeLider = sessionStorage.getItem('topo_lider') || '';
+      nomeRede = sessionStorage.getItem('topo_rede') || '';
+      ministerio = sessionStorage.getItem('topo_ministerio') || 'TOPO';
+
+      if (!nomeLider) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      document.getElementById('subRedeLider').innerText =
+        `Rede ${nomeRede || 'não vinculada'} • Líder: ${nomeLider}`;
+
+      carregarFichas();
+    });
+
+    async function carregarFichas() {
+      const container = document.getElementById('listaFichas');
+      if (!nomeRede) {
+        container.innerHTML = '<div class="vazio-box">Nenhuma rede vinculada a este líder.</div>';
+        return;
+      }
+
+      try {
+        const [snapCons, snapMembros] = await Promise.all([
+          db.collection('consolidacoes').where('encaminhadoParaRede', '==', nomeRede).get(),
+          db.collection('membros').where('rede', '==', nomeRede).get()
+        ]);
+
+        membrosOrigemIds = new Set();
+        snapMembros.forEach(doc => {
+          const m = doc.data() || {};
+          if (m.status !== 'INATIVO' && m.origemConsolidacaoId) {
+            membrosOrigemIds.add(m.origemConsolidacaoId);
+          }
+        });
+
+        fichasCache = snapCons.docs.map(doc => {
+          const d = doc.data() || {};
+          const checklist = normalizarChecklist(d);
+          return {
+            id: doc.id,
+            status: d.status || '',
+            nome: d.nome || 'Sem nome',
+            decisao: d.tipoDecisao || d.decisao || 'Decisão por Cristo',
+            idade: d.idadeNoCadastro ?? d.idade ?? '',
+            telefone: d.telefone || d.whatsapp || '',
+            instagram: d.instagram || '',
+            endereco: d.endereco || '',
+            bairro: d.bairro || '',
+            cidade: d.cidade || '',
+            sexo: d.sexo || '',
+            nascimento: d.dataNascimento || d.nascimento || '',
+            estadoCivil: d.estadoCivil || '',
+            temFilhos: d.temFilhos || '',
+            comoChegou: d.comoChegou || '',
+            jaParticipouRede: d.jaParticipouRede || '',
+            preenchidoPor: d.preenchidoPor || '',
+            dataCadastroBR: d.dataCadastroBR || '',
+            checklist,
+            estagioLider: derivarEstagioDeChecklist(checklist),
+            retornoPessoa: d.retornoPessoa || '',
+            observacaoLider: d.observacaoLider || '',
+            membroId: d.membroId || '',
+            qtdDevolucoes: Number(d.qtdDevolucoes || 0),
+            devolvidasPorRedes: Array.isArray(d.devolvidasPorRedes) ? d.devolvidasPorRedes : [],
+            historicoDevolucoes: Array.isArray(d.historicoDevolucoes) ? d.historicoDevolucoes : [],
+            encaminhadoEm: d.encaminhadoEm || d.criadoEm || '',
+            atualizadoEm: d.atualizadoEm || d.encaminhadoEm || '',
+            historico: Array.isArray(d.historicoLider) ? d.historicoLider : []
+          };
+        });
+
+        atualizarKpis();
+        renderizarLista();
+      } catch (err) {
+        console.error('Erro ao carregar consolidações:', err);
+        container.innerHTML = '<div class="vazio-box">Erro ao carregar fichas da consolidação.</div>';
+      }
+    }
+
+    function ehMembroConsolidado(f) {
+      return membrosOrigemIds.has(f.id) || Boolean(f.membroId);
+    }
+
+    function ehEmAcompanhamento(f) {
+      return !ehMembroConsolidado(f) && f.status !== 'DEVOLVIDA' && f.status !== 'ESGOTADA';
+    }
+
+    function atualizarKpis() {
+      const enviadas = fichasCache.length;
+      const consolidadasMembros = fichasCache.filter(ehMembroConsolidado).length;
+      const acompanhamento = fichasCache.filter(ehEmAcompanhamento).length;
+
+      document.getElementById('kpiEnviadas').innerText = enviadas;
+      document.getElementById('kpiConsolidadasMembros').innerText = consolidadasMembros;
+      document.getElementById('kpiAcompanhamento').innerText = acompanhamento;
+    }
+
+    function selecionarFiltro(filtro) {
+      filtroAtual = filtro;
+      document.querySelectorAll('.kpi-card').forEach(btn => {
+        btn.classList.toggle('ativo', btn.dataset.filtro === filtro);
+      });
+      document.getElementById('filtroAtivoLabel').innerText =
+        `Mostrando: ${LABELS_FILTRO[filtro] || filtro}`;
+      renderizarLista();
+    }
+
+    function renderizarLista() {
+      const termo = (document.getElementById('campoBusca').value || '').trim().toLowerCase();
+      const container = document.getElementById('listaFichas');
+
+      const filtradas = fichasCache.filter(f => {
+        if (filtroAtual === 'consolidadas_membros' && !ehMembroConsolidado(f)) return false;
+        if (filtroAtual === 'acompanhamento' && !ehEmAcompanhamento(f)) return false;
+
+        if (!termo) return true;
+        return (
+          String(f.nome).toLowerCase().includes(termo) ||
+          soDigitos(f.telefone).includes(soDigitos(termo))
+        );
+      });
+
+      if (filtradas.length === 0) {
+        container.innerHTML = '<div class="vazio-box">Nenhuma ficha nesta visualização.</div>';
+        return;
+      }
+
+      container.innerHTML = filtradas.map(f => {
+        const ehMembro = ehMembroConsolidado(f);
+        const ehRede = ehMembro || f.estagioLider === 'VAI_PARA_REDE';
+        const ehEncerrada = ['SEM_RETORNO', 'SEM_INTERESSE'].includes(f.estagioLider);
+        const classeCard = ehRede ? 'status-rede' : (ehEncerrada ? 'status-encerrado' : '');
+        const classePill = ehRede ? 'rede' : (ehEncerrada ? 'encerrado' : '');
+        const labelPill = ehMembro ? 'Membro da rede' : (ESTAGIOS_LABEL[f.estagioLider] || f.estagioLider);
+
+        return `
+          <button type="button" class="ficha-card ${classeCard}" onclick="abrirModalDetalhes('${escapeHtml(f.id)}')">
+            <div class="ficha-resumo">
+              <div class="ficha-nome">${escapeHtml(f.nome)}</div>
+              <div class="ficha-meta">${escapeHtml(f.decisao)}</div>
+            </div>
+            <div class="ficha-direita">
+              <span class="pill-estagio ${classePill}">${escapeHtml(labelPill)}</span>
+              <span class="ver-detalhes-hint">Ver detalhes →</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function lerChecklistModal() {
+      return {
+        primeiroContato: document.getElementById('chk-primeiroContato').checked,
+        convidadoRede: document.getElementById('chk-convidadoRede').checked,
+        respondeu: document.getElementById('chk-respondeu').checked,
+        confirmouProximaRede: document.getElementById('chk-confirmouProximaRede').checked,
+        semInteresse: document.getElementById('chk-semInteresse').checked,
+        naoRetornou: document.getElementById('chk-naoRetornou').checked
+      };
+    }
+
+    function aoAlternarCheck(campo) {
+      const el = {
+        primeiroContato: document.getElementById('chk-primeiroContato'),
+        convidadoRede: document.getElementById('chk-convidadoRede'),
+        respondeu: document.getElementById('chk-respondeu'),
+        confirmouProximaRede: document.getElementById('chk-confirmouProximaRede'),
+        semInteresse: document.getElementById('chk-semInteresse'),
+        naoRetornou: document.getElementById('chk-naoRetornou')
+      };
+
+      if (campo === 'naoRetornou' && el.naoRetornou.checked) {
+        el.respondeu.checked = false;
+        el.confirmouProximaRede.checked = false;
+        el.semInteresse.checked = false;
+      }
+
+      if (campo === 'semInteresse' && el.semInteresse.checked) {
+        el.confirmouProximaRede.checked = false;
+        el.naoRetornou.checked = false;
+      }
+
+      if (campo === 'confirmouProximaRede' && el.confirmouProximaRede.checked) {
+        el.semInteresse.checked = false;
+        el.naoRetornou.checked = false;
+        el.respondeu.checked = true;
+        el.convidadoRede.checked = true;
+        el.primeiroContato.checked = true;
+      }
+
+      if (campo === 'respondeu' && el.respondeu.checked) {
+        el.naoRetornou.checked = false;
+        el.primeiroContato.checked = true;
+      }
+
+      if (campo === 'convidadoRede' && el.convidadoRede.checked) {
+        el.primeiroContato.checked = true;
+      }
+
+      sincronizarChecklistVisual();
+    }
+
+    function sincronizarChecklistVisual() {
+      const chk = lerChecklistModal();
+
+      const regrasBloqueio = {
+        respondeu: chk.naoRetornou,
+        confirmouProximaRede: chk.naoRetornou || chk.semInteresse,
+        semInteresse: chk.confirmouProximaRede || chk.naoRetornou,
+        naoRetornou: chk.respondeu || chk.confirmouProximaRede || chk.semInteresse
+      };
+
+      Object.entries(regrasBloqueio).forEach(([key, bloqueado]) => {
+        const input = document.getElementById(`chk-${key}`);
+        const label = document.getElementById(`lbl-${key}`);
+        if (input) input.disabled = bloqueado;
+        if (label) label.style.opacity = bloqueado ? '0.5' : '1';
+      });
+
+      document.getElementById('lbl-primeiroContato').className = `check-item ${chk.primeiroContato ? 'marcada-verde' : ''}`;
+      document.getElementById('lbl-convidadoRede').className = `check-item ${chk.convidadoRede ? 'marcada-verde' : ''}`;
+      document.getElementById('lbl-respondeu').className = `check-item ${chk.respondeu ? 'marcada-verde' : ''}`;
+      document.getElementById('lbl-confirmouProximaRede').className = `check-item ${chk.confirmouProximaRede ? 'marcada-verde' : ''}`;
+      document.getElementById('lbl-semInteresse').className = `check-item ${chk.semInteresse ? 'marcada-alerta' : ''}`;
+      document.getElementById('lbl-naoRetornou').className = `check-item ${chk.naoRetornou ? 'marcada-alerta' : ''}`;
+    }
+
+    function abrirModalDetalhes(id) {
+      const f = fichasCache.find(x => x.id === id);
+      if (!f) return;
+      fichaModalId = id;
+
+      const ehMembro = ehMembroConsolidado(f);
+      const telDigits = soDigitos(f.telefone);
+      const whatsLink = telDigits ? `https://wa.me/55${telDigits}` : '';
+      const instaLink = montarLinkInstagram(f.instagram);
+      const enderecoCompleto = [f.endereco, f.bairro, f.cidade].filter(Boolean).join(', ') || '-';
+      const idadeTxt = f.idade !== '' && f.idade !== null ? `${f.idade} anos` : '-';
+      const labelStatus = ehMembro ? 'Membro da rede' : (ESTAGIOS_LABEL[f.estagioLider] || f.estagioLider);
+
+      document.getElementById('modalNomePessoa').innerText = f.nome;
+      document.getElementById('modalSubDecisao').innerText = `${f.decisao} • ${labelStatus}`;
+
+      document.getElementById('modalAcoesContato').innerHTML = `
+        ${telDigits ? `<a class="btn-mini" href="tel:${telDigits}">📞 Ligar</a>` : ''}
+        ${whatsLink ? `<a class="btn-mini" href="${whatsLink}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>` : ''}
+        ${instaLink ? `<a class="btn-mini" href="${instaLink}" target="_blank" rel="noopener noreferrer">📸 Instagram</a>` : ''}
+        ${!f.checklist.primeiroContato
+          ? `<button type="button" class="btn-mini destaque-laranja" onclick="marcarPrimeiroContatoRapido('${escapeHtml(f.id)}')">Marcar 1.º contato →</button>`
+          : ''}
+      `;
+
+      const instaHtml = instaLink
+        ? `<a href="${escapeHtml(instaLink)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.instagram)}</a>`
+        : escapeHtml(f.instagram || '-');
+
+      document.getElementById('modalInfoGrid').innerHTML = `
+        <div><strong>Telefone</strong>${escapeHtml(f.telefone || '-')}</div>
+        <div><strong>Instagram</strong>${instaHtml}</div>
+        <div><strong>Idade / Nascimento</strong>${escapeHtml(idadeTxt)} • ${escapeHtml(formatarDataBR(f.nascimento))}</div>
+        <div><strong>Sexo</strong>${escapeHtml(f.sexo || '-')}</div>
+        <div><strong>Estado Civil</strong>${escapeHtml(f.estadoCivil || '-')}</div>
+        <div><strong>Tem filhos?</strong>${escapeHtml(f.temFilhos || '-')}</div>
+        <div class="info-full"><strong>Endereço</strong>${escapeHtml(enderecoCompleto)}</div>
+        <div><strong>Como chegou</strong>${escapeHtml(f.comoChegou || '-')}</div>
+        <div><strong>Rede anterior</strong>${escapeHtml(f.jaParticipouRede || '-')}</div>
+        <div class="info-full"><strong>Preenchido por</strong>${escapeHtml(f.preenchidoPor || '-')} ${f.dataCadastroBR ? `(${escapeHtml(f.dataCadastroBR)})` : ''}</div>
+      `;
+
+      const chk = f.checklist || normalizarChecklist(f);
+      document.getElementById('chk-primeiroContato').checked = Boolean(chk.primeiroContato);
+      document.getElementById('chk-convidadoRede').checked = Boolean(chk.convidadoRede);
+      document.getElementById('chk-respondeu').checked = Boolean(chk.respondeu);
+      document.getElementById('chk-confirmouProximaRede').checked = Boolean(chk.confirmouProximaRede);
+      document.getElementById('chk-semInteresse').checked = Boolean(chk.semInteresse);
+      document.getElementById('chk-naoRetornou').checked = Boolean(chk.naoRetornou);
+      sincronizarChecklistVisual();
+
+      document.getElementById('modalRetorno').value = f.retornoPessoa || '';
+      document.getElementById('modalObs').value = f.observacaoLider || '';
+
+      const ultimoHist = f.historico.length
+        ? `${formatarDataCurta(f.historico[f.historico.length - 1].em)} — ${escapeHtml(f.historico[f.historico.length - 1].texto)}`
+        : 'Sem histórico registrado ainda.';
+      document.getElementById('modalHistorico').innerHTML = `🕒 ${ultimoHist}`;
+      document.getElementById('modalDataEnc').innerText = `Encaminhado: ${formatarDataCurta(f.encaminhadoEm)}`;
+
+      document.getElementById('btnModalDevolver').style.display = ehMembro ? 'none' : 'inline-block';
+      document.getElementById('modalDetalhes').style.display = 'flex';
+    }
+
+    function fecharModal() {
+      document.getElementById('modalDetalhes').style.display = 'none';
+      fichaModalId = '';
+    }
+
+    function fecharModalSeFundo(event) {
+      if (event.target.id === 'modalDetalhes') fecharModal();
+    }
+
+    async function marcarPrimeiroContatoRapido(id) {
+      const ficha = fichasCache.find(x => x.id === id);
+      if (!ficha) return;
+
+      const agora = new Date().toISOString();
+      const novoChk = { ...ficha.checklist, primeiroContato: true, naoRetornou: false };
+      const novoHist = [
+        ...ficha.historico,
+        { em: agora, por: nomeLider, texto: 'Check: Primeiro Contato' }
+      ];
+
+      await db.collection('consolidacoes').doc(id).update({
+        checklistLider: novoChk,
+        estagioLider: derivarEstagioDeChecklist(novoChk),
+        contatadoEm: agora,
+        atualizadoEm: agora,
+        historicoLider: novoHist
+      });
+
+      fecharModal();
+      await carregarFichas();
+      selecionarFiltro('acompanhamento');
+    }
+
+    async function salvarDaModal() {
+      if (!fichaModalId) return;
+      const ficha = fichasCache.find(x => x.id === fichaModalId);
+      if (!ficha) return;
+
+      const novoChk = lerChecklistModal();
+      const novoEstagio = derivarEstagioDeChecklist(novoChk);
+      const retorno = document.getElementById('modalRetorno').value.trim();
+      const obs = document.getElementById('modalObs').value.trim();
+      const agora = new Date().toISOString();
+
+      const checksMarcadosAgora = CHECK_DEFS
+        .filter(def => novoChk[def.key] && !ficha.checklist?.[def.key])
+        .map(def => `Check: ${def.texto}`);
+
+      const mudancas = [...checksMarcadosAgora];
+      if (retorno !== ficha.retornoPessoa && retorno) mudancas.push(`Retorno: ${retorno}`);
+
+      const historicoLider = mudancas.length
+        ? [...ficha.historico, { em: agora, por: nomeLider, texto: mudancas.join(' • ') }]
+        : ficha.historico;
+
+      await db.collection('consolidacoes').doc(fichaModalId).update({
+        checklistLider: novoChk,
+        estagioLider: novoEstagio,
+        retornoPessoa: retorno,
+        observacaoLider: obs,
+        atualizadoEm: agora,
+        historicoLider
+      });
+
+      fecharModal();
+      alert('Acompanhamento salvo. A pessoa só será cadastrada como membro quando constar no relatório da rede.');
+      await carregarFichas();
+    }
+
+    async function devolverDaModal() {
+      if (!fichaModalId) return;
+      const motivo = prompt('Motivo para devolver à Consolidação (ex.: bairro distante):');
+      if (motivo === null) return;
+
+      const ficha = fichasCache.find(x => x.id === fichaModalId);
+      const agora = new Date().toISOString();
+      const motivoLimpo = motivo.trim();
+
+      const historicoDevAtual = Array.isArray(ficha?.historicoDevolucoes) ? ficha.historicoDevolucoes : [];
+      const redesDevAtual = Array.isArray(ficha?.devolvidasPorRedes) ? ficha.devolvidasPorRedes : [];
+      const qtdAnterior = Math.max(
+        Number(ficha?.qtdDevolucoes || 0),
+        historicoDevAtual.length,
+        redesDevAtual.length
+      );
+      const novaQtd = qtdAnterior + 1;
+      const novoStatus = novaQtd >= 2 ? 'ESGOTADA' : 'DEVOLVIDA';
+
+      const novoRegistroDev = {
+        rede: nomeRede,
+        lider: nomeLider,
+        motivo: motivoLimpo,
+        em: agora
+      };
+
+      const historicoLider = [
+        ...(ficha?.historico || []),
+        {
+          em: agora,
+          por: nomeLider,
+          texto: `Devolvido (${novaQtd}/2) para consolidação${motivoLimpo ? `: ${motivoLimpo}` : ''}`
+        }
+      ];
+
+      await db.collection('consolidacoes').doc(fichaModalId).update({
+        status: novoStatus,
+        encaminhadoParaRede: '',
+        encaminhadoParaSupervisao: '',
+        encaminhadoParaMinisterio: '',
+        devolvidoPorRede: nomeRede,
+        motivoDevolucaoRede: motivoLimpo,
+        devolvidoEm: agora,
+        qtdDevolucoes: novaQtd,
+        devolvidasPorRedes: firebase.firestore.FieldValue.arrayUnion(nomeRede),
+        historicoDevolucoes: [...historicoDevAtual, novoRegistroDev],
+        estagioLider: 'PENDENTE',
+        checklistLider: {
+          primeiroContato: false,
+          convidadoRede: false,
+          respondeu: false,
+          confirmouProximaRede: false,
+          semInteresse: false,
+          naoRetornou: false
+        },
+        atualizadoEm: agora,
+        historicoLider
+      });
+
+      fecharModal();
+      alert(
+        novoStatus === 'ESGOTADA'
+          ? 'Ficha devolvida pela 2.ª vez e movida para Tentativas esgotadas no painel.'
+          : 'Ficha devolvida para a Consolidação.'
+      );
+      await carregarFichas();
+    }
+  </script>
+</body>
+</html>

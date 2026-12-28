@@ -196,6 +196,117 @@
       font-size: 1.5rem;
     }
 
+    /* Banner dinâmico de Consolidação */
+    .slot-consolidacao:empty {
+      display: none;
+    }
+
+    .consolidacao-banner {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.12s, border-color 0.2s, background 0.2s;
+    }
+
+    .consolidacao-banner:hover {
+      transform: translateY(-1px);
+    }
+
+    .consolidacao-banner.estado-laranja {
+      background: #FFF6EC;
+      border-color: #E08A2E;
+    }
+
+    .consolidacao-banner.estado-laranja .cons-badge {
+      background: #E08A2E;
+      color: #FFFFFF;
+    }
+
+    .consolidacao-banner.estado-laranja .cons-cta {
+      background: #FFE6CC;
+      color: #9A4E08;
+      border-color: rgba(224, 138, 46, 0.35);
+    }
+
+    .consolidacao-banner.estado-verde {
+      background: #F1F8F2;
+      border-color: #3E8E52;
+    }
+
+    .consolidacao-banner.estado-verde .cons-badge {
+      background: #3E8E52;
+      color: #FFFFFF;
+    }
+
+    .consolidacao-banner.estado-verde .cons-cta {
+      background: #E2F2E5;
+      color: #215E2D;
+      border-color: rgba(62, 142, 82, 0.3);
+    }
+
+    .cons-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .cons-titulo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cons-icone {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .cons-titulo {
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .cons-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cons-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .cons-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      border: 1px solid transparent;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
     /* Card Próximas Redes - Timeline com Chips */
     .proximas-card {
       background: var(--card-bg);
@@ -727,6 +838,9 @@
     <div class="rede-badge-box" aria-hidden="true">📊</div>
   </section>
 
+  <!-- SLOT ACIMA: Consolidação aparece aqui quando estiver LARANJA -->
+  <div id="slotConsolidacaoAcima" class="slot-consolidacao"></div>
+
   <!-- Card Próximas Redes (Timeline com Chips) -->
   <section class="proximas-card">
     <div class="proximas-header">
@@ -742,6 +856,9 @@
       <div id="listaPendentesLider"></div>
     </div>
   </section>
+
+  <!-- SLOT ABAIXO: Consolidação aparece aqui quando estiver VERDE -->
+  <div id="slotConsolidacaoAbaixo" class="slot-consolidacao"></div>
 
   <section class="menu-grid">
     <div class="menu-card" onclick="irPara('cadastro.html')">
@@ -1027,6 +1144,76 @@
     });
   }
 
+  /* =========================================================
+     CARD DINÂMICO DE CONSOLIDAÇÃO (LARANJA ACIMA / VERDE ABAIXO)
+     ========================================================= */
+  function atualizarBannerConsolidacaoLider(qtdAtiva) {
+    const slotAcima = document.getElementById('slotConsolidacaoAcima');
+    const slotAbaixo = document.getElementById('slotConsolidacaoAbaixo');
+    if (!slotAcima || !slotAbaixo) return;
+
+    slotAcima.innerHTML = '';
+    slotAbaixo.innerHTML = '';
+
+    const temPendencia = Number(qtdAtiva || 0) > 0;
+    const classeEstado = temPendencia ? 'estado-laranja' : 'estado-verde';
+    const badgeTexto = temPendencia
+      ? `${qtdAtiva} em acompanhamento`
+      : 'Tudo em dia';
+    const subTexto = temPendencia
+      ? 'Acompanhe decisões encaminhadas e retornos'
+      : 'Nenhuma pessoa aguardando consolidação';
+    const icone = temPendencia ? '🤝' : '✅';
+
+    const html = `
+      <a href="lider_consolidacao.html" class="consolidacao-banner ${classeEstado}">
+        <div class="cons-top">
+          <div class="cons-titulo-wrap">
+            <div class="cons-icone">${icone}</div>
+            <div>
+              <div class="cons-titulo">Consolidação da Rede</div>
+              <div class="cons-sub">${subTexto}</div>
+            </div>
+          </div>
+          <span class="cons-badge">${badgeTexto}</span>
+        </div>
+        <span class="cons-cta">Acessar Consolidação →</span>
+      </a>
+    `;
+
+    if (temPendencia) {
+      slotAcima.innerHTML = html;
+    } else {
+      slotAbaixo.innerHTML = html;
+    }
+  }
+
+  async function carregarContagemConsolidacaoLider() {
+    if (!nomeRede) {
+      atualizarBannerConsolidacaoLider(0);
+      return;
+    }
+    try {
+      const snap = await db.collection('consolidacoes')
+        .where('encaminhadoParaRede', '==', nomeRede)
+        .get();
+
+      let qtdEmAcompanhamento = 0;
+      snap.forEach(doc => {
+        const d = doc.data() || {};
+        const estagio = d.estagioLider || 'PENDENTE';
+        if (estagio !== 'VAI_PARA_REDE' && estagio !== 'SEM_INTERESSE') {
+          qtdEmAcompanhamento++;
+        }
+      });
+
+      atualizarBannerConsolidacaoLider(qtdEmAcompanhamento);
+    } catch (err) {
+      console.error("Erro ao carregar consolidações da rede:", err);
+      atualizarBannerConsolidacaoLider(0);
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     nomeLider = sessionStorage.getItem('topo_lider');
     nomeRede = sessionStorage.getItem('topo_rede');
@@ -1048,6 +1235,7 @@
 
     carregarResumoRede();
     carregarAgendaRede();
+    carregarContagemConsolidacaoLider();
   });
 
   async function carregarResumoRede() {

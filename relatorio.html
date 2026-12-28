@@ -18,6 +18,9 @@
       --success: #2F7D3E;
       --warning: #A67C00;
       --danger: #B83A35;
+      --orange: #E08A2E;
+      --orange-soft: #FFF6EC;
+      --orange-text: #9A4E08;
     }
 
     * {
@@ -194,7 +197,7 @@
       border: 1px solid var(--card-border);
       border-radius: 14px;
       padding: 12px 14px;
-      max-height: 320px;
+      max-height: 360px;
       overflow-y: auto;
     }
 
@@ -202,18 +205,29 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 10px 0;
+      padding: 10px;
       border-bottom: 1px solid var(--card-border);
+      border-radius: 10px;
     }
 
     .chamada-item:last-child {
       border-bottom: none;
     }
 
+    /* Destaque LARANJA para encaminhados da consolidação aguardando 1ª visita */
+    .chamada-item.consolidacao-laranja {
+      background: var(--orange-soft);
+      border: 1.5px solid var(--orange);
+      border-left: 4px solid var(--orange);
+      margin-bottom: 6px;
+    }
+
     .chamada-info {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .chamada-info label {
@@ -233,6 +247,20 @@
       height: 18px;
       accent-color: var(--primary);
       cursor: pointer;
+    }
+
+    .chamada-item.consolidacao-laranja .chamada-info input[type="checkbox"] {
+      accent-color: var(--orange);
+    }
+
+    .badge-consolidacao {
+      background: var(--orange);
+      color: #FFFFFF;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
     }
 
     .justificativa-box {
@@ -335,7 +363,7 @@
       </div>
 
       <div class="form-group">
-        <label>Chamada de Membros e Líder (Marque os presentes)</label>
+        <label>Chamada de Membros, Líder e Encaminhados (Marque os presentes)</label>
         <div id="chamadaContainer" class="chamada-container">
           <span style="color: var(--text-muted); font-size: 0.85rem;">Carregando membros...</span>
         </div>
@@ -387,7 +415,7 @@
   const db = firebase.firestore();
 
   let dadosSessao = {};
-  let membrosRedeAtual = [];
+  let itensChamadaAtual = []; // membros ativos + encaminhados pendentes de 1ª visita
   let ministerioAtivo = 'TOPO';
 
   function escapeHtml(txt) {
@@ -446,17 +474,58 @@
     const container = document.getElementById('chamadaContainer');
 
     try {
-      const snapshot = await db.collection('membros')
-        .where('rede', '==', dadosSessao.rede)
-        .get();
+      const [snapMembros, snapCons] = await Promise.all([
+        db.collection('membros').where('rede', '==', dadosSessao.rede).get(),
+        db.collection('consolidacoes').where('encaminhadoParaRede', '==', dadosSessao.rede).get()
+      ]);
 
-      membrosRedeAtual = [];
-      snapshot.forEach(doc => {
-        const data = doc.data();
-        if (data.status !== 'INATIVO') membrosRedeAtual.push(data);
+      const membrosAtivos = [];
+      const origensJaConvertidas = new Set();
+
+      snapMembros.forEach(doc => {
+        const data = doc.data() || {};
+        if (data.status !== 'INATIVO') {
+          membrosAtivos.push({
+            tipo: 'membro',
+            id: doc.id,
+            nome: data.nome,
+            categoria: data.categoria || 'Membro'
+          });
+        }
+        if (data.origemConsolidacaoId) {
+          origensJaConvertidas.add(data.origemConsolidacaoId);
+        }
       });
 
-      membrosRedeAtual.sort((a, b) => (a.categoria === 'Líder' ? -1 : (b.categoria === 'Líder' ? 1 : a.nome.localeCompare(b.nome))));
+      membrosAtivos.sort((a, b) => (
+        a.categoria === 'Líder' ? -1 : (b.categoria === 'Líder' ? 1 : a.nome.localeCompare(b.nome))
+      ));
+
+      const encaminhadosAguardando = [];
+      snapCons.forEach(doc => {
+        const d = doc.data() || {};
+        const estagio = d.estagioLider || 'PENDENTE';
+        const jaVirouMembro = estagio === 'VAI_PARA_REDE' || Boolean(d.membroId) || origensJaConvertidas.has(doc.id);
+        const encerradoSemInteresse = estagio === 'SEM_INTERESSE';
+
+        if (!jaVirouMembro && !encerradoSemInteresse) {
+          encaminhadosAguardando.push({
+            tipo: 'consolidacao',
+            id: doc.id,
+            nome: d.nome || 'Sem nome',
+            telefone: d.telefone || d.whatsapp || '',
+            bairro: d.bairro || '',
+            sexo: d.sexo || '',
+            nascimento: d.nascimento || '',
+            historicoLider: Array.isArray(d.historicoLider) ? d.historicoLider : []
+          });
+        }
+      });
+
+      encaminhadosAguardando.sort((a, b) => a.nome.localeCompare(b.nome));
+
+      // Encaminhados da consolidação vêm primeiro em destaque LARANJA
+      itensChamadaAtual = [...encaminhadosAguardando, ...membrosAtivos];
       renderizarChamada();
     } catch (err) {
       console.error(err);
@@ -468,23 +537,25 @@
     const container = document.getElementById('chamadaContainer');
     container.innerHTML = '';
 
-    if (membrosRedeAtual.length === 0) {
+    if (itensChamadaAtual.length === 0) {
       container.innerHTML = '<span style="color: var(--text-muted); font-size: 0.85rem;">Nenhum membro ativo cadastrado nesta rede.</span>';
       return;
     }
 
-    membrosRedeAtual.forEach((membro, index) => {
-      const nome = membro.nome;
-      const isLider = membro.categoria === 'Líder';
+    itensChamadaAtual.forEach((item, index) => {
+      const isConsolidacao = item.tipo === 'consolidacao';
+      const isLider = item.categoria === 'Líder';
+      const checkedAttr = isConsolidacao ? '' : 'checked';
 
       const div = document.createElement('div');
-      div.className = 'chamada-item';
+      div.className = `chamada-item${isConsolidacao ? ' consolidacao-laranja' : ''}`;
       div.innerHTML = `
         <div class="chamada-info">
           <label>
-            <input type="checkbox" id="membro_${index}" value="${escapeHtml(nome)}" checked onchange="toggleJustificativa(${index})">
-            <span style="${isLider ? 'color: var(--success); font-weight: 700;' : ''}">${escapeHtml(nome)}${isLider ? ' (Líder da Rede)' : ''}</span>
+            <input type="checkbox" id="membro_${index}" value="${escapeHtml(item.nome)}" ${checkedAttr} onchange="toggleJustificativa(${index})">
+            <span style="${isLider ? 'color: var(--success); font-weight: 700;' : ''}">${escapeHtml(item.nome)}${isLider ? ' (Líder da Rede)' : ''}</span>
           </label>
+          ${isConsolidacao ? '<span class="badge-consolidacao">Consolidação</span>' : ''}
         </div>
         <div class="justificativa-box" id="box_just_${index}">
           <input type="text" id="just_${index}" placeholder="Justificativa da falta (ou deixe em branco se não justificou)">
@@ -545,15 +616,18 @@
 
     const presentesArr = [];
     const faltantesArr = [];
+    const consolidacoesPresentes = [];
 
-    membrosRedeAtual.forEach((membro, index) => {
-      const nome = membro.nome;
+    itensChamadaAtual.forEach((item, index) => {
       const checkbox = document.getElementById(`membro_${index}`);
       if (checkbox.checked) {
-        presentesArr.push(nome);
-      } else {
+        presentesArr.push(item.nome);
+        if (item.tipo === 'consolidacao') {
+          consolidacoesPresentes.push(item);
+        }
+      } else if (item.tipo === 'membro') {
         const txtJust = document.getElementById(`just_${index}`).value.trim();
-        faltantesArr.push(txtJust ? `${nome} (Justificativa: ${txtJust})` : `${nome} (Não justificou)`);
+        faltantesArr.push(txtJust ? `${item.nome} (Justificativa: ${txtJust})` : `${item.nome} (Não justificou)`);
       }
     });
 
@@ -587,8 +661,57 @@
     };
 
     try {
-      await db.collection('relatorios').add(novoRelatorio);
-      alert("Relatório enviado com sucesso.");
+      const relRef = await db.collection('relatorios').add(novoRelatorio);
+
+      // Converte fichas da consolidação marcadas como presentes em novos membros
+      const agora = new Date().toISOString();
+      for (const item of consolidacoesPresentes) {
+        const existente = await db.collection('membros')
+          .where('origemConsolidacaoId', '==', item.id)
+          .limit(1)
+          .get();
+
+        let membroId = '';
+        if (!existente.empty) {
+          membroId = existente.docs[0].id;
+        } else {
+          const novoMembroRef = await db.collection('membros').add({
+            nome: item.nome,
+            whatsapp: item.telefone,
+            bairro: item.bairro,
+            sexo: item.sexo,
+            nascimento: item.nascimento,
+            rede: dadosSessao.rede,
+            ministerio: ministerioAtivo,
+            categoria: 'Novo Membro',
+            status: 'ATIVO',
+            origemConsolidacaoId: item.id,
+            primeiroRelatorioId: relRef.id,
+            criadoEm: agora
+          });
+          membroId = novoMembroRef.id;
+        }
+
+        const historicoLider = [
+          ...(item.historicoLider || []),
+          { em: agora, por: dadosSessao.lider || 'Líder', texto: 'Visitou a rede no relatório e virou novo membro (VAI_PARA_REDE)' }
+        ];
+
+        await db.collection('consolidacoes').doc(item.id).update({
+          estagioLider: 'VAI_PARA_REDE',
+          membroId,
+          primeiroRelatorioId: relRef.id,
+          atualizadoEm: agora,
+          historicoLider
+        });
+      }
+
+      alert(
+        consolidacoesPresentes.length
+          ? `Relatório enviado! ${consolidacoesPresentes.length} pessoa(s) da consolidação viraram novo(s) membro(s).`
+          : "Relatório enviado com sucesso."
+      );
+
       document.getElementById('formRelatorio').reset();
       const preview = document.getElementById('previewFotoRelatorio');
       preview.style.display = 'none';

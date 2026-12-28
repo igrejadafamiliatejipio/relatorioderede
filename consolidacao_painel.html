@@ -28,12 +28,20 @@
       --enc-bg: #ECF6EE;
       --enc-text: #215E2D;
 
+      --dev-border: #E08A2E;
+      --dev-bg: #FFF6EC;
+      --dev-text: #9A4E08;
+
+      --esg-border: #A83232;
+      --esg-bg: #FDF0F0;
+      --esg-text: #861F1F;
+
       --arq-border: #767C65;
       --arq-bg: #F1F2EC;
       --arq-text: #545946;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -51,7 +59,7 @@
 
     .page-shell {
       width: 100%;
-      max-width: 1020px;
+      max-width: 1040px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -128,10 +136,9 @@
       letter-spacing: -0.025em;
     }
 
-    /* Faixa compacta de KPIs clicáveis */
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 8px;
     }
 
@@ -150,6 +157,8 @@
     .metric-card.nova { border-color: rgba(196, 145, 2, 0.45); background: #FFFDFA; }
     .metric-card.contato { border-color: rgba(47, 102, 115, 0.4); background: #FAFCFD; }
     .metric-card.enc { border-color: rgba(47, 125, 62, 0.4); background: #FAFDFB; }
+    .metric-card.dev { border-color: rgba(224, 138, 46, 0.55); background: var(--dev-bg); }
+    .metric-card.esg { border-color: rgba(168, 50, 50, 0.5); background: var(--esg-bg); }
 
     .metric-card h4 {
       font-size: 0.62rem;
@@ -224,6 +233,8 @@
     .dot.NOVA { background: var(--nova-border); }
     .dot.EM_CONTATO { background: var(--contato-border); }
     .dot.ENCAMINHADA { background: var(--enc-border); }
+    .dot.DEVOLVIDA { background: var(--dev-border); }
+    .dot.ESGOTADA { background: var(--esg-border); }
     .dot.ARQUIVADA { background: var(--arq-border); }
 
     .contador-secao {
@@ -242,7 +253,6 @@
       gap: 8px;
     }
 
-    /* Opção 3: Linha de fila de alta densidade */
     .ficha-row {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -252,6 +262,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    .ficha-row.devolvida-row {
+      background: #FFFBF5;
+      border-color: rgba(224, 138, 46, 0.45);
+    }
+
+    .ficha-row.esgotada-row {
+      background: #FFF7F7;
+      border-color: rgba(168, 50, 50, 0.4);
     }
 
     .ficha-esq {
@@ -304,6 +324,61 @@
       border-color: rgba(91, 100, 24, 0.25);
     }
 
+    .status-pessoa-pill {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--input-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+    }
+
+    .status-pessoa-pill.membro {
+      background: var(--enc-bg);
+      color: var(--enc-text);
+      border-color: rgba(47, 125, 62, 0.35);
+    }
+
+    .status-pessoa-pill.alerta {
+      background: var(--dev-bg);
+      color: var(--dev-text);
+      border-color: rgba(224, 138, 46, 0.35);
+    }
+
+    .encaminhamento-info {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 0.76rem;
+      color: var(--text);
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 9px;
+      padding: 6px 9px;
+    }
+
+    .devolucao-info {
+      margin-top: 5px;
+      font-size: 0.76rem;
+      color: var(--dev-text);
+      background: var(--dev-bg);
+      border: 1px solid rgba(224, 138, 46, 0.35);
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+
+    .esgotada-info {
+      margin-top: 5px;
+      font-size: 0.76rem;
+      color: var(--esg-text);
+      background: var(--esg-bg);
+      border: 1px solid rgba(168, 50, 50, 0.35);
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+
     .indicacoes-linha {
       margin-top: 5px;
       display: flex;
@@ -347,6 +422,10 @@
       background: var(--primary-hover);
     }
 
+    .btn-encaminhar-pill.esgotada {
+      background: var(--esg-border);
+    }
+
     .btn-acao {
       background: var(--sage-soft);
       color: var(--primary);
@@ -368,14 +447,13 @@
       padding: 32px 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;
     }
 
-    /* Modal */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(36, 41, 18, 0.52); display: none;
       align-items: center; justify-content: center; z-index: 1000; padding: 16px;
     }
     .modal-box {
       background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 20px;
-      padding: 20px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+      padding: 20px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto;
       display: flex; flex-direction: column; gap: 14px;
     }
     .modal-title { font-size: 1.15rem; font-weight: 800; }
@@ -478,8 +556,8 @@
     }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
-    @media (max-width: 700px) {
-      .metrics-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 820px) {
+      .metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
       .metric-card { padding: 8px 4px; }
       .metric-card .value { font-size: 1.08rem; }
       .indicacoes-grid, .info-grid { grid-template-columns: 1fr; }
@@ -531,10 +609,18 @@
         <h4>Encaminhadas</h4>
         <div class="value" id="kpiEncaminhadas" style="color: var(--enc-text);">0</div>
       </div>
+      <div class="metric-card dev" data-status="DEVOLVIDA" onclick="selecionarFiltroRapido('DEVOLVIDA')">
+        <h4>Devolvidas (1.ª)</h4>
+        <div class="value" id="kpiDevolvidas" style="color: var(--dev-text);">0</div>
+      </div>
+      <div class="metric-card esg" data-status="ESGOTADA" onclick="selecionarFiltroRapido('ESGOTADA')">
+        <h4>Tentativas esgotadas</h4>
+        <div class="value" id="kpiEsgotadas" style="color: var(--esg-text);">0</div>
+      </div>
     </section>
 
     <section class="toolbar">
-      <input type="search" id="inputBusca" placeholder="Buscar por nome..." oninput="renderizarFichas()">
+      <input type="search" id="inputBusca" placeholder="Buscar por nome, rede ou ministério..." oninput="renderizarFichas()">
     </section>
 
     <section class="secoes-status" id="listaFichas"></section>
@@ -553,8 +639,8 @@
     </div>
 
     <div class="form-group">
-      <label for="inputBuscaRede">Encaminhar para qual rede? (digite rede ou líder)</label>
-      <input type="search" id="inputBuscaRede" placeholder="Digite o nome da rede ou do líder..." oninput="renderizarListaRedesFiltro()">
+      <label for="inputBuscaRede">Encaminhar para qual rede? (digite rede, ministério ou líder)</label>
+      <input type="search" id="inputBuscaRede" placeholder="Digite o nome da rede, ministério ou líder..." oninput="renderizarListaRedesFiltro()">
       <div class="lista-redes-filtro" id="listaRedesFiltro"></div>
       <div class="destino-selecionado-box" id="destinoSelecionadoBox">Nenhuma rede selecionada</div>
     </div>
@@ -592,10 +678,23 @@
     perfilElesElas: 25,
     localizacaoMax: 25,
     idadeMax: 20,
-    redeOficial: 10
+    redeOficial: 10,
+    penalidadeJaDevolveu: -200
+  };
+
+  const ESTAGIOS_LIDER_LABEL = {
+    PENDENTE: 'Aguardando 1.º contato',
+    CONTATADO: 'Em contato (1.º contato)',
+    CONVIDADO: 'Convidado para a rede',
+    RETORNOU: 'Respondeu',
+    SEM_RETORNO: 'Não retornou as mensagens',
+    SEM_INTERESSE: 'Não tem interesse',
+    VAI_PARA_REDE: 'Confirmou ida pra próxima rede'
   };
 
   const META_STATUS = {
+    ESGOTADA: { titulo: 'Tentativas esgotadas de consolidação (2+ devoluções)' },
+    DEVOLVIDA: { titulo: 'Devolvidas pelas redes (1.ª tentativa)' },
     NOVA: { titulo: 'Não encaminhadas (Novas)' },
     EM_CONTATO: { titulo: 'Em contato' },
     ENCAMINHADA: { titulo: 'Encaminhadas' },
@@ -606,6 +705,10 @@
   let permissaoAtual = null;
   let fichas = [];
   let redesCatalogo = [];
+  let redesDestinoCatalogo = [];
+  let redesPorNome = new Map();
+  let membrosPorOrigem = new Map();
+  let membrosPorId = new Map();
   let fichaEmEdicao = null;
   let redeDestinoSelecionada = '';
   let filtroStatusAtivo = 'TODAS';
@@ -648,6 +751,149 @@
     return 'N/I';
   }
 
+  function temAcessoTotalFichas(perm) {
+    return perm?.acessoTodasFichas === true || perm?.todasFichas === true || perm?.escopo === 'TODAS';
+  }
+
+  function obterMinisteriosPermitidos(perm) {
+    const lista = [];
+    if (Array.isArray(perm?.ministeriosPermitidos)) {
+      perm.ministeriosPermitidos.forEach(m => { if (m) lista.push(normalizar(m)); });
+    }
+    if (perm?.ministerio) {
+      String(perm.ministerio).split(',').forEach(part => {
+        const n = normalizar(part);
+        if (n) lista.push(n);
+      });
+    }
+    return [...new Set(lista)];
+  }
+
+  function obterRedesQueDevolveram(ficha) {
+    const lista = [];
+    if (Array.isArray(ficha.devolvidasPorRedes)) {
+      ficha.devolvidasPorRedes.forEach(r => { if (r) lista.push(String(r).trim()); });
+    }
+    if (Array.isArray(ficha.historicoDevolucoes)) {
+      ficha.historicoDevolucoes.forEach(item => {
+        const r = typeof item === 'string' ? item : item?.rede;
+        if (r) lista.push(String(r).trim());
+      });
+    }
+    if (!lista.length && ficha.devolvidoPorRede) {
+      lista.push(String(ficha.devolvidoPorRede).trim());
+    }
+    return lista.filter(Boolean);
+  }
+
+  function obterQtdDevolucoes(ficha) {
+    const explicitas = Number(ficha.qtdDevolucoes || 0);
+    const historicoLen = obterRedesQueDevolveram(ficha).length;
+    if (explicitas > 0) return Math.max(explicitas, historicoLen);
+    if (historicoLen > 0) return historicoLen;
+    return ficha.status === 'DEVOLVIDA' ? 1 : 0;
+  }
+
+  function resolverStatusEfetivo(ficha) {
+    const base = ficha.status || 'NOVA';
+    const qtdDev = obterQtdDevolucoes(ficha);
+    if (base === 'ESGOTADA' || (base === 'DEVOLVIDA' && qtdDev >= 2)) {
+      return 'ESGOTADA';
+    }
+    return base;
+  }
+
+  function obterMembroVinculado(ficha) {
+    if (membrosPorOrigem.has(ficha.id)) return membrosPorOrigem.get(ficha.id);
+    if (ficha.membroId && membrosPorId.has(ficha.membroId)) return membrosPorId.get(ficha.membroId);
+    return null;
+  }
+
+  function obterMinisterioDaFicha(ficha) {
+    const redeNome = (ficha.encaminhadoParaRede || '').trim();
+    const redeObj = redeNome ? redesPorNome.get(normalizar(redeNome)) : null;
+    return (
+      redeObj?.ministerio ||
+      ficha.encaminhadoParaMinisterio ||
+      ficha.ministerioDestino ||
+      ficha.ministerio ||
+      ficha.ministerioOrigem ||
+      'Não informado'
+    );
+  }
+
+  function obterMinisterioEscopoFicha(ficha) {
+    const statusEfetivo = resolverStatusEfetivo(ficha);
+    const redeEncaminhada = (ficha.encaminhadoParaRede || '').trim();
+
+    if (statusEfetivo === 'ENCAMINHADA' && redeEncaminhada) {
+      const redeObj = redesPorNome.get(normalizar(redeEncaminhada));
+      return (
+        redeObj?.ministerio ||
+        ficha.encaminhadoParaMinisterio ||
+        ficha.ministerioDestino ||
+        ficha.ministerio ||
+        ''
+      );
+    }
+
+    const { principal } = calcularIndicacoes(ficha);
+    if (principal?.rede?.ministerio) {
+      return principal.rede.ministerio;
+    }
+
+    return (
+      ficha.encaminhadoParaMinisterio ||
+      ficha.ministerioDestino ||
+      ficha.ministerio ||
+      ficha.ministerioOrigem ||
+      ''
+    );
+  }
+
+  function fichaPertenceAoEscopo(ficha, perm) {
+    if (!perm) return false;
+    if (temAcessoTotalFichas(perm)) return true;
+
+    const permitidos = obterMinisteriosPermitidos(perm);
+    if (!permitidos.length) return false;
+
+    const minEscopo = normalizar(obterMinisterioEscopoFicha(ficha));
+    if (!minEscopo || minEscopo === 'nao informado') return false;
+    return permitidos.includes(minEscopo);
+  }
+
+  function obterEstadoPessoa(ficha) {
+    const membro = obterMembroVinculado(ficha);
+    if (membro) {
+      return {
+        label: `Membro da rede (${membro.rede || ficha.encaminhadoParaRede || 'ativa'})`,
+        tipo: 'membro'
+      };
+    }
+
+    const st = resolverStatusEfetivo(ficha);
+    if (st === 'ESGOTADA') {
+      return { label: 'Tentativas esgotadas', tipo: 'alerta' };
+    }
+    if (st === 'DEVOLVIDA') {
+      return { label: 'Devolvida para consolidação', tipo: 'alerta' };
+    }
+    if (st === 'ENCAMINHADA') {
+      const estagio = ficha.estagioLider || 'PENDENTE';
+      const textoEstagio = ESTAGIOS_LIDER_LABEL[estagio] || estagio;
+      const alerta = ['SEM_RETORNO', 'SEM_INTERESSE'].includes(estagio);
+      return {
+        label: `Acompanhamento: ${textoEstagio}`,
+        tipo: alerta ? 'alerta' : 'neutro'
+      };
+    }
+    if (st === 'EM_CONTATO') {
+      return { label: 'Em contato pela consolidação', tipo: 'neutro' };
+    }
+    return { label: 'Ainda não encaminhada', tipo: 'neutro' };
+  }
+
   function avaliarRede(ficha, rede) {
     const motivos = [];
     let score = 0;
@@ -670,6 +916,13 @@
 
     if (!abaixoDoTeto && !excecaoCapacidadePorConvite) {
       return { elegivel: false, score: -1, rede, motivos: [`Capacidade atingida (${qtdAtual}/12)`], usouExcecaoCapacidade: false };
+    }
+
+    const redesDevolveram = obterRedesQueDevolveram(ficha).map(normalizar);
+    const jaDevolveuEsta = redesDevolveram.includes(normalizar(rede.nome));
+    if (jaDevolveuEsta) {
+      score += PESOS_INDICACAO.penalidadeJaDevolveu;
+      motivos.push('Já devolveu esta ficha');
     }
 
     if (ficha.redeAnteriorNome && normalizar(ficha.redeAnteriorNome) === normalizar(rede.nome) && perfilCompativel) {
@@ -751,7 +1004,11 @@
       }
 
       permissaoAtual = permSnap.data();
-      document.getElementById('labelUsuario').textContent = permissaoAtual.nome || emailKey;
+      const escopoTxt = temAcessoTotalFichas(permissaoAtual)
+        ? 'Todas as fichas'
+        : `Ministérios: ${(obterMinisteriosPermitidos(permissaoAtual).join(', ') || 'não definido').toUpperCase()}`;
+      document.getElementById('labelUsuario').textContent = `${permissaoAtual.nome || emailKey} • ${escopoTxt}`;
+
       await carregarDados();
       loading.style.display = 'none';
       document.getElementById('areaPainel').style.display = 'flex';
@@ -770,11 +1027,20 @@
       db.collection('membros').get()
     ]);
 
+    membrosPorOrigem = new Map();
+    membrosPorId = new Map();
     const membrosPorRede = new Map();
     const liderInfoPorRede = new Map();
+
     snapMembros.forEach(doc => {
       const d = doc.data() || {};
       if (d.status === 'INATIVO') return;
+      const membroObj = { id: doc.id, ...d };
+      membrosPorId.set(doc.id, membroObj);
+      if (d.origemConsolidacaoId) {
+        membrosPorOrigem.set(d.origemConsolidacaoId, membroObj);
+      }
+
       const rede = (d.rede || '').trim();
       if (!rede) return;
       if (!membrosPorRede.has(rede)) membrosPorRede.set(rede, []);
@@ -785,6 +1051,7 @@
     });
 
     redesCatalogo = [];
+    redesPorNome = new Map();
     snapRedes.forEach(doc => {
       const d = doc.data() || {};
       if (d.tipoRegistro === 'supervisao_meta') return;
@@ -794,18 +1061,28 @@
       const idades = listaM.map(m => calcularIdade(m.nascimento || m.dataNascimento)).filter(v => typeof v === 'number');
       const mediaIdade = idades.length ? idades.reduce((a, b) => a + b, 0) / idades.length : 0;
       const liderInfo = liderInfoPorRede.get(nome) || {};
-      redesCatalogo.push({
+      const itemRede = {
         id: doc.id, nome, supervisao: d.supervisao || '', ministerio: d.ministerio || '',
         bairro: d.bairro || '', status: d.status || 'oficial', ativa: normalizar(d.status) !== 'inativa',
         lider: d.lider && d.lider !== 'A definir' ? d.lider : (liderInfo.nome || 'A definir'),
         sexoLider: d.sexoLider || liderInfo.sexo || '', qtdMembros: listaM.length, mediaIdade
-      });
+      };
+      redesCatalogo.push(itemRede);
+      redesPorNome.set(normalizar(nome), itemRede);
     });
 
     redesCatalogo.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 
-    fichas = [];
-    snapFichas.forEach(doc => fichas.push({ id: doc.id, ...doc.data() }));
+    const todasFichas = [];
+    snapFichas.forEach(doc => todasFichas.push({ id: doc.id, ...doc.data() }));
+    fichas = todasFichas.filter(f => fichaPertenceAoEscopo(f, permissaoAtual));
+
+    if (temAcessoTotalFichas(permissaoAtual)) {
+      redesDestinoCatalogo = [...redesCatalogo];
+    } else {
+      const permitidos = obterMinisteriosPermitidos(permissaoAtual);
+      redesDestinoCatalogo = redesCatalogo.filter(r => permitidos.includes(normalizar(r.ministerio)));
+    }
 
     atualizarKPIs();
     renderizarFichas();
@@ -813,9 +1090,11 @@
 
   function atualizarKPIs() {
     document.getElementById('kpiTotal').textContent = fichas.length;
-    document.getElementById('kpiNovas').textContent = fichas.filter(f => (f.status || 'NOVA') === 'NOVA').length;
-    document.getElementById('kpiContato').textContent = fichas.filter(f => f.status === 'EM_CONTATO').length;
-    document.getElementById('kpiEncaminhadas').textContent = fichas.filter(f => f.status === 'ENCAMINHADA').length;
+    document.getElementById('kpiNovas').textContent = fichas.filter(f => resolverStatusEfetivo(f) === 'NOVA').length;
+    document.getElementById('kpiContato').textContent = fichas.filter(f => resolverStatusEfetivo(f) === 'EM_CONTATO').length;
+    document.getElementById('kpiEncaminhadas').textContent = fichas.filter(f => resolverStatusEfetivo(f) === 'ENCAMINHADA').length;
+    document.getElementById('kpiDevolvidas').textContent = fichas.filter(f => resolverStatusEfetivo(f) === 'DEVOLVIDA').length;
+    document.getElementById('kpiEsgotadas').textContent = fichas.filter(f => resolverStatusEfetivo(f) === 'ESGOTADA').length;
   }
 
   function renderizarRowFicha(f, status) {
@@ -823,6 +1102,11 @@
     const { principal, segundaOpcao } = calcularIndicacoes(f);
     const decisaoTexto = formatarDecisao(f.decisao);
     const classeDecisao = ehAceitando(f.decisao) ? 'aceitando' : '';
+    const estadoPessoa = obterEstadoPessoa(f);
+    const ministerioTxt = obterMinisterioEscopoFicha(f) || 'Não informado';
+    const redeAtual = (f.encaminhadoParaRede || '').trim();
+    const qtdDev = obterQtdDevolucoes(f);
+    const redesDevolveram = obterRedesQueDevolveram(f);
 
     const partesInd = [];
     if (principal) {
@@ -832,20 +1116,44 @@
       partesInd.push(`2ª <button type="button" class="link-ind-inline" onclick="abrirModalFicha('${f.id}', '${escapeHtml(segundaOpcao.rede.nome)}')">${escapeHtml(segundaOpcao.rede.nome)}</button>`);
     }
 
+    const infoEncaminhamento = status === 'ENCAMINHADA'
+      ? `
+        <div class="encaminhamento-info">
+          <span><strong>Rede:</strong> ${escapeHtml(redeAtual || 'Sem rede vinculada')}</span>
+          <span><strong>Ministério:</strong> ${escapeHtml(ministerioTxt)}</span>
+        </div>
+      `
+      : '';
+
+    const avisoDevolucao = status === 'DEVOLVIDA'
+      ? `<div class="devolucao-info">↩️ Devolvida (${qtdDev}/2) por <strong>${escapeHtml(f.devolvidoPorRede || 'Rede não informada')}</strong>${f.motivoDevolucaoRede ? ` • Motivo: ${escapeHtml(f.motivoDevolucaoRede)}` : ''}</div>`
+      : '';
+
+    const avisoEsgotada = status === 'ESGOTADA'
+      ? `<div class="esgotada-info">⛔ Tentativas esgotadas (${qtdDev} devoluções)${redesDevolveram.length ? ` • Redes: ${escapeHtml(redesDevolveram.join(', '))}` : ''}${f.motivoDevolucaoRede ? ` • Último motivo: ${escapeHtml(f.motivoDevolucaoRede)}` : ''}</div>`
+      : '';
+
+    const classeRow = status === 'ESGOTADA' ? 'esgotada-row' : (status === 'DEVOLVIDA' ? 'devolvida-row' : '');
+    const textoBotao = status === 'ESGOTADA' ? 'Revisar / Reenviar' : (status === 'DEVOLVIDA' ? 'Reencaminhar' : 'Encaminhar');
+
     return `
-      <article class="ficha-row">
+      <article class="ficha-row ${classeRow}">
         <div class="ficha-esq">
           <span class="dot ficha-dot ${status}"></span>
           <div class="ficha-corpo">
             <div class="ficha-nome">${escapeHtml(f.nome)}</div>
             <div class="ficha-meta-linha">
               <span class="decisao-pill ${classeDecisao}">${escapeHtml(decisaoTexto)}</span>
+              <span class="status-pessoa-pill ${estadoPessoa.tipo}">${escapeHtml(estadoPessoa.label)}</span>
               <span>${siglaSexo(f.sexo)} • ${idade !== null ? `${idade} anos` : 'Idade N/I'}</span>
             </div>
-            ${partesInd.length ? `<div class="indicacoes-linha">${partesInd.join(' · ')}</div>` : ''}
+            ${infoEncaminhamento}
+            ${avisoDevolucao}
+            ${avisoEsgotada}
+            ${partesInd.length && status !== 'ENCAMINHADA' ? `<div class="indicacoes-linha">${partesInd.join(' · ')}</div>` : ''}
           </div>
         </div>
-        <button type="button" class="btn-encaminhar-pill" onclick="abrirModalFicha('${f.id}')">Encaminhar</button>
+        <button type="button" class="btn-encaminhar-pill ${status === 'ESGOTADA' ? 'esgotada' : ''}" onclick="abrirModalFicha('${f.id}')">${textoBotao}</button>
       </article>
     `;
   }
@@ -855,10 +1163,11 @@
     const termo = normalizar(document.getElementById('inputBusca').value);
 
     const filtradas = fichas.filter(f => {
-      const st = f.status || 'NOVA';
+      const st = resolverStatusEfetivo(f);
       if (filtroStatusAtivo !== 'TODAS' && st !== filtroStatusAtivo) return false;
       if (!termo) return true;
-      return normalizar(f.nome).includes(termo);
+      const alvo = normalizar(`${f.nome} ${f.encaminhadoParaRede || ''} ${obterMinisterioEscopoFicha(f)} ${obterEstadoPessoa(f).label}`);
+      return alvo.includes(termo);
     });
 
     if (!filtradas.length) {
@@ -866,9 +1175,12 @@
       return;
     }
 
-    const ordem = filtroStatusAtivo === 'TODAS' ? ['NOVA', 'EM_CONTATO', 'ENCAMINHADA', 'ARQUIVADA'] : [filtroStatusAtivo];
+    const ordem = filtroStatusAtivo === 'TODAS'
+      ? ['ESGOTADA', 'DEVOLVIDA', 'NOVA', 'EM_CONTATO', 'ENCAMINHADA', 'ARQUIVADA']
+      : [filtroStatusAtivo];
+
     const html = ordem.map(status => {
-      const grupo = filtradas.filter(f => (f.status || 'NOVA') === status);
+      const grupo = filtradas.filter(f => resolverStatusEfetivo(f) === status);
       if (!grupo.length) return '';
       return `
         <section class="secao-bloco">
@@ -891,7 +1203,7 @@
       box.textContent = 'Nenhuma rede selecionada';
     } else {
       const redeObj = redesCatalogo.find(r => r.nome === redeDestinoSelecionada);
-      box.textContent = `Destino: ${redeDestinoSelecionada}${redeObj?.lider ? ` • Líder: ${redeObj.lider}` : ''}`;
+      box.textContent = `Destino: ${redeDestinoSelecionada}${redeObj?.ministerio ? ` • Ministério: ${redeObj.ministerio}` : ''}${redeObj?.lider ? ` • Líder: ${redeObj.lider}` : ''}`;
     }
 
     document.querySelectorAll('.ind-choice').forEach(el => {
@@ -904,13 +1216,13 @@
     const termo = normalizar(document.getElementById('inputBuscaRede').value);
     const lista = document.getElementById('listaRedesFiltro');
 
-    const filtradas = redesCatalogo.filter(r => {
+    const filtradas = redesDestinoCatalogo.filter(r => {
       if (!termo) return true;
-      return normalizar(`${r.nome} ${r.lider} ${r.bairro}`).includes(termo);
+      return normalizar(`${r.nome} ${r.lider} ${r.ministerio} ${r.bairro}`).includes(termo);
     });
 
     if (!filtradas.length) {
-      lista.innerHTML = '<div style="padding:10px 12px;font-size:0.82rem;color:var(--text-muted);">Nenhuma rede ou líder encontrado.</div>';
+      lista.innerHTML = '<div style="padding:10px 12px;font-size:0.82rem;color:var(--text-muted);">Nenhuma rede, ministério ou líder encontrado.</div>';
       return;
     }
 
@@ -918,7 +1230,7 @@
       const ativa = r.nome === redeDestinoSelecionada;
       return `
         <button type="button" class="rede-opcao ${ativa ? 'ativa' : ''}" onclick="selecionarRedeDestino('${escapeHtml(r.nome)}')">
-          <span><strong>${escapeHtml(r.nome)}</strong> <small>• Líder: ${escapeHtml(r.lider)}</small></span>
+          <span><strong>${escapeHtml(r.nome)}</strong> <small>• ${escapeHtml(r.ministerio || 'Sem ministério')} • Líder: ${escapeHtml(r.lider)}</small></span>
           <small>${r.qtdMembros}/12</small>
         </button>
       `;
@@ -934,16 +1246,26 @@
     document.getElementById('inputBuscaRede').value = '';
 
     const idade = f.idadeNoCadastro ?? calcularIdade(f.dataNascimento);
+    const estadoPessoa = obterEstadoPessoa(f);
+    const ministerioTxt = obterMinisterioEscopoFicha(f) || 'Não informado';
+    const qtdDev = obterQtdDevolucoes(f);
+    const redesDevolveram = obterRedesQueDevolveram(f);
+
     document.getElementById('modalInfoGrid').innerHTML = `
       <div><strong>Decisão</strong>${escapeHtml(formatarDecisao(f.decisao))}</div>
+      <div><strong>Status atual</strong>${escapeHtml(estadoPessoa.label)}</div>
+      <div><strong>Rede vinculada</strong>${escapeHtml(f.encaminhadoParaRede || 'Nenhuma')}</div>
+      <div><strong>Ministério</strong>${escapeHtml(ministerioTxt)}</div>
       <div><strong>Sexo / Idade</strong>${escapeHtml(f.sexo || '-')} • ${idade !== null ? `${idade} anos` : '-'}</div>
+      <div><strong>Devoluções</strong>${qtdDev} (${escapeHtml(redesDevolveram.join(', ') || 'Nenhuma')})</div>
       <div><strong>Preenchido por</strong>${escapeHtml(f.preenchidoPor || '-')} (${escapeHtml(f.dataCadastroBR || '-')})</div>
       <div><strong>Telefone</strong>${escapeHtml(f.telefone || '-')}</div>
       <div><strong>Instagram</strong>${escapeHtml(f.instagram || '-')}</div>
       <div><strong>Como chegou</strong>${escapeHtml(f.comoChegou || '-')}</div>
-      <div><strong>Estado Civil / Filhos</strong>${escapeHtml(f.estadoCivil || '-')} • Filhos: ${escapeHtml(f.temFilhos || '-')}</div>
-      <div><strong>Rede anterior</strong>${escapeHtml(f.jaParticipouRede || '-')}</div>
       <div style="grid-column: 1 / -1;"><strong>Endereço</strong>${escapeHtml([f.endereco, f.bairro, f.cidade].filter(Boolean).join(', ') || '-')}</div>
+      ${qtdDev > 0
+        ? `<div style="grid-column: 1 / -1;"><strong>Última devolução</strong>${escapeHtml(f.devolvidoPorRede || '-')} — ${escapeHtml(f.motivoDevolucaoRede || 'Sem motivo informado')}</div>`
+        : ''}
     `;
 
     const { principal, segundaOpcao } = calcularIndicacoes(f);
@@ -953,11 +1275,13 @@
       if (!item) {
         return `<div class="ind-choice" style="cursor:default;"><div class="ind-label">${label}</div><div>Nenhuma rede elegível.</div></div>`;
       }
+      const permitidaNoDestino = redesDestinoCatalogo.some(r => r.nome === item.rede.nome);
+      const desabilitado = !podeEnc || !permitidaNoDestino;
       return `
-        <button type="button" class="ind-choice" data-rede="${escapeHtml(item.rede.nome)}" ${!podeEnc ? 'disabled' : ''} onclick="selecionarRedeDestino('${escapeHtml(item.rede.nome)}')">
+        <button type="button" class="ind-choice" data-rede="${escapeHtml(item.rede.nome)}" ${desabilitado ? 'disabled' : ''} onclick="selecionarRedeDestino('${escapeHtml(item.rede.nome)}')">
           <div class="ind-label">${label} • ${item.score} pts</div>
           <strong>${escapeHtml(item.rede.nome)}</strong> (${item.rede.qtdMembros}/12)
-          <div class="ind-motivos">Líder: ${escapeHtml(item.rede.lider)}<br>${escapeHtml(item.motivos.join(' • '))}</div>
+          <div class="ind-motivos">${escapeHtml(item.rede.ministerio || 'Sem ministério')} • Líder: ${escapeHtml(item.rede.lider)}<br>${escapeHtml(item.motivos.join(' • '))}</div>
         </button>
       `;
     };
@@ -965,7 +1289,10 @@
     document.getElementById('modalIndicacoes').innerHTML =
       renderEscolha('1ª indicação', principal) + renderEscolha('2ª indicação', segundaOpcao);
 
-    const destinoInicial = redePreSelecionada || f.encaminhadoParaRede || principal?.rede?.nome || '';
+    const candidatoDestino = redePreSelecionada || (resolverStatusEfetivo(f) === 'ENCAMINHADA' ? f.encaminhadoParaRede : '') || principal?.rede?.nome || '';
+    const destinoInicial = redesDestinoCatalogo.some(r => r.nome === candidatoDestino)
+      ? candidatoDestino
+      : (redesDestinoCatalogo[0]?.nome || '');
     selecionarRedeDestino(destinoInicial);
 
     document.getElementById('btnSalvarFichaModal').disabled = !podeEnc;
@@ -1009,13 +1336,26 @@
     try {
       const agora = new Date();
       const redeObj = redesCatalogo.find(r => r.nome === redeDestinoSelecionada);
+      const statusEfetivo = resolverStatusEfetivo(fichaEmEdicao);
+      const eraDevolvidaOuEsgotada = ['DEVOLVIDA', 'ESGOTADA'].includes(statusEfetivo);
 
       await db.collection('consolidacoes').doc(fichaEmEdicao.id).update({
         status: 'ENCAMINHADA',
         encaminhadoParaRede: redeDestinoSelecionada,
         encaminhadoParaSupervisao: redeObj?.supervisao || '',
+        encaminhadoParaMinisterio: redeObj?.ministerio || '',
         encaminhadoPor: usuarioAtual.email.toLowerCase(),
-        encaminhadoEm: agora.toISOString()
+        encaminhadoEm: agora.toISOString(),
+        estagioLider: 'PENDENTE'
+      });
+
+      await db.collection('consolidacoes').doc(fichaEmEdicao.id).collection('acompanhamentos').add({
+        autor: permissaoAtual?.nome || usuarioAtual.email.toLowerCase(),
+        dataBR: agora.toLocaleDateString('pt-BR'),
+        timestamp: agora.getTime(),
+        texto: eraDevolvidaOuEsgotada
+          ? `Reencaminhada (após devolução de ${fichaEmEdicao.devolvidoPorRede || 'rede'}) para ${redeDestinoSelecionada}`
+          : `Encaminhada para a rede ${redeDestinoSelecionada}`
       });
 
       fecharModal();
