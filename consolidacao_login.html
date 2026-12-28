@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acesso ao Painel de Consolidação - IF Tejipió</title>
+  <style>
+    :root {
+      --bg: #F4F6EA;
+      --card-bg: #FFFFFF;
+      --card-border: #D8DEC8;
+      --input-bg: #F9FAF5;
+      --text: #242912;
+      --text-muted: #5F6748;
+      --primary: #5B6418;
+      --primary-hover: #464E12;
+      --sage-soft: #E9EFE0;
+      --danger: #B83A35;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-top: 5px solid var(--primary);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 14px 34px rgba(36, 41, 18, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .login-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .login-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    .logo-mark {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      object-fit: cover;
+    }
+
+    .login-header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .login-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .login-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .login-field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .login-field input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      font-size: 0.94rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .login-field input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(91, 100, 24, 0.12);
+    }
+
+    .login-msg {
+      display: none;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .login-msg.erro {
+      display: block;
+      background: rgba(184, 58, 53, 0.1);
+      border: 1px solid rgba(184, 58, 53, 0.3);
+      color: var(--danger);
+    }
+
+    .btn-login {
+      width: 100%;
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-login:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-login:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secundario {
+      width: 100%;
+      background: var(--sage-soft);
+      color: var(--primary);
+      border: 1px solid var(--card-border);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .login-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .login-footer a {
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .login-footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+  <link rel="stylesheet" href="tema-redes.css?v=1">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <main class="login-card">
+    <div class="login-header">
+      <span class="login-kicker">
+        <img src="logo.jpg" alt="" class="logo-mark" onerror="this.style.display='none'">
+        IF Tejipió • Consolidação
+      </span>
+      <h1>Painel de Consolidação</h1>
+      <p>Entre com o e-mail autorizado no Menu Master para acompanhar decisões e encaminhar redes.</p>
+    </div>
+
+    <form class="login-form" onsubmit="entrar(event)">
+      <div class="login-field">
+        <label for="email">E-mail autorizado</label>
+        <input type="email" id="email" required autocomplete="email" placeholder="nome@dominio.com.br">
+      </div>
+
+      <div class="login-field">
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" required autocomplete="current-password" placeholder="Digite sua senha">
+      </div>
+
+      <div class="login-msg" id="mensagem"></div>
+
+      <button type="submit" class="btn-login" id="btnEntrar">Entrar no Painel</button>
+      <button type="button" class="btn-secundario" id="btnSair" style="display: none;" onclick="sair()">
+        Sair e usar outro e-mail
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <a href="index.html">← Voltar ao início</a>
+      <a href="consolidacao.html">Ficha pública ↗</a>
+    </div>
+  </main>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyB7FJXs9wiRFYIs2ugZoWrw7jTXPR5weGk",
+      authDomain: "app-redes-iftejipio.firebaseapp.com",
+      projectId: "app-redes-iftejipio",
+      storageBucket: "app-redes-iftejipio.firebasestorage.app",
+      messagingSenderId: "954529090793",
+      appId: "1:954529090793:web:6702d102b6e5b178b6b478",
+      measurementId: "G-2MJ96WMYQ5"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const auth = firebase.auth();
+
+    let verificandoPermissao = false;
+
+    function mostrarErro(texto) {
+      const el = document.getElementById('mensagem');
+      el.textContent = texto;
+      el.className = 'login-msg erro';
+    }
+
+    function limparErro() {
+      const el = document.getElementById('mensagem');
+      el.textContent = '';
+      el.className = 'login-msg';
+    }
+
+    async function entrar(e) {
+      e.preventDefault();
+      limparErro();
+      const btn = document.getElementById('btnEntrar');
+      btn.disabled = true;
+      btn.textContent = 'Entrando...';
+
+      try {
+        await auth.signInWithEmailAndPassword(
+          document.getElementById('email').value.trim().toLowerCase(),
+          document.getElementById('senha').value
+        );
+      } catch (err) {
+        const code = err?.code || '';
+        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+          mostrarErro('E-mail ou senha inválidos.');
+        } else if (code === 'auth/too-many-requests') {
+          mostrarErro('Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.');
+        } else {
+          mostrarErro(err?.message || 'Não foi possível entrar.');
+        }
+        btn.disabled = false;
+        btn.textContent = 'Entrar no Painel';
+      }
+    }
+
+    async function sair() {
+      await auth.signOut();
+      document.getElementById('btnSair').style.display = 'none';
+      limparErro();
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user || !user.email || verificandoPermissao) return;
+      verificandoPermissao = true;
+      limparErro();
+
+      const emailKey = user.email.trim().toLowerCase();
+      document.getElementById('email').value = emailKey;
+
+      try {
+        const snap = await db.collection('permissoes_consolidacao').doc(emailKey).get();
+        const perm = snap.exists ? snap.data() : null;
+
+        if (!perm || perm.ativo !== true || perm.podeVer !== true) {
+          mostrarErro(`O e-mail ${emailKey} não possui permissão ativa para o Painel de Consolidação.`);
+          document.getElementById('btnSair').style.display = 'block';
+          document.getElementById('btnEntrar').disabled = false;
+          document.getElementById('btnEntrar').textContent = 'Entrar no Painel';
+          verificandoPermissao = false;
+          return;
+        }
+
+        window.location.replace('consolidacao_painel.html');
+      } catch (err) {
+        console.error('Erro ao verificar permissão:', err);
+        mostrarErro('Não foi possível validar sua permissão agora.');
+        document.getElementById('btnSair').style.display = 'block';
+        document.getElementById('btnEntrar').disabled = false;
+        document.getElementById('btnEntrar').textContent = 'Entrar no Painel';
+        verificandoPermissao = false;
+      }
+    });
+  </script>
+</body>
+</html>
