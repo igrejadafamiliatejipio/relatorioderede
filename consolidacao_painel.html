@@ -15,10 +15,23 @@
       --primary: #5B6418;
       --primary-hover: #464E12;
       --sage-soft: #E9EFE0;
-      --ok: #2F7D3E;
-      --warn: #A67C00;
-      --danger: #B83A35;
-      --info: #3A6B5C;
+
+      /* Cores por status */
+      --nova-border: #C49102;
+      --nova-bg: #FDF8E8;
+      --nova-text: #8A6400;
+
+      --contato-border: #2F6673;
+      --contato-bg: #EAF4F6;
+      --contato-text: #214D58;
+
+      --enc-border: #2F7D3E;
+      --enc-bg: #ECF6EE;
+      --enc-text: #215E2D;
+
+      --arq-border: #767C65;
+      --arq-bg: #F1F2EC;
+      --arq-text: #545946;
     }
 
     * {
@@ -34,12 +47,12 @@
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding: 20px 16px 40px;
+      padding: 20px 16px 44px;
     }
 
     .page-shell {
       width: 100%;
-      max-width: 980px;
+      max-width: 1020px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -97,12 +110,6 @@
       object-fit: cover;
     }
 
-    .hero-header h1 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
     .badge-topo {
       display: inline-block;
       background: var(--sage-soft);
@@ -114,170 +121,15 @@
       font-weight: 700;
       letter-spacing: 0.8px;
       text-transform: uppercase;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
-    /* Tela de login em destaque */
-    .login-shell {
-      min-height: calc(100vh - 120px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 0;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 24px;
-      padding: 28px 24px;
-      box-shadow: 0 14px 34px rgba(36, 41, 18, 0.08);
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .login-header {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--card-border);
-    }
-
-    .login-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      width: fit-content;
-      background: var(--sage-soft);
-      color: var(--primary);
-      border: 1px solid var(--card-border);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-    }
-
-    .login-header h2 {
+    .hero-header h1 {
       font-size: 1.65rem;
       font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
-      color: var(--text);
+      letter-spacing: -0.02em;
     }
 
-    .login-header p {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    .login-form {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .login-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .login-field label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .login-field input {
-      width: 100%;
-      padding: 12px 14px;
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 14px;
-      font-size: 0.94rem;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
-    }
-
-    .login-field input:focus {
-      border-color: var(--primary);
-      background: #FFFFFF;
-      box-shadow: 0 0 0 3px rgba(91, 100, 24, 0.12);
-    }
-
-    .login-erro {
-      display: none;
-      background: rgba(184, 58, 53, 0.1);
-      border: 1px solid rgba(184, 58, 53, 0.3);
-      color: var(--danger);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      line-height: 1.35;
-    }
-
-    .login-erro.visivel {
-      display: block;
-    }
-
-    .btn-login-submit {
-      width: 100%;
-      background: var(--primary);
-      color: #FFFFFF;
-      border: none;
-      padding: 13px 18px;
-      border-radius: 14px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.18s, transform 0.1s;
-    }
-
-    .btn-login-submit:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
-
-    .btn-login-submit:active:not(:disabled) {
-      transform: scale(0.99);
-    }
-
-    .btn-login-submit:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .login-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      padding-top: 4px;
-    }
-
-    .login-footer a {
-      color: var(--primary);
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .login-footer a:hover {
-      text-decoration: underline;
-    }
-
-    /* Painel */
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -287,10 +139,18 @@
     .metric-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
+      border-top: 4px solid var(--primary);
       border-radius: 16px;
       padding: 14px 12px;
       text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s;
     }
+
+    .metric-card:hover { transform: translateY(-1px); }
+    .metric-card.nova { border-top-color: var(--nova-border); background: var(--nova-bg); }
+    .metric-card.contato { border-top-color: var(--contato-border); background: var(--contato-bg); }
+    .metric-card.enc { border-top-color: var(--enc-border); background: var(--enc-bg); }
 
     .metric-card h4 {
       font-size: 0.68rem;
@@ -300,7 +160,7 @@
     }
 
     .metric-card .value {
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       font-weight: 800;
     }
 
@@ -320,31 +180,89 @@
       outline: none;
     }
 
-    .toolbar input {
-      flex: 1;
-      min-width: 220px;
+    .toolbar input { flex: 1; min-width: 220px; }
+    .toolbar input:focus, .toolbar select:focus { border-color: var(--primary); }
+
+    /* Seções coloridas por status */
+    .secoes-status {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
     }
 
-    .toolbar input:focus, .toolbar select:focus {
-      border-color: var(--primary);
-    }
-
-    .cards-list {
+    .secao-bloco {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
+    .secao-bloco.status-NOVA { border-color: rgba(196, 145, 2, 0.45); background: #FFFDFA; }
+    .secao-bloco.status-EM_CONTATO { border-color: rgba(47, 102, 115, 0.4); background: #FAFCFD; }
+    .secao-bloco.status-ENCAMINHADA { border-color: rgba(47, 125, 62, 0.4); background: #FAFDFB; }
+    .secao-bloco.status-ARQUIVADA { border-color: rgba(118, 124, 101, 0.35); background: #FAFBF8; }
+
+    .secao-cabecalho {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .secao-titulo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .dot.NOVA { background: var(--nova-border); }
+    .dot.EM_CONTATO { background: var(--contato-border); }
+    .dot.ENCAMINHADA { background: var(--enc-border); }
+    .dot.ARQUIVADA { background: var(--arq-border); }
+
+    .contador-secao {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+    }
+
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .ficha-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-left: 4px solid var(--primary);
+      border-left: 5px solid var(--primary);
       border-radius: 16px;
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+
+    .ficha-card.status-NOVA { border-left-color: var(--nova-border); }
+    .ficha-card.status-EM_CONTATO { border-left-color: var(--contato-border); }
+    .ficha-card.status-ENCAMINHADA { border-left-color: var(--enc-border); }
+    .ficha-card.status-ARQUIVADA { border-left-color: var(--arq-border); }
 
     .ficha-top {
       display: flex;
@@ -354,31 +272,33 @@
       flex-wrap: wrap;
     }
 
-    .ficha-nome {
-      font-size: 1.02rem;
-      font-weight: 700;
-    }
-
-    .ficha-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-      line-height: 1.4;
-    }
+    .ficha-nome { font-size: 1.02rem; font-weight: 700; }
+    .ficha-meta { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
 
     .tag {
       font-size: 0.7rem;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-weight: 700;
+      font-weight: 800;
       display: inline-block;
       white-space: nowrap;
     }
+    .tag-NOVA { background: var(--nova-bg); color: var(--nova-text); border: 1px solid rgba(196, 145, 2, 0.35); }
+    .tag-EM_CONTATO { background: var(--contato-bg); color: var(--contato-text); border: 1px solid rgba(47, 102, 115, 0.35); }
+    .tag-ENCAMINHADA { background: var(--enc-bg); color: var(--enc-text); border: 1px solid rgba(47, 125, 62, 0.35); }
+    .tag-ARQUIVADA { background: var(--arq-bg); color: var(--arq-text); border: 1px solid rgba(118, 124, 101, 0.35); }
 
-    .tag-nova { background: rgba(166, 124, 0, 0.12); color: var(--warn); border: 1px solid rgba(166, 124, 0, 0.28); }
-    .tag-contato { background: rgba(58, 107, 92, 0.12); color: var(--info); border: 1px solid rgba(58, 107, 92, 0.28); }
-    .tag-encaminhada { background: rgba(47, 125, 62, 0.12); color: var(--ok); border: 1px solid rgba(47, 125, 62, 0.28); }
-    .tag-arquivada { background: var(--sage-soft); color: var(--text-muted); border: 1px solid var(--card-border); }
+    .destino-pill {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--enc-text);
+      background: var(--enc-bg);
+      border: 1px solid rgba(47, 125, 62, 0.25);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
 
     .indicacoes-grid {
       display: grid;
@@ -395,176 +315,56 @@
       line-height: 1.35;
     }
 
-    .ind-box.principal {
-      border-color: rgba(91, 100, 24, 0.4);
-      background: var(--sage-soft);
-    }
+    .ind-box.principal { border-color: rgba(91, 100, 24, 0.4); background: var(--sage-soft); }
+    .ind-label { font-size: 0.66rem; font-weight: 800; text-transform: uppercase; color: var(--primary); letter-spacing: 0.5px; margin-bottom: 3px; }
+    .ind-motivos { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; }
 
-    .ind-label {
-      font-size: 0.66rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--primary);
-      letter-spacing: 0.5px;
-      margin-bottom: 3px;
-    }
-
-    .ind-motivos {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    .ficha-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .ficha-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .btn-acao {
-      background: var(--sage-soft);
-      color: var(--primary);
-      border: 1px solid var(--card-border);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
+      background: var(--sage-soft); color: var(--primary); border: 1px solid var(--card-border);
+      padding: 7px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; text-decoration: none;
     }
-
-    .btn-acao:hover:not(:disabled) {
-      background: var(--primary);
-      color: #FFFFFF;
-    }
-
-    .btn-acao:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-acao.primary {
-      background: var(--primary);
-      color: #FFFFFF;
-      border-color: var(--primary);
-    }
-
-    .btn-acao.primary:hover:not(:disabled) {
-      background: var(--primary-hover);
-    }
+    .btn-acao:hover:not(:disabled) { background: var(--primary); color: #FFFFFF; }
+    .btn-acao:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-acao.primary { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+    .btn-acao.primary:hover:not(:disabled) { background: var(--primary-hover); }
 
     .state-box {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 32px 20px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      line-height: 1.5;
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px;
+      padding: 32px 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;
     }
 
-    /* Modal */
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(36, 41, 18, 0.52);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(36, 41, 18, 0.52); display: none;
+      align-items: center; justify-content: center; z-index: 1000; padding: 16px;
     }
-
     .modal-box {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 20px;
-      width: 100%;
-      max-width: 560px;
-      max-height: 90vh;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px;
+      padding: 20px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 14px;
     }
-
-    .modal-title {
-      font-size: 1.12rem;
-      font-weight: 700;
-    }
-
+    .modal-title { font-size: 1.12rem; font-weight: 700; }
     .info-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 12px;
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.82rem;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px;
+      background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 12px;
+      padding: 12px; font-size: 0.82rem;
     }
-
-    .info-grid strong {
-      display: block;
-      font-size: 0.66rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .form-group label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
+    .info-grid strong { display: block; font-size: 0.66rem; color: var(--text-muted); text-transform: uppercase; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
     .form-group select, .form-group textarea {
-      width: 100%;
-      padding: 10px 12px;
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      font-size: 0.88rem;
-      color: var(--text);
-      outline: none;
+      width: 100%; padding: 10px 12px; background: var(--input-bg); border: 1px solid var(--card-border);
+      border-radius: 12px; font-size: 0.88rem; color: var(--text); outline: none;
     }
-
-    .timeline {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .timeline-item {
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      border-left: 3px solid var(--info);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.8rem;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .timeline { display: flex; flex-direction: column; gap: 8px; }
+    .timeline-item { background: var(--input-bg); border: 1px solid var(--card-border); border-left: 3px solid var(--contato-border); border-radius: 10px; padding: 8px 10px; font-size: 0.8rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
     @media (max-width: 700px) {
       .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .indicacoes-grid { grid-template-columns: 1fr; }
-      .info-grid { grid-template-columns: 1fr; }
-      .login-card { padding: 22px 18px; border-radius: 20px; }
+      .indicacoes-grid, .info-grid { grid-template-columns: 1fr; }
     }
   </style>
   <link rel="stylesheet" href="tema-redes.css?v=1">
@@ -576,79 +376,41 @@
 <body>
 
 <main class="page-shell">
-  <header class="top-bar" id="topBarPainel" style="display: none;">
+  <header class="top-bar">
     <a href="index.html" class="btn-voltar">← Voltar</a>
     <div class="top-actions">
       <div class="brand-pill">
         <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
         <span id="labelUsuario">Verificando acesso...</span>
       </div>
-      <button type="button" class="btn-voltar" id="btnSairPainel" onclick="sairPainel()">Sair</button>
+      <button type="button" class="btn-voltar" onclick="sairPainel()">Sair</button>
     </div>
   </header>
 
-  <section class="hero-header" id="heroPainel" style="display: none;">
+  <section class="hero-header">
     <span class="badge-topo">IF TEJIPIÓ • CONSOLIDAÇÃO</span>
     <h1>Painel de Consolidação</h1>
   </section>
 
   <div id="loading" class="state-box">Validando permissão e carregando fichas...</div>
-
-  <!-- TELA DE LOGIN EM DESTAQUE -->
-  <section class="login-shell" id="areaLoginPainel" style="display: none;">
-    <div class="login-card">
-      <div class="login-header">
-        <span class="login-kicker">
-          <img src="logo.jpg" alt="" class="logo-mark" onerror="this.style.display='none'">
-          IF Tejipió • Acesso Restrito
-        </span>
-        <h2>Painel de Consolidação</h2>
-        <p>Acompanhamento pastoral, indicação inteligente de redes e encaminhamento de novas decisões.</p>
-      </div>
-
-      <form class="login-form" onsubmit="loginPainel(event)">
-        <div class="login-field">
-          <label for="painelEmail">E-mail autorizado</label>
-          <input type="email" id="painelEmail" required autocomplete="email" placeholder="nome@dominio.com.br">
-        </div>
-
-        <div class="login-field">
-          <label for="painelSenha">Senha</label>
-          <input type="password" id="painelSenha" required autocomplete="current-password" placeholder="Digite sua senha">
-        </div>
-
-        <div class="login-erro" id="loginErro"></div>
-
-        <button type="submit" class="btn-login-submit" id="btnLoginPainel">
-          Entrar no Painel de Consolidação
-        </button>
-      </form>
-
-      <div class="login-footer">
-        <a href="index.html">← Voltar ao início</a>
-        <a href="consolidacao.html">Ficha pública ↗</a>
-      </div>
-    </div>
-  </section>
-
   <div id="areaBloqueio" class="state-box" style="display: none;"></div>
 
   <div id="areaPainel" style="display: none; flex-direction: column; gap: 14px;">
     <section class="metrics-grid">
-      <div class="metric-card"><h4>Total</h4><div class="value" id="kpiTotal">0</div></div>
-      <div class="metric-card"><h4>Novas</h4><div class="value" id="kpiNovas" style="color: var(--warn);">0</div></div>
-      <div class="metric-card"><h4>Em Contato</h4><div class="value" id="kpiContato" style="color: var(--info);">0</div></div>
-      <div class="metric-card"><h4>Encaminhadas</h4><div class="value" id="kpiEncaminhadas" style="color: var(--ok);">0</div></div>
+      <div class="metric-card" onclick="selecionarFiltroRapido('TODAS')"><h4>Total</h4><div class="value" id="kpiTotal">0</div></div>
+      <div class="metric-card nova" onclick="selecionarFiltroRapido('NOVA')"><h4>Não encaminhadas</h4><div class="value" id="kpiNovas" style="color: var(--nova-text);">0</div></div>
+      <div class="metric-card contato" onclick="selecionarFiltroRapido('EM_CONTATO')"><h4>Em contato</h4><div class="value" id="kpiContato" style="color: var(--contato-text);">0</div></div>
+      <div class="metric-card enc" onclick="selecionarFiltroRapido('ENCAMINHADA')"><h4>Encaminhadas</h4><div class="value" id="kpiEncaminhadas" style="color: var(--enc-text);">0</div></div>
     </section>
 
     <section class="toolbar">
-      <input type="search" id="inputBusca" placeholder="Buscar por nome, bairro, telefone ou preenchido por..." oninput="renderizarFichas()">
+      <input type="search" id="inputBusca" placeholder="Buscar por nome, bairro, telefone, rede ou preenchido por..." oninput="renderizarFichas()">
       <select id="filtroStatus" onchange="renderizarFichas()">
-        <option value="TODAS">Todos os status</option>
-        <option value="NOVA">Novas</option>
-        <option value="EM_CONTATO">Em contato</option>
-        <option value="ENCAMINHADA">Encaminhadas</option>
-        <option value="ARQUIVADA">Arquivadas</option>
+        <option value="TODAS">Blocos por cor (Todos)</option>
+        <option value="NOVA">Apenas não encaminhadas (Novas)</option>
+        <option value="EM_CONTATO">Apenas em contato</option>
+        <option value="ENCAMINHADA">Apenas encaminhadas</option>
+        <option value="ARQUIVADA">Apenas arquivadas</option>
       </select>
       <select id="filtroDecisao" onchange="renderizarFichas()">
         <option value="TODAS">Todas decisões</option>
@@ -657,7 +419,7 @@
       </select>
     </section>
 
-    <section class="cards-list" id="listaFichas"></section>
+    <section class="secoes-status" id="listaFichas"></section>
   </div>
 </main>
 
@@ -666,7 +428,6 @@
   <div class="modal-box">
     <div class="modal-title" id="modalTitulo">Detalhes da Ficha</div>
     <div class="info-grid" id="modalInfoGrid"></div>
-
     <div id="modalIndicacoes"></div>
 
     <div class="form-group">
@@ -677,7 +438,7 @@
     <div class="form-group">
       <label for="selectNovoStatus">Status da ficha</label>
       <select id="selectNovoStatus">
-        <option value="NOVA">Nova</option>
+        <option value="NOVA">Não encaminhada (Nova)</option>
         <option value="EM_CONTATO">Em contato</option>
         <option value="ENCAMINHADA">Encaminhada</option>
         <option value="ARQUIVADA">Arquivada</option>
@@ -725,6 +486,13 @@
     redeOficial: 10
   };
 
+  const META_STATUS = {
+    NOVA: { titulo: 'Não encaminhadas (Novas)', badge: 'Nova' },
+    EM_CONTATO: { titulo: 'Em contato', badge: 'Em contato' },
+    ENCAMINHADA: { titulo: 'Encaminhadas', badge: 'Encaminhada' },
+    ARQUIVADA: { titulo: 'Arquivadas', badge: 'Arquivada' }
+  };
+
   let usuarioAtual = null;
   let permissaoAtual = null;
   let fichas = [];
@@ -732,21 +500,11 @@
   let fichaEmEdicao = null;
 
   function normalizar(txt) {
-    return String(txt || '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim();
+    return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
   }
-
   function escapeHtml(txt) {
-    return String(txt ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return String(txt ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
-
   function calcularIdade(dataISO) {
     if (!dataISO) return null;
     const [ano, mes, dia] = String(dataISO).split('-').map(Number);
@@ -757,12 +515,10 @@
     if (m < 0 || (m === 0 && hoje.getDate() < dia)) idade--;
     return idade >= 0 ? idade : null;
   }
-
   function pessoaTemPerfilElesElas(ficha) {
     const civil = normalizar(ficha.estadoCivil);
     return civil.includes('casad') || normalizar(ficha.temFilhos) === 'sim';
   }
-
   function redeTemPerfilElesElas(rede) {
     const texto = normalizar(`${rede.perfil || ''} ${rede.nome || ''} ${rede.ministerio || ''}`);
     return texto.includes('eles') || texto.includes('elas') || texto.includes('casais');
@@ -783,212 +539,106 @@
 
     const qtdAtual = Number(rede.qtdMembros || 0);
     const abaixoDoTeto = qtdAtual < 12;
-
-    const convidouDaMesmaRede = Boolean(
-      ficha.convidadoPorRede &&
-      normalizar(ficha.convidadoPorRede) === normalizar(rede.nome)
-    );
-    const mesmoSexoConvite = Boolean(
-      sexoPessoa &&
-      ficha.convidadoPorSexo &&
-      normalizar(ficha.convidadoPorSexo) === sexoPessoa
-    );
+    const convidouDaMesmaRede = Boolean(ficha.convidadoPorRede && normalizar(ficha.convidadoPorRede) === normalizar(rede.nome));
+    const mesmoSexoConvite = Boolean(sexoPessoa && ficha.convidadoPorSexo && normalizar(ficha.convidadoPorSexo) === sexoPessoa);
     const perfilCompativel = !redeTemPerfilElesElas(rede) || pessoaTemPerfilElesElas(ficha);
-
     const excecaoCapacidadePorConvite = convidouDaMesmaRede && perfilCompativel;
 
     if (!abaixoDoTeto && !excecaoCapacidadePorConvite) {
-      return {
-        elegivel: false,
-        score: -1,
-        rede,
-        motivos: [`Capacidade atingida (${qtdAtual}/12)`],
-        usouExcecaoCapacidade: false
-      };
+      return { elegivel: false, score: -1, rede, motivos: [`Capacidade atingida (${qtdAtual}/12)`], usouExcecaoCapacidade: false };
     }
 
-    const ehRedeAnterior = Boolean(
-      ficha.redeAnteriorNome &&
-      normalizar(ficha.redeAnteriorNome) === normalizar(rede.nome)
-    );
-    if (ehRedeAnterior && perfilCompativel) {
+    if (ficha.redeAnteriorNome && normalizar(ficha.redeAnteriorNome) === normalizar(rede.nome) && perfilCompativel) {
       score += PESOS_INDICACAO.retornoRedeAnterior;
       motivos.push('Prioridade: retorno à rede anterior');
     }
-
     if (convidouDaMesmaRede && mesmoSexoConvite && perfilCompativel) {
       score += PESOS_INDICACAO.conviteMesmoSexoEPerfil;
-      motivos.push(!abaixoDoTeto
-        ? `Exceção ≥12: convite de ${ficha.convidadoPorNome} com perfil compatível`
-        : `Convidado por ${ficha.convidadoPorNome} (mesmo sexo e perfil)`);
+      motivos.push(!abaixoDoTeto ? `Exceção ≥12: convite de ${ficha.convidadoPorNome}` : `Convidado por ${ficha.convidadoPorNome}`);
     } else if (!abaixoDoTeto && excecaoCapacidadePorConvite) {
       score += Math.round(PESOS_INDICACAO.conviteMesmoSexoEPerfil * 0.8);
-      motivos.push(`Exceção ≥12: convidado por ${ficha.convidadoPorNome || 'membro da rede'} e perfil compatível`);
+      motivos.push(`Exceção ≥12: convite de ${ficha.convidadoPorNome || 'membro da rede'}`);
     }
-
     if (pessoaTemPerfilElesElas(ficha) && redeTemPerfilElesElas(rede)) {
       score += PESOS_INDICACAO.perfilElesElas;
-      motivos.push('Perfil Eles/Elas (casado(a) ou com filhos)');
+      motivos.push('Perfil Eles/Elas');
     }
-
-    const bairroPessoa = normalizar(ficha.bairro);
-    const bairroRede = normalizar(rede.bairro);
-    if (bairroPessoa && bairroRede && bairroPessoa === bairroRede) {
+    if (ficha.bairro && rede.bairro && normalizar(ficha.bairro) === normalizar(rede.bairro)) {
       score += PESOS_INDICACAO.localizacaoMax;
       motivos.push(`Mesmo bairro (${rede.bairro})`);
     }
-
     const idadePessoa = ficha.idadeNoCadastro ?? calcularIdade(ficha.dataNascimento);
     if (typeof idadePessoa === 'number' && rede.mediaIdade > 0) {
       const diff = Math.abs(idadePessoa - rede.mediaIdade);
       const ptsIdade = Math.max(0, Math.round(PESOS_INDICACAO.idadeMax * (1 - Math.min(diff, 20) / 20)));
-      if (ptsIdade > 0) {
-        score += ptsIdade;
-        motivos.push(`Idade próxima da média (${Math.round(rede.mediaIdade)} anos)`);
-      }
+      if (ptsIdade > 0) { score += ptsIdade; motivos.push(`Idade próxima (${Math.round(rede.mediaIdade)} anos)`); }
     }
-
     if (rede.status !== 'informal') score += PESOS_INDICACAO.redeOficial;
 
-    return {
-      elegivel: true,
-      score,
-      rede,
-      motivos: motivos.length ? motivos : ['Rede ativa e compatível'],
-      usouExcecaoCapacidade: !abaixoDoTeto && excecaoCapacidadePorConvite
-    };
+    return { elegivel: true, score, rede, motivos: motivos.length ? motivos : ['Rede ativa e compatível'], usouExcecaoCapacidade: !abaixoDoTeto && excecaoCapacidadePorConvite };
   }
 
   function calcularIndicacoes(ficha) {
-    const elegiveis = redesCatalogo
-      .map(r => avaliarRede(ficha, r))
-      .filter(item => item.elegivel)
-      .sort((a, b) => b.score - a.score);
-
+    const elegiveis = redesCatalogo.map(r => avaliarRede(ficha, r)).filter(i => i.elegivel).sort((a, b) => b.score - a.score);
     const principal = elegiveis[0] || null;
-
     let segundaOpcao = null;
     if (principal) {
       const restantes = elegiveis.slice(1);
-      if (principal.usouExcecaoCapacidade) {
-        segundaOpcao = restantes.find(r => Number(r.rede.qtdMembros || 0) < 12) || restantes[0] || null;
-      } else {
-        segundaOpcao = restantes[0] || null;
-      }
+      segundaOpcao = principal.usouExcecaoCapacidade
+        ? (restantes.find(r => Number(r.rede.qtdMembros || 0) < 12) || restantes[0] || null)
+        : (restantes[0] || null);
     }
-
-    return { principal, segundaOpcao, todasElegiveis: elegiveis };
-  }
-
-  function tagStatus(status) {
-    const s = status || 'NOVA';
-    if (s === 'EM_CONTATO') return '<span class="tag tag-contato">Em contato</span>';
-    if (s === 'ENCAMINHADA') return '<span class="tag tag-encaminhada">Encaminhada</span>';
-    if (s === 'ARQUIVADA') return '<span class="tag tag-arquivada">Arquivada</span>';
-    return '<span class="tag tag-nova">Nova</span>';
+    return { principal, segundaOpcao };
   }
 
   function linkWhatsApp(telefone) {
     const nums = String(telefone || '').replace(/\D/g, '');
     if (!nums) return '';
-    const ddi = nums.startsWith('55') ? nums : `55${nums}`;
-    return `https://wa.me/${ddi}`;
+    return `https://wa.me/${nums.startsWith('55') ? nums : `55${nums}`}`;
   }
 
-  function setLoginErro(msg) {
-    const el = document.getElementById('loginErro');
-    if (!msg) {
-      el.textContent = '';
-      el.classList.remove('visivel');
-      return;
-    }
-    el.textContent = msg;
-    el.classList.add('visivel');
-  }
-
-  async function loginPainel(e) {
-    e.preventDefault();
-    setLoginErro('');
-    const btn = document.getElementById('btnLoginPainel');
-    btn.disabled = true;
-    btn.textContent = 'Entrando...';
-
-    try {
-      await auth.signInWithEmailAndPassword(
-        document.getElementById('painelEmail').value.trim().toLowerCase(),
-        document.getElementById('painelSenha').value
-      );
-    } catch (err) {
-      const code = err?.code || '';
-      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-        setLoginErro('E-mail ou senha inválidos. Verifique suas credenciais.');
-      } else if (code === 'auth/too-many-requests') {
-        setLoginErro('Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.');
-      } else {
-        setLoginErro(err?.message || 'Não foi possível concluir o login.');
-      }
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Entrar no Painel de Consolidação';
-    }
+  function selecionarFiltroRapido(status) {
+    document.getElementById('filtroStatus').value = status;
+    renderizarFichas();
   }
 
   async function sairPainel() {
     fecharModal();
     await auth.signOut();
+    window.location.replace('consolidacao_login.html');
   }
 
   auth.onAuthStateChanged(async (user) => {
-    const loading = document.getElementById('loading');
-    const login = document.getElementById('areaLoginPainel');
-    const bloq = document.getElementById('areaBloqueio');
-    const painel = document.getElementById('areaPainel');
-    const topBar = document.getElementById('topBarPainel');
-    const hero = document.getElementById('heroPainel');
-
-    loading.style.display = 'none';
-    login.style.display = 'none';
-    bloq.style.display = 'none';
-    painel.style.display = 'none';
-    topBar.style.display = 'none';
-    hero.style.display = 'none';
-
     if (!user || !user.email) {
-      usuarioAtual = null;
-      permissaoAtual = null;
-      login.style.display = 'flex';
+      window.location.replace('consolidacao_login.html');
       return;
     }
 
-    topBar.style.display = 'flex';
     usuarioAtual = user;
     const emailKey = user.email.trim().toLowerCase();
+    const loading = document.getElementById('loading');
+    const bloq = document.getElementById('areaBloqueio');
 
     try {
       const permSnap = await db.collection('permissoes_consolidacao').doc(emailKey).get();
       if (!permSnap.exists || permSnap.data().ativo !== true || permSnap.data().podeVer !== true) {
+        loading.style.display = 'none';
         bloq.style.display = 'block';
-        bloq.innerHTML = `
-          <strong style="color: var(--text); font-size: 1.05rem;">Acesso ao Painel de Consolidação não liberado</strong><br>
-          O e-mail <strong>${escapeHtml(emailKey)}</strong> não está ativo em <code>permissoes_consolidacao</code>. Peça ao Master para autorizá-lo no <code>master_menu</code>.<br><br>
-          <button type="button" class="btn-acao primary" onclick="sairPainel()">Sair e trocar conta</button>
-        `;
+        bloq.innerHTML = `Seu e-mail (<strong>${escapeHtml(emailKey)}</strong>) não possui permissão ativa para este painel.<br><br><button type="button" class="btn-acao primary" onclick="sairPainel()">Trocar conta</button>`;
         document.getElementById('labelUsuario').textContent = 'Sem permissão';
         return;
       }
 
       permissaoAtual = permSnap.data();
-      document.getElementById('labelUsuario').textContent = `${permissaoAtual.nome || emailKey}`;
-
-      hero.style.display = 'block';
-      loading.style.display = 'block';
+      document.getElementById('labelUsuario').textContent = permissaoAtual.nome || emailKey;
       await carregarDados();
       loading.style.display = 'none';
-      painel.style.display = 'flex';
+      document.getElementById('areaPainel').style.display = 'flex';
     } catch (err) {
       console.error('Erro ao validar permissão:', err);
+      loading.style.display = 'none';
       bloq.style.display = 'block';
-      bloq.innerHTML = `Erro ao validar permissões ou carregar dados.<br><br><button type="button" class="btn-acao" onclick="sairPainel()">Sair</button>`;
+      bloq.innerHTML = `Erro ao validar permissão.<br><br><button type="button" class="btn-acao" onclick="sairPainel()">Sair</button>`;
     }
   });
 
@@ -1001,16 +651,13 @@
 
     const membrosPorRede = new Map();
     const liderInfoPorRede = new Map();
-
     snapMembros.forEach(doc => {
       const d = doc.data() || {};
       if (d.status === 'INATIVO') return;
       const rede = (d.rede || '').trim();
       if (!rede) return;
-
       if (!membrosPorRede.has(rede)) membrosPorRede.set(rede, []);
       membrosPorRede.get(rede).push(d);
-
       if (normalizar(d.categoria) === 'lider' && !liderInfoPorRede.has(rede)) {
         liderInfoPorRede.set(rede, { nome: d.nome || '', sexo: d.sexo || '' });
       }
@@ -1022,26 +669,15 @@
       if (d.tipoRegistro === 'supervisao_meta') return;
       const nome = (d.nome || d.rede || doc.id || '').trim();
       if (!nome) return;
-
       const listaM = membrosPorRede.get(nome) || [];
-      const idades = listaM
-        .map(m => calcularIdade(m.nascimento || m.dataNascimento))
-        .filter(v => typeof v === 'number');
+      const idades = listaM.map(m => calcularIdade(m.nascimento || m.dataNascimento)).filter(v => typeof v === 'number');
       const mediaIdade = idades.length ? idades.reduce((a, b) => a + b, 0) / idades.length : 0;
       const liderInfo = liderInfoPorRede.get(nome) || {};
-
       redesCatalogo.push({
-        id: doc.id,
-        nome,
-        supervisao: d.supervisao || '',
-        ministerio: d.ministerio || '',
-        bairro: d.bairro || '',
-        status: d.status || 'oficial',
-        ativa: normalizar(d.status) !== 'inativa',
+        id: doc.id, nome, supervisao: d.supervisao || '', ministerio: d.ministerio || '',
+        bairro: d.bairro || '', status: d.status || 'oficial', ativa: normalizar(d.status) !== 'inativa',
         lider: d.lider && d.lider !== 'A definir' ? d.lider : (liderInfo.nome || 'A definir'),
-        sexoLider: d.sexoLider || liderInfo.sexo || '',
-        qtdMembros: listaM.length,
-        mediaIdade
+        sexoLider: d.sexoLider || liderInfo.sexo || '', qtdMembros: listaM.length, mediaIdade
       });
     });
 
@@ -1060,21 +696,47 @@
   }
 
   function renderizarIndicacaoBox(titulo, item, principal = false) {
-    if (!item) {
-      return `
-        <div class="ind-box">
-          <div class="ind-label">${escapeHtml(titulo)}</div>
-          <div>Nenhuma rede elegível encontrada.</div>
-        </div>
-      `;
-    }
-
+    if (!item) return `<div class="ind-box"><div class="ind-label">${escapeHtml(titulo)}</div><div>Nenhuma rede elegível.</div></div>`;
     return `
       <div class="ind-box ${principal ? 'principal' : ''}">
         <div class="ind-label">${escapeHtml(titulo)} • ${item.score} pts</div>
         <strong>${escapeHtml(item.rede.nome)}</strong> (${item.rede.qtdMembros}/12)
         <div class="ind-motivos">Líder: ${escapeHtml(item.rede.lider)}<br>${escapeHtml(item.motivos.join(' • '))}</div>
       </div>
+    `;
+  }
+
+  function renderizarCardFicha(f, status) {
+    const idade = f.idadeNoCadastro ?? calcularIdade(f.dataNascimento);
+    const { principal, segundaOpcao } = calcularIndicacoes(f);
+    const wa = linkWhatsApp(f.telefone);
+    const meta = META_STATUS[status] || META_STATUS.NOVA;
+
+    return `
+      <article class="ficha-card status-${status}">
+        <div class="ficha-top">
+          <div>
+            <div class="ficha-nome">${escapeHtml(f.nome)}</div>
+            <div class="ficha-meta">
+              ${escapeHtml(f.sexo || 'Sexo N/I')} • ${idade !== null ? `${idade} anos` : 'Idade N/I'} • ${escapeHtml(f.bairro || 'Bairro N/I')}<br>
+              ${escapeHtml(f.decisao || '')} • Preenchido por: ${escapeHtml(f.preenchidoPor || '')} (${escapeHtml(f.dataCadastroBR || '')})
+            </div>
+            ${f.encaminhadoParaRede ? `<span class="destino-pill">Rede: ${escapeHtml(f.encaminhadoParaRede)}</span>` : ''}
+          </div>
+          <span class="tag tag-${status}">${meta.badge}</span>
+        </div>
+
+        <div class="indicacoes-grid">
+          ${renderizarIndicacaoBox('1ª indicação', principal, true)}
+          ${renderizarIndicacaoBox('2ª indicação', segundaOpcao, false)}
+        </div>
+
+        <div class="ficha-actions">
+          ${wa ? `<a class="btn-acao" href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}
+          ${f.googleMapsUrl ? `<a class="btn-acao" href="${escapeHtml(f.googleMapsUrl)}" target="_blank" rel="noopener noreferrer">Mapa ↗</a>` : ''}
+          <button type="button" class="btn-acao primary" onclick="abrirModalFicha('${f.id}')">Detalhes / Encaminhar</button>
+        </div>
+      </article>
     `;
   }
 
@@ -1085,11 +747,11 @@
     const fDecisao = document.getElementById('filtroDecisao').value;
 
     const filtradas = fichas.filter(f => {
-      if (fStatus !== 'TODAS' && (f.status || 'NOVA') !== fStatus) return false;
+      const st = f.status || 'NOVA';
+      if (fStatus !== 'TODAS' && st !== fStatus) return false;
       if (fDecisao !== 'TODAS' && f.decisao !== fDecisao) return false;
       if (!termo) return true;
-      const hay = normalizar(`${f.nome} ${f.bairro} ${f.telefone} ${f.preenchidoPor} ${f.encaminhadoParaRede}`);
-      return hay.includes(termo);
+      return normalizar(`${f.nome} ${f.bairro} ${f.telefone} ${f.preenchidoPor} ${f.encaminhadoParaRede}`).includes(termo);
     });
 
     if (!filtradas.length) {
@@ -1097,37 +759,26 @@
       return;
     }
 
-    container.innerHTML = filtradas.map(f => {
-      const idade = f.idadeNoCadastro ?? calcularIdade(f.dataNascimento);
-      const { principal, segundaOpcao } = calcularIndicacoes(f);
-      const wa = linkWhatsApp(f.telefone);
+    const ordem = fStatus === 'TODAS'
+      ? ['NOVA', 'EM_CONTATO', 'ENCAMINHADA', 'ARQUIVADA']
+      : [fStatus];
 
+    const html = ordem.map(status => {
+      const grupo = filtradas.filter(f => (f.status || 'NOVA') === status);
+      if (!grupo.length) return '';
+      const meta = META_STATUS[status];
       return `
-        <article class="ficha-card">
-          <div class="ficha-top">
-            <div>
-              <div class="ficha-nome">${escapeHtml(f.nome)}</div>
-              <div class="ficha-meta">
-                ${escapeHtml(f.sexo || 'Sexo N/I')} • ${idade !== null ? `${idade} anos` : 'Idade N/I'} • ${escapeHtml(f.bairro || 'Bairro N/I')}<br>
-                ${escapeHtml(f.decisao || '')} • Preenchido por: ${escapeHtml(f.preenchidoPor || '')} (${escapeHtml(f.dataCadastroBR || '')})
-              </div>
-            </div>
-            <div>${tagStatus(f.status)}</div>
+        <section class="secao-bloco status-${status}">
+          <div class="secao-cabecalho">
+            <div class="secao-titulo"><span class="dot ${status}"></span>${meta.titulo}</div>
+            <span class="contador-secao">${grupo.length}</span>
           </div>
-
-          <div class="indicacoes-grid">
-            ${renderizarIndicacaoBox('1ª indicação', principal, true)}
-            ${renderizarIndicacaoBox('2ª indicação', segundaOpcao, false)}
-          </div>
-
-          <div class="ficha-actions">
-            ${wa ? `<a class="btn-acao" href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ''}
-            ${f.googleMapsUrl ? `<a class="btn-acao" href="${escapeHtml(f.googleMapsUrl)}" target="_blank" rel="noopener noreferrer">Mapa ↗</a>` : ''}
-            <button type="button" class="btn-acao primary" onclick="abrirModalFicha('${f.id}')">Detalhes / Encaminhar</button>
-          </div>
-        </article>
+          <div class="cards-list">${grupo.map(f => renderizarCardFicha(f, status)).join('')}</div>
+        </section>
       `;
     }).join('');
+
+    container.innerHTML = html || '<div class="state-box">Nenhuma ficha neste status.</div>';
   }
 
   async function abrirModalFicha(fichaId) {
@@ -1158,33 +809,22 @@
 
     const selRede = document.getElementById('selectRedeDestino');
     selRede.innerHTML = '<option value="">Selecione uma rede...</option>' +
-      redesCatalogo
-        .slice()
-        .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
-        .map(r => `<option value="${escapeHtml(r.nome)}">${escapeHtml(r.nome)} (${r.qtdMembros}/12)</option>`)
-        .join('');
+      redesCatalogo.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+        .map(r => `<option value="${escapeHtml(r.nome)}">${escapeHtml(r.nome)} (${r.qtdMembros}/12)</option>`).join('');
     selRede.value = f.encaminhadoParaRede || principal?.rede?.nome || '';
-
-    const podeEnc = permissaoAtual?.podeEncaminhar === true;
-    document.getElementById('btnSalvarFichaModal').disabled = !podeEnc;
+    document.getElementById('btnSalvarFichaModal').disabled = permissaoAtual?.podeEncaminhar !== true;
 
     const tl = document.getElementById('modalTimeline');
     tl.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);">Carregando histórico...</div>';
     try {
-      const snap = await db.collection('consolidacoes').doc(f.id)
-        .collection('acompanhamentos').orderBy('timestamp', 'desc').get();
+      const snap = await db.collection('consolidacoes').doc(f.id).collection('acompanhamentos').orderBy('timestamp', 'desc').get();
       if (snap.empty) {
         tl.innerHTML = '<div style="font-size:0.8rem;color:var(--text-muted);">Nenhum registro ainda.</div>';
       } else {
         tl.innerHTML = '';
         snap.forEach(doc => {
           const d = doc.data();
-          tl.innerHTML += `
-            <div class="timeline-item">
-              <strong>${escapeHtml(d.autor || '')}</strong> • ${escapeHtml(d.dataBR || '')}<br>
-              ${escapeHtml(d.texto || '')}
-            </div>
-          `;
+          tl.innerHTML += `<div class="timeline-item"><strong>${escapeHtml(d.autor || '')}</strong> • ${escapeHtml(d.dataBR || '')}<br>${escapeHtml(d.texto || '')}</div>`;
         });
       }
     } catch {
@@ -1211,17 +851,15 @@
       const obs = document.getElementById('txtObservacao').value.trim();
       const agora = new Date();
       const dataBR = agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-
       const redeObj = redesCatalogo.find(r => r.nome === redeDestino);
-      const updatePayload = {
+
+      await db.collection('consolidacoes').doc(fichaEmEdicao.id).update({
         status: novoStatus,
         encaminhadoParaRede: redeDestino,
         encaminhadoParaSupervisao: redeObj?.supervisao || '',
         encaminhadoPor: usuarioAtual.email.toLowerCase(),
         encaminhadoEm: agora.toISOString()
-      };
-
-      await db.collection('consolidacoes').doc(fichaEmEdicao.id).update(updatePayload);
+      });
 
       if (obs) {
         await db.collection('consolidacoes').doc(fichaEmEdicao.id).collection('acompanhamentos').add({
