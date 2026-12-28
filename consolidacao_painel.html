@@ -54,7 +54,7 @@
       max-width: 1020px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .top-bar {
@@ -111,10 +111,9 @@
 
     .badge-topo {
       display: inline-block;
-      background: var(--sage-soft);
-      color: var(--primary);
-      border: 1px solid var(--card-border);
-      padding: 4px 10px;
+      background: var(--primary);
+      color: #FFFFFF;
+      padding: 4px 11px;
       border-radius: 999px;
       font-size: 0.68rem;
       font-weight: 700;
@@ -124,91 +123,86 @@
     }
 
     .hero-header h1 {
-      font-size: 1.65rem;
+      font-size: 1.7rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
     }
 
+    /* Faixa compacta de KPIs clicáveis */
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
+      gap: 8px;
     }
 
     .metric-card {
       background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-top: 4px solid var(--primary);
-      border-radius: 16px;
-      padding: 14px 12px;
+      border: 1.5px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px 8px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.12s;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
     }
 
     .metric-card:hover { transform: translateY(-1px); }
-    .metric-card.nova { border-top-color: var(--nova-border); background: var(--nova-bg); }
-    .metric-card.contato { border-top-color: var(--contato-border); background: var(--contato-bg); }
-    .metric-card.enc { border-top-color: var(--enc-border); background: var(--enc-bg); }
+    .metric-card.ativo { box-shadow: 0 0 0 2px rgba(91, 100, 24, 0.18); border-color: var(--primary); }
+    .metric-card.nova { border-color: rgba(196, 145, 2, 0.45); background: #FFFDFA; }
+    .metric-card.contato { border-color: rgba(47, 102, 115, 0.4); background: #FAFCFD; }
+    .metric-card.enc { border-color: rgba(47, 125, 62, 0.4); background: #FAFDFB; }
 
     .metric-card h4 {
-      font-size: 0.68rem;
+      font-size: 0.62rem;
       color: var(--text-muted);
       text-transform: uppercase;
-      margin-bottom: 6px;
+      letter-spacing: 0.3px;
+      margin-bottom: 3px;
     }
 
     .metric-card .value {
-      font-size: 1.4rem;
+      font-size: 1.25rem;
       font-weight: 800;
+      line-height: 1.1;
     }
 
-    .toolbar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .toolbar input, .toolbar select {
+    .toolbar input[type="search"] {
+      width: 100%;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.88rem;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
       color: var(--text);
       outline: none;
     }
 
-    .toolbar input { flex: 1; min-width: 220px; }
-    .toolbar input:focus, .toolbar select:focus { border-color: var(--primary); }
+    .toolbar input[type="search"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(91, 100, 24, 0.1);
+    }
 
     .secoes-status {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 14px;
     }
 
     .secao-bloco {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 20px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
     }
-
-    .secao-bloco.status-NOVA { border-color: rgba(196, 145, 2, 0.45); background: #FFFDFA; }
-    .secao-bloco.status-EM_CONTATO { border-color: rgba(47, 102, 115, 0.4); background: #FAFCFD; }
-    .secao-bloco.status-ENCAMINHADA { border-color: rgba(47, 125, 62, 0.4); background: #FAFDFB; }
-    .secao-bloco.status-ARQUIVADA { border-color: rgba(118, 124, 101, 0.35); background: #FAFBF8; }
 
     .secao-cabecalho {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding-bottom: 10px;
+      padding: 2px 4px 8px;
       border-bottom: 1px solid var(--card-border);
     }
 
@@ -216,15 +210,16 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 1rem;
+      font-size: 0.94rem;
       font-weight: 800;
     }
 
     .dot {
-      width: 11px;
-      height: 11px;
+      width: 10px;
+      height: 10px;
       border-radius: 999px;
       display: inline-block;
+      flex-shrink: 0;
     }
     .dot.NOVA { background: var(--nova-border); }
     .dot.EM_CONTATO { background: var(--contato-border); }
@@ -232,107 +227,124 @@
     .dot.ARQUIVADA { background: var(--arq-border); }
 
     .contador-secao {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 3px 10px;
+      padding: 2px 9px;
       border-radius: 999px;
       border: 1px solid var(--card-border);
-      background: var(--card-bg);
+      background: var(--input-bg);
+      color: var(--text-muted);
     }
 
     .cards-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .ficha-card {
+    /* Opção 3: Linha de fila de alta densidade */
+    .ficha-row {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-left: 5px solid var(--primary);
-      border-radius: 16px;
-      padding: 13px 16px;
+      border-radius: 14px;
+      padding: 11px 13px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
     }
 
-    .ficha-card.status-NOVA { border-left-color: var(--nova-border); }
-    .ficha-card.status-EM_CONTATO { border-left-color: var(--contato-border); }
-    .ficha-card.status-ENCAMINHADA { border-left-color: var(--enc-border); }
-    .ficha-card.status-ARQUIVADA { border-left-color: var(--arq-border); }
-
-    .ficha-linha-principal {
+    .ficha-esq {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
-    .ficha-nome-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .ficha-dot {
+      margin-top: 6px;
+    }
+
+    .ficha-corpo {
+      min-width: 0;
+      flex: 1;
     }
 
     .ficha-nome {
-      font-size: 1.04rem;
+      font-size: 0.96rem;
       font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .ficha-meta-linha {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
     }
 
     .decisao-pill {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 3px 10px;
+      padding: 2px 8px;
       border-radius: 999px;
-      border: 1px solid var(--card-border);
-      background: var(--sage-soft);
-      color: var(--primary);
-    }
-
-    .decisao-pill.voltando {
-      background: rgba(47, 102, 115, 0.12);
-      border-color: rgba(47, 102, 115, 0.32);
+      background: var(--contato-bg);
       color: var(--contato-text);
+      border: 1px solid rgba(47, 102, 115, 0.25);
     }
 
-    .ficha-sub {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    .indicacoes-compactas {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-ind-rapida {
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 7px 11px;
-      font-size: 0.78rem;
-      color: var(--text);
-      cursor: pointer;
-      text-align: left;
-      transition: border-color 0.15s, background 0.15s;
-    }
-
-    .btn-ind-rapida:hover {
-      border-color: var(--primary);
+    .decisao-pill.aceitando {
       background: var(--sage-soft);
+      color: var(--primary);
+      border-color: rgba(91, 100, 24, 0.25);
     }
 
-    .btn-ind-rapida strong {
+    .indicacoes-linha {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .link-ind-inline {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: 0.76rem;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: rgba(91, 100, 24, 0.35);
+      text-underline-offset: 2px;
+    }
+
+    .link-ind-inline:hover {
       color: var(--primary);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      margin-right: 4px;
+    }
+
+    .btn-encaminhar-pill {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-encaminhar-pill:hover {
+      background: var(--primary-hover);
     }
 
     .btn-acao {
@@ -356,6 +368,7 @@
       padding: 32px 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;
     }
 
+    /* Modal */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(36, 41, 18, 0.52); display: none;
       align-items: center; justify-content: center; z-index: 1000; padding: 16px;
@@ -466,7 +479,9 @@
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
     @media (max-width: 700px) {
-      .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metrics-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .metric-card { padding: 8px 4px; }
+      .metric-card .value { font-size: 1.08rem; }
       .indicacoes-grid, .info-grid { grid-template-columns: 1fr; }
     }
   </style>
@@ -498,28 +513,28 @@
   <div id="loading" class="state-box">Validando permissão e carregando fichas...</div>
   <div id="areaBloqueio" class="state-box" style="display: none;"></div>
 
-  <div id="areaPainel" style="display: none; flex-direction: column; gap: 14px;">
+  <div id="areaPainel" style="display: none; flex-direction: column; gap: 12px;">
     <section class="metrics-grid">
-      <div class="metric-card" onclick="selecionarFiltroRapido('TODAS')"><h4>Total</h4><div class="value" id="kpiTotal">0</div></div>
-      <div class="metric-card nova" onclick="selecionarFiltroRapido('NOVA')"><h4>Não encaminhadas</h4><div class="value" id="kpiNovas" style="color: var(--nova-text);">0</div></div>
-      <div class="metric-card contato" onclick="selecionarFiltroRapido('EM_CONTATO')"><h4>Em contato</h4><div class="value" id="kpiContato" style="color: var(--contato-text);">0</div></div>
-      <div class="metric-card enc" onclick="selecionarFiltroRapido('ENCAMINHADA')"><h4>Encaminhadas</h4><div class="value" id="kpiEncaminhadas" style="color: var(--enc-text);">0</div></div>
+      <div class="metric-card ativo" data-status="TODAS" onclick="selecionarFiltroRapido('TODAS')">
+        <h4>Total</h4>
+        <div class="value" id="kpiTotal">0</div>
+      </div>
+      <div class="metric-card nova" data-status="NOVA" onclick="selecionarFiltroRapido('NOVA')">
+        <h4>Não encaminhadas</h4>
+        <div class="value" id="kpiNovas" style="color: var(--nova-text);">0</div>
+      </div>
+      <div class="metric-card contato" data-status="EM_CONTATO" onclick="selecionarFiltroRapido('EM_CONTATO')">
+        <h4>Em contato</h4>
+        <div class="value" id="kpiContato" style="color: var(--contato-text);">0</div>
+      </div>
+      <div class="metric-card enc" data-status="ENCAMINHADA" onclick="selecionarFiltroRapido('ENCAMINHADA')">
+        <h4>Encaminhadas</h4>
+        <div class="value" id="kpiEncaminhadas" style="color: var(--enc-text);">0</div>
+      </div>
     </section>
 
     <section class="toolbar">
       <input type="search" id="inputBusca" placeholder="Buscar por nome..." oninput="renderizarFichas()">
-      <select id="filtroStatus" onchange="renderizarFichas()">
-        <option value="TODAS">Blocos por cor (Todos)</option>
-        <option value="NOVA">Não encaminhadas (Novas)</option>
-        <option value="EM_CONTATO">Em contato</option>
-        <option value="ENCAMINHADA">Encaminhadas</option>
-        <option value="ARQUIVADA">Arquivadas</option>
-      </select>
-      <select id="filtroDecisao" onchange="renderizarFichas()">
-        <option value="TODAS">Todas decisões</option>
-        <option value="Aceitando Jesus">Aceitando Jesus</option>
-        <option value="Voltando para Jesus">Voltando para Jesus</option>
-      </select>
     </section>
 
     <section class="secoes-status" id="listaFichas"></section>
@@ -593,6 +608,7 @@
   let redesCatalogo = [];
   let fichaEmEdicao = null;
   let redeDestinoSelecionada = '';
+  let filtroStatusAtivo = 'TODAS';
 
   function normalizar(txt) {
     return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -620,11 +636,16 @@
   }
   function formatarDecisao(decisao) {
     const txt = String(decisao || '').trim();
-    if (!txt) return 'Decisão não informada';
-    return txt;
+    return txt || 'Decisão não informada';
   }
-  function ehVoltando(decisao) {
-    return normalizar(decisao).includes('voltando');
+  function ehAceitando(decisao) {
+    return normalizar(decisao).includes('aceitando');
+  }
+  function siglaSexo(sexo) {
+    const s = normalizar(sexo);
+    if (s.startsWith('f')) return 'F';
+    if (s.startsWith('m')) return 'M';
+    return 'N/I';
   }
 
   function avaliarRede(ficha, rede) {
@@ -695,7 +716,10 @@
   }
 
   function selecionarFiltroRapido(status) {
-    document.getElementById('filtroStatus').value = status;
+    filtroStatusAtivo = status;
+    document.querySelectorAll('.metric-card').forEach(el => {
+      el.classList.toggle('ativo', el.dataset.status === status);
+    });
     renderizarFichas();
   }
 
@@ -794,32 +818,34 @@
     document.getElementById('kpiEncaminhadas').textContent = fichas.filter(f => f.status === 'ENCAMINHADA').length;
   }
 
-  function renderizarCardFicha(f, status) {
+  function renderizarRowFicha(f, status) {
     const idade = f.idadeNoCadastro ?? calcularIdade(f.dataNascimento);
     const { principal, segundaOpcao } = calcularIndicacoes(f);
     const decisaoTexto = formatarDecisao(f.decisao);
-    const classeDecisao = ehVoltando(f.decisao) ? 'voltando' : '';
+    const classeDecisao = ehAceitando(f.decisao) ? 'aceitando' : '';
 
-    const btn1 = principal
-      ? `<button type="button" class="btn-ind-rapida" onclick="abrirModalFicha('${f.id}', '${escapeHtml(principal.rede.nome)}')"><strong>1ª</strong>${escapeHtml(principal.rede.nome)}</button>`
-      : '';
-    const btn2 = segundaOpcao
-      ? `<button type="button" class="btn-ind-rapida" onclick="abrirModalFicha('${f.id}', '${escapeHtml(segundaOpcao.rede.nome)}')"><strong>2ª</strong>${escapeHtml(segundaOpcao.rede.nome)}</button>`
-      : '';
+    const partesInd = [];
+    if (principal) {
+      partesInd.push(`1ª <button type="button" class="link-ind-inline" onclick="abrirModalFicha('${f.id}', '${escapeHtml(principal.rede.nome)}')">${escapeHtml(principal.rede.nome)}</button>`);
+    }
+    if (segundaOpcao) {
+      partesInd.push(`2ª <button type="button" class="link-ind-inline" onclick="abrirModalFicha('${f.id}', '${escapeHtml(segundaOpcao.rede.nome)}')">${escapeHtml(segundaOpcao.rede.nome)}</button>`);
+    }
 
     return `
-      <article class="ficha-card status-${status}">
-        <div class="ficha-linha-principal">
-          <div>
-            <div class="ficha-nome-row">
-              <span class="ficha-nome">${escapeHtml(f.nome)}</span>
+      <article class="ficha-row">
+        <div class="ficha-esq">
+          <span class="dot ficha-dot ${status}"></span>
+          <div class="ficha-corpo">
+            <div class="ficha-nome">${escapeHtml(f.nome)}</div>
+            <div class="ficha-meta-linha">
               <span class="decisao-pill ${classeDecisao}">${escapeHtml(decisaoTexto)}</span>
+              <span>${siglaSexo(f.sexo)} • ${idade !== null ? `${idade} anos` : 'Idade N/I'}</span>
             </div>
-            <div class="ficha-sub">${escapeHtml(f.sexo || 'Sexo N/I')} • ${idade !== null ? `${idade} anos` : 'Idade N/I'}</div>
+            ${partesInd.length ? `<div class="indicacoes-linha">${partesInd.join(' · ')}</div>` : ''}
           </div>
-          <button type="button" class="btn-acao primary" onclick="abrirModalFicha('${f.id}')">Encaminhar</button>
         </div>
-        ${(btn1 || btn2) ? `<div class="indicacoes-compactas">${btn1}${btn2}</div>` : ''}
+        <button type="button" class="btn-encaminhar-pill" onclick="abrirModalFicha('${f.id}')">Encaminhar</button>
       </article>
     `;
   }
@@ -827,13 +853,10 @@
   function renderizarFichas() {
     const container = document.getElementById('listaFichas');
     const termo = normalizar(document.getElementById('inputBusca').value);
-    const fStatus = document.getElementById('filtroStatus').value;
-    const fDecisao = document.getElementById('filtroDecisao').value;
 
     const filtradas = fichas.filter(f => {
       const st = f.status || 'NOVA';
-      if (fStatus !== 'TODAS' && st !== fStatus) return false;
-      if (fDecisao !== 'TODAS' && normalizar(f.decisao) !== normalizar(fDecisao)) return false;
+      if (filtroStatusAtivo !== 'TODAS' && st !== filtroStatusAtivo) return false;
       if (!termo) return true;
       return normalizar(f.nome).includes(termo);
     });
@@ -843,17 +866,17 @@
       return;
     }
 
-    const ordem = fStatus === 'TODAS' ? ['NOVA', 'EM_CONTATO', 'ENCAMINHADA', 'ARQUIVADA'] : [fStatus];
+    const ordem = filtroStatusAtivo === 'TODAS' ? ['NOVA', 'EM_CONTATO', 'ENCAMINHADA', 'ARQUIVADA'] : [filtroStatusAtivo];
     const html = ordem.map(status => {
       const grupo = filtradas.filter(f => (f.status || 'NOVA') === status);
       if (!grupo.length) return '';
       return `
-        <section class="secao-bloco status-${status}">
+        <section class="secao-bloco">
           <div class="secao-cabecalho">
             <div class="secao-titulo"><span class="dot ${status}"></span>${META_STATUS[status].titulo}</div>
             <span class="contador-secao">${grupo.length}</span>
           </div>
-          <div class="cards-list">${grupo.map(f => renderizarCardFicha(f, status)).join('')}</div>
+          <div class="cards-list">${grupo.map(f => renderizarRowFicha(f, status)).join('')}</div>
         </section>
       `;
     }).join('');
