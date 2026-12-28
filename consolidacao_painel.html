@@ -53,6 +53,13 @@
       gap: 10px;
     }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .btn-voltar {
       background: var(--card-bg);
       color: var(--text);
@@ -266,9 +273,14 @@
       text-decoration: none;
     }
 
-    .btn-acao:hover {
+    .btn-acao:hover:not(:disabled) {
       background: var(--primary);
       color: #FFFFFF;
+    }
+
+    .btn-acao:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .btn-acao.primary {
@@ -277,7 +289,7 @@
       border-color: var(--primary);
     }
 
-    .btn-acao.primary:hover {
+    .btn-acao.primary:hover:not(:disabled) {
       background: var(--primary-hover);
     }
 
@@ -289,6 +301,32 @@
       text-align: center;
       color: var(--text-muted);
       font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .login-box {
+      max-width: 390px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+    }
+
+    .login-box input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
     }
 
     /* Modal */
@@ -403,9 +441,12 @@
 <main class="page-shell">
   <header class="top-bar">
     <a href="index.html" class="btn-voltar">← Voltar</a>
-    <div class="brand-pill">
-      <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
-      <span id="labelUsuario">Verificando acesso...</span>
+    <div class="top-actions">
+      <div class="brand-pill">
+        <img src="logo.jpg" alt="Logo" class="logo-mark" onerror="this.style.display='none'">
+        <span id="labelUsuario">Verificando acesso...</span>
+      </div>
+      <button type="button" class="btn-voltar" id="btnSairPainel" style="display: none;" onclick="sairPainel()">Sair</button>
     </div>
   </header>
 
@@ -413,6 +454,26 @@
     <span class="badge-topo">IF TEJIPIÓ • CONSOLIDAÇÃO</span>
     <h1>Painel de Consolidação</h1>
   </section>
+
+  <div id="loading" class="state-box">Validando permissão e carregando fichas...</div>
+
+  <div id="areaLoginPainel" class="state-box" style="display: none;">
+    <form class="login-box" onsubmit="loginPainel(event)">
+      <strong style="color: var(--text); font-size: 1rem;">Entrar no Painel de Consolidação</strong>
+      <span style="font-size: 0.82rem;">Use o e-mail cadastrado pelo Master em <code>permissoes_consolidacao</code>.</span>
+      <div class="form-group">
+        <label for="painelEmail">E-mail</label>
+        <input type="email" id="painelEmail" required autocomplete="email" placeholder="seuemail@dominio.com.br">
+      </div>
+      <div class="form-group">
+        <label for="painelSenha">Senha</label>
+        <input type="password" id="painelSenha" required autocomplete="current-password" placeholder="Sua senha">
+      </div>
+      <button type="submit" class="btn-acao primary" id="btnLoginPainel" style="padding: 11px 16px; border-radius: 12px;">
+        Entrar no painel
+      </button>
+    </form>
+  </div>
 
   <div id="areaBloqueio" class="state-box" style="display: none;"></div>
 
@@ -442,8 +503,6 @@
 
     <section class="cards-list" id="listaFichas"></section>
   </div>
-
-  <div id="loading" class="state-box">Validando permissão e carregando fichas...</div>
 </main>
 
 <!-- MODAL DETALHES / ACOMPANHAMENTO / ENCAMINHAMENTO -->
@@ -653,7 +712,6 @@
 
     const principal = elegiveis[0] || null;
 
-    // 2ª indicação: se a 1ª usou exceção >=12, prioriza uma alternativa com < 12 membros
     let segundaOpcao = null;
     if (principal) {
       const restantes = elegiveis.slice(1);
@@ -682,26 +740,59 @@
     return `https://wa.me/${ddi}`;
   }
 
+  async function loginPainel(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnLoginPainel');
+    btn.disabled = true;
+    btn.textContent = 'Entrando...';
+    try {
+      await auth.signInWithEmailAndPassword(
+        document.getElementById('painelEmail').value.trim().toLowerCase(),
+        document.getElementById('painelSenha').value
+      );
+    } catch (err) {
+      alert('Falha no login: ' + (err.message || 'verifique e-mail e senha.'));
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Entrar no painel';
+    }
+  }
+
+  async function sairPainel() {
+    fecharModal();
+    await auth.signOut();
+  }
+
   auth.onAuthStateChanged(async (user) => {
     const loading = document.getElementById('loading');
+    const login = document.getElementById('areaLoginPainel');
     const bloq = document.getElementById('areaBloqueio');
+    const painel = document.getElementById('areaPainel');
+    const btnSair = document.getElementById('btnSairPainel');
+
+    loading.style.display = 'none';
+    login.style.display = 'none';
+    bloq.style.display = 'none';
+    painel.style.display = 'none';
+    btnSair.style.display = 'none';
 
     if (!user || !user.email) {
-      loading.style.display = 'none';
-      bloq.style.display = 'block';
-      bloq.innerHTML = 'Você precisa estar autenticado para acessar este painel.<br><br><a class="btn-acao primary" href="index.html">Ir para o Login</a>';
+      usuarioAtual = null;
+      permissaoAtual = null;
+      document.getElementById('labelUsuario').textContent = 'Login necessário';
+      login.style.display = 'block';
       return;
     }
 
     usuarioAtual = user;
+    btnSair.style.display = 'inline-block';
     const emailKey = user.email.trim().toLowerCase();
 
     try {
       const permSnap = await db.collection('permissoes_consolidacao').doc(emailKey).get();
       if (!permSnap.exists || permSnap.data().ativo !== true || permSnap.data().podeVer !== true) {
-        loading.style.display = 'none';
         bloq.style.display = 'block';
-        bloq.innerHTML = `Seu e-mail (<strong>${escapeHtml(emailKey)}</strong>) está logado, mas não possui permissão ativa em <code>permissoes_consolidacao</code>.`;
+        bloq.innerHTML = `Seu e-mail (<strong>${escapeHtml(emailKey)}</strong>) está logado, mas não possui permissão ativa em <code>permissoes_consolidacao</code>.<br><br><button type="button" class="btn-acao" onclick="sairPainel()">Trocar conta</button>`;
         document.getElementById('labelUsuario').textContent = 'Sem permissão';
         return;
       }
@@ -709,14 +800,14 @@
       permissaoAtual = permSnap.data();
       document.getElementById('labelUsuario').textContent = `${permissaoAtual.nome || emailKey}`;
 
+      loading.style.display = 'block';
       await carregarDados();
       loading.style.display = 'none';
-      document.getElementById('areaPainel').style.display = 'flex';
+      painel.style.display = 'flex';
     } catch (err) {
       console.error('Erro ao validar permissão:', err);
-      loading.style.display = 'none';
       bloq.style.display = 'block';
-      bloq.textContent = 'Erro ao validar permissões ou carregar dados.';
+      bloq.innerHTML = `Erro ao validar permissões ou carregar dados.<br><br><button type="button" class="btn-acao" onclick="sairPainel()">Sair</button>`;
     }
   });
 
