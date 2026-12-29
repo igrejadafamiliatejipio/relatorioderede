@@ -20,7 +20,7 @@
       --warn: #8A6500;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -115,6 +115,33 @@
       line-height: 1.4;
     }
 
+    .bloqueio-card {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid rgba(184, 58, 53, 0.35);
+      border-left: 5px solid var(--danger);
+      border-radius: 18px;
+      padding: 22px 20px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bloqueio-card.ativo {
+      display: flex;
+    }
+
+    .bloqueio-card h2 {
+      font-size: 1.12rem;
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .bloqueio-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
     .form-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
@@ -123,6 +150,12 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+    }
+
+    .form-card.bloqueado {
+      opacity: 0.55;
+      pointer-events: none;
+      user-select: none;
     }
 
     .section-divider {
@@ -188,31 +221,6 @@
     input:focus, select:focus, textarea:focus {
       border-color: var(--primary);
       background-color: #FFFFFF;
-    }
-
-    .input-with-btn {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .btn-maps {
-      background: var(--sage-soft);
-      color: var(--primary);
-      border: 1px solid var(--card-border);
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-decoration: none;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-maps:hover {
-      background: var(--primary);
-      color: #FFFFFF;
     }
 
     .condicional-box {
@@ -396,10 +404,6 @@
       .grid-2 {
         grid-template-columns: 1fr;
       }
-      .input-with-btn {
-        flex-direction: column;
-        align-items: stretch;
-      }
       .top-bar {
         flex-wrap: wrap;
       }
@@ -425,6 +429,14 @@
     <span class="badge-topo">DECISÃO POR CRISTO</span>
     <h1>Ficha de Consolidação</h1>
     <p>Preencha os dados para acompanhamento pastoral. Não é necessário fazer login.</p>
+  </section>
+
+  <section class="bloqueio-card" id="telaBloqueioHorario">
+    <h2>🔒 Preenchimento indisponível no momento</h2>
+    <p id="textoBloqueioHorario">
+      Esta ficha de consolidação está disponível apenas nos dias e horários configurados pela liderança.
+    </p>
+    <p id="detalheJanelaHorario" style="font-size: 0.8rem; font-weight: 700; color: var(--primary);"></p>
   </section>
 
   <form id="formConsolidacao" class="form-card" onsubmit="salvarFicha(event)">
@@ -493,23 +505,17 @@
 
     <div class="form-group">
       <label for="endereco">Endereço <span class="req">*</span></label>
-      <div class="input-with-btn">
-        <input type="text" id="endereco" required placeholder="Rua, número e complemento" oninput="atualizarLinkMaps()">
-        <a id="linkMaps" class="btn-maps" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">
-          Abrir no Maps ↗
-        </a>
-      </div>
-      <span class="field-hint" id="statusMaps">Link do Google Maps atualizado automaticamente com endereço, bairro e cidade.</span>
+      <input type="text" id="endereco" required placeholder="Rua, número e complemento">
     </div>
 
     <div class="grid-2">
       <div class="form-group">
         <label for="bairro">Bairro <span class="req">*</span></label>
-        <input type="text" id="bairro" required placeholder="Ex.: Coqueiral" oninput="atualizarLinkMaps()">
+        <input type="text" id="bairro" required placeholder="Ex.: Coqueiral">
       </div>
       <div class="form-group">
         <label for="cidade">Cidade <span class="req">*</span></label>
-        <input type="text" id="cidade" required value="Recife" oninput="atualizarLinkMaps()">
+        <input type="text" id="cidade" required value="Recife">
       </div>
     </div>
 
@@ -531,15 +537,21 @@
       </div>
       <div class="form-group">
         <label for="qualCulto">Qual Culto <span class="req">*</span></label>
-        <select id="qualCulto" required>
+        <select id="qualCulto" required onchange="toggleProgramacaoEspecial()">
           <option value="">Selecione...</option>
-          <option value="Noite da Unção (Quarta)">Noite da Unção (Quarta)</option>
-          <option value="Culto da Família (Domingo)">Culto da Família (Domingo)</option>
-          <option value="Culto dos Jovens / TOPO">Culto dos Jovens / TOPO</option>
-          <option value="Rede / Célula">Rede / Célula</option>
-          <option value="Outro">Outro</option>
+          <option value="Domingo">Domingo</option>
+          <option value="Noite da Unção">Noite da Unção</option>
+          <option value="Topo">Topo</option>
+          <option value="Eles">Eles</option>
+          <option value="Elas">Elas</option>
+          <option value="Programação Especial">Programação Especial</option>
         </select>
       </div>
+    </div>
+
+    <div class="condicional-box" id="boxProgramacaoEspecial">
+      <label for="nomeProgramacaoEspecial">Nome da Programação Especial <span class="req">*</span></label>
+      <input type="text" id="nomeProgramacaoEspecial" placeholder="Digite o nome da programação">
     </div>
 
     <div class="form-group">
@@ -638,11 +650,25 @@
   if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   const db = firebase.firestore();
 
+  const PROGRAMACOES_PADRAO = ['Domingo', 'Noite da Unção', 'Topo', 'Eles', 'Elas'];
+  const NOMES_DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
   let membrosCache = [];
   let redesAtivasCache = [];
   let baseBloqueadaPorPermissao = false;
   let membroConvidouSelecionado = null;
   let redeAnteriorSelecionada = null;
+
+  let configFicha = {
+    restricaoHorarioAtiva: false,
+    horariosPorDia: null,
+    diasPermitidos: [0, 1, 2, 3, 4, 5, 6],
+    horaInicio: '00:00',
+    horaFim: '23:59',
+    mensagemFechada: '',
+    programacoes: [...PROGRAMACOES_PADRAO]
+  };
+  let fichaLiberadaNoMomento = true;
 
   function normalizar(txt) {
     return String(txt || '')
@@ -669,6 +695,149 @@
     return `${d}/${m}/${y} às ${hh}:${mm}`;
   }
 
+  function horaParaMinutos(hhmm) {
+    const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+    if (Number.isNaN(h) || Number.isNaN(m)) return 0;
+    return h * 60 + m;
+  }
+
+  function dentroDaFaixa(minAtual, inicio, fim) {
+    const minInicio = horaParaMinutos(inicio || '00:00');
+    const minFim = horaParaMinutos(fim || '23:59');
+    if (minInicio <= minFim) {
+      return minAtual >= minInicio && minAtual <= minFim;
+    }
+    return minAtual >= minInicio || minAtual <= minFim;
+  }
+
+  function verificarDisponibilidadeHorario(agora = new Date()) {
+    if (!configFicha.restricaoHorarioAtiva) return true;
+
+    const diaAtual = agora.getDay();
+    const minAtual = agora.getHours() * 60 + agora.getMinutes();
+
+    if (configFicha.horariosPorDia && typeof configFicha.horariosPorDia === 'object') {
+      const cfgHoje = configFicha.horariosPorDia[String(diaAtual)];
+      if (cfgHoje && cfgHoje.ativo === true) {
+        if (dentroDaFaixa(minAtual, cfgHoje.inicio, cfgHoje.fim)) return true;
+      }
+
+      // Verifica se uma faixa com virada de noite do dia anterior ainda está ativa
+      const diaAnterior = (diaAtual + 6) % 7;
+      const cfgOntem = configFicha.horariosPorDia[String(diaAnterior)];
+      if (cfgOntem && cfgOntem.ativo === true) {
+        const minIniOntem = horaParaMinutos(cfgOntem.inicio || '00:00');
+        const minFimOntem = horaParaMinutos(cfgOntem.fim || '23:59');
+        if (minIniOntem > minFimOntem && minAtual <= minFimOntem) return true;
+      }
+
+      return false;
+    }
+
+    // Fallback legado (diasPermitidos + horaInicio/horaFim)
+    const dias = Array.isArray(configFicha.diasPermitidos) ? configFicha.diasPermitidos.map(Number) : [];
+    if (!dias.length) return false;
+
+    const minInicio = horaParaMinutos(configFicha.horaInicio);
+    const minFim = horaParaMinutos(configFicha.horaFim);
+    if (minInicio <= minFim) {
+      return dias.includes(diaAtual) && minAtual >= minInicio && minAtual <= minFim;
+    }
+    const diaAnterior = (diaAtual + 6) % 7;
+    return (dias.includes(diaAtual) && minAtual >= minInicio) || (dias.includes(diaAnterior) && minAtual <= minFim);
+  }
+
+  function montarResumoJanelas() {
+    if (configFicha.horariosPorDia && typeof configFicha.horariosPorDia === 'object') {
+      const partes = [];
+      for (let d = 0; d <= 6; d++) {
+        const cfg = configFicha.horariosPorDia[String(d)];
+        if (cfg && cfg.ativo === true) {
+          partes.push(`${NOMES_DIAS[d]} ${cfg.inicio || '00:00'}–${cfg.fim || '23:59'}`);
+        }
+      }
+      return partes.length ? partes.join(' • ') : 'Nenhum dia ativo no momento.';
+    }
+
+    const diasTexto = (configFicha.diasPermitidos || [])
+      .map(d => NOMES_DIAS[Number(d)])
+      .filter(Boolean)
+      .join(', ');
+    return diasTexto
+      ? `Dias: ${diasTexto} • Horário: ${configFicha.horaInicio || '00:00'} às ${configFicha.horaFim || '23:59'}`
+      : 'Nenhum dia configurado no momento.';
+  }
+
+  function aplicarEstadoBloqueio() {
+    fichaLiberadaNoMomento = verificarDisponibilidadeHorario(new Date());
+    const form = document.getElementById('formConsolidacao');
+    const cardBloq = document.getElementById('telaBloqueioHorario');
+    const textoBloq = document.getElementById('textoBloqueioHorario');
+    const detalheBloq = document.getElementById('detalheJanelaHorario');
+
+    if (fichaLiberadaNoMomento) {
+      cardBloq.classList.remove('ativo');
+      form.classList.remove('bloqueado');
+      form.querySelectorAll('input, select, textarea, button').forEach(el => {
+        el.disabled = false;
+      });
+    } else {
+      cardBloq.classList.add('ativo');
+      form.classList.add('bloqueado');
+      textoBloq.textContent = configFicha.mensagemFechada
+        ? configFicha.mensagemFechada
+        : 'Esta ficha de consolidação está disponível apenas nos dias e horários configurados pela liderança.';
+
+      detalheBloq.textContent = montarResumoJanelas();
+
+      form.querySelectorAll('input, select, textarea, button').forEach(el => {
+        el.disabled = true;
+      });
+    }
+  }
+
+  function popularSelectQualCulto(lista) {
+    const select = document.getElementById('qualCulto');
+    const valorAtual = select.value;
+    const itens = Array.isArray(lista) && lista.length ? lista : PROGRAMACOES_PADRAO;
+
+    select.innerHTML = [
+      '<option value="">Selecione...</option>',
+      ...itens.map(nome => `<option value="${escapeHtml(nome)}">${escapeHtml(nome)}</option>`),
+      '<option value="Programação Especial">Programação Especial</option>'
+    ].join('');
+
+    if (valorAtual && [...select.options].some(o => o.value === valorAtual)) {
+      select.value = valorAtual;
+    }
+    toggleProgramacaoEspecial();
+  }
+
+  async function carregarConfiguracaoFicha() {
+    try {
+      const snap = await db.collection('configuracoes').doc('consolidacao').get();
+      if (snap.exists) {
+        const d = snap.data() || {};
+        configFicha = {
+          restricaoHorarioAtiva: d.restricaoHorarioAtiva === true,
+          horariosPorDia: d.horariosPorDia && typeof d.horariosPorDia === 'object' ? d.horariosPorDia : null,
+          diasPermitidos: Array.isArray(d.diasPermitidos) ? d.diasPermitidos.map(Number) : [],
+          horaInicio: d.horaInicio || '00:00',
+          horaFim: d.horaFim || '23:59',
+          mensagemFechada: d.mensagemFechada || '',
+          programacoes: Array.isArray(d.programacoes) && d.programacoes.length
+            ? d.programacoes.filter(Boolean)
+            : [...PROGRAMACOES_PADRAO]
+        };
+      }
+    } catch (err) {
+      console.warn('Não foi possível carregar configuracoes/consolidacao:', err);
+    } finally {
+      popularSelectQualCulto(configFicha.programacoes);
+      aplicarEstadoBloqueio();
+    }
+  }
+
   function calcularIdade(dataNascISO) {
     if (!dataNascISO) return null;
     const [y, m, d] = dataNascISO.split('-').map(Number);
@@ -687,28 +856,17 @@
     return [end, bairro, cidade].filter(Boolean).join(', ');
   }
 
-  function atualizarLinkMaps() {
-    const query = montarConsultaMaps();
-    const link = document.getElementById('linkMaps');
-    const status = document.getElementById('statusMaps');
-    if (!query) {
-      link.href = 'https://www.google.com/maps';
-      status.textContent = 'Link do Google Maps atualizado automaticamente com endereço, bairro e cidade.';
-      return;
-    }
-    link.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
-    status.textContent = `Destino Maps: ${query}`;
-  }
-
   function atualizarRelogio() {
     const el = document.getElementById('relogioAuto');
     if (el) el.textContent = formatarDataHoraBR(new Date());
+    aplicarEstadoBloqueio();
   }
 
   atualizarRelogio();
   setInterval(atualizarRelogio, 15000);
 
   document.addEventListener('DOMContentLoaded', () => {
+    carregarConfiguracaoFicha();
     carregarBasesBusca();
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#boxConvidadoPor')) {
@@ -797,6 +955,16 @@
     } else {
       input.value = '';
     }
+  }
+
+  function toggleProgramacaoEspecial() {
+    const val = document.getElementById('qualCulto').value;
+    const box = document.getElementById('boxProgramacaoEspecial');
+    const input = document.getElementById('nomeProgramacaoEspecial');
+    const ativo = val === 'Programação Especial';
+    box.classList.toggle('ativo', ativo);
+    input.required = ativo;
+    if (!ativo) input.value = '';
   }
 
   function toggleConvidadoPor() {
@@ -913,6 +1081,12 @@
 
   async function salvarFicha(e) {
     e.preventDefault();
+    aplicarEstadoBloqueio();
+    if (!fichaLiberadaNoMomento) {
+      alert('O preenchimento da ficha está bloqueado fora do dia e horário configurados.');
+      return;
+    }
+
     const btn = document.getElementById('btnEnviar');
     btn.disabled = true;
     btn.textContent = 'Salvando ficha...';
@@ -930,6 +1104,12 @@
       const googleMapsUrl = consultaMaps
         ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consultaMaps)}`
         : '';
+
+      const qualCultoBase = document.getElementById('qualCulto').value;
+      const nomeEspecial = document.getElementById('nomeProgramacaoEspecial').value.trim();
+      const qualCultoFinal = qualCultoBase === 'Programação Especial' && nomeEspecial
+        ? `Programação Especial: ${nomeEspecial}`
+        : qualCultoBase;
 
       const comoChegouBase = document.getElementById('comoChegou').value;
       const convidadoTexto = document.getElementById('buscaMembroConvidou').value.trim();
@@ -969,7 +1149,7 @@
         googleMapsUrl,
         pontoReferencia: document.getElementById('pontoReferencia').value.trim(),
         decisao: document.getElementById('decisao').value,
-        qualCulto: document.getElementById('qualCulto').value,
+        qualCulto: qualCultoFinal,
         comoChegou: comoChegouFinal,
         convidadoPorId: membroConvidouSelecionado?.id || null,
         convidadoPorNome: comoChegouBase === 'Convidado por' ? (membroConvidouSelecionado?.nome || convidadoTexto) : '',
@@ -991,6 +1171,7 @@
         <strong>Nome:</strong> ${escapeHtml(payload.nome)}<br>
         <strong>Sexo:</strong> ${escapeHtml(payload.sexo)} • <strong>Nascimento:</strong> ${escapeHtml(dataNascimento.split('-').reverse().join('/'))}${idadeCalculada !== null ? ` (${idadeCalculada} anos)` : ''}<br>
         <strong>Decisão:</strong> ${escapeHtml(payload.decisao)}<br>
+        <strong>Culto:</strong> ${escapeHtml(payload.qualCulto)}<br>
         <strong>Preenchido por:</strong> ${escapeHtml(payload.preenchidoPor)}<br>
         <strong>Data de cadastro:</strong> ${escapeHtml(payload.dataCadastroBR)}
       `;
@@ -1004,13 +1185,14 @@
     } finally {
       btn.disabled = false;
       btn.textContent = 'Enviar Ficha de Consolidação';
+      aplicarEstadoBloqueio();
     }
   }
 
   function novaFicha() {
     document.getElementById('formConsolidacao').reset();
     document.getElementById('cidade').value = 'Recife';
-    atualizarLinkMaps();
+    toggleProgramacaoEspecial();
     toggleConvidadoPor();
     toggleQualRedeAnterior();
     document.getElementById('telaSucesso').classList.remove('ativo');

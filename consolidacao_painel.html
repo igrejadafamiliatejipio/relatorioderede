@@ -655,11 +655,11 @@
         <div class="value" id="kpiEncaminhadas" style="color: var(--enc-text);">0</div>
       </div>
       <div class="metric-card dev" data-status="DEVOLVIDA" onclick="selecionarFiltroRapido('DEVOLVIDA')">
-        <h4>Devolvidas (1.ª)</h4>
+        <h4>Primeira Devolução</h4>
         <div class="value" id="kpiDevolvidas" style="color: var(--dev-text);">0</div>
       </div>
       <div class="metric-card esg" data-status="TODAS" onclick="selecionarFiltroRapido('TODAS')">
-        <h4>Total / Esg.</h4>
+        <h4>Todas as Fichas</h4>
         <div class="value" id="kpiTotalEsg">0</div>
       </div>
     </section>
@@ -740,8 +740,8 @@
   };
 
   const META_STATUS = {
-    NOVA: { titulo: 'Não encaminhadas (Pendentes)' },
-    DEVOLVIDA: { titulo: 'Devolvidas pelas redes (1.ª tentativa)' },
+    NOVA: { titulo: 'Não Encaminhadas' },
+    DEVOLVIDA: { titulo: 'Primeira Devolução' },
     EM_CONTATO: { titulo: 'Em contato' },
     ESGOTADA: { titulo: 'Tentativas esgotadas de consolidação (2+ devoluções)' },
     ENCAMINHADA: { titulo: 'Encaminhadas' },
@@ -1446,7 +1446,7 @@
       alert('Não foi possível confirmar o encaminhamento.');
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Confirmar encaminhamento';
+      btn.textContent = 'Confirmar Encaminhamento';
     }
   }
 </script>

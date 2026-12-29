@@ -68,12 +68,17 @@
     .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border); }
     .panel-header h2 { font-size: 1.1rem; font-weight: 700; }
 
+    .sub-divider {
+      font-size: 0.78rem; font-weight: 800; color: var(--primary); text-transform: uppercase;
+      letter-spacing: 0.6px; padding-bottom: 6px; border-bottom: 1px solid var(--card-border); margin-top: 6px;
+    }
+
     .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
     .form-grid-cad { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .form-group { display: flex; flex-direction: column; gap: 5px; position: relative; }
     label { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
 
-    input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="date"], select {
+    input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="date"], input[type="time"], select {
       width: 100%; padding: 10px 12px; background: var(--input-bg); border: 1px solid var(--card-border);
       border-radius: 12px; font-size: 0.9rem; color: var(--text); outline: none;
     }
@@ -82,7 +87,43 @@
 
     .escopo-box {
       background: var(--input-bg); border: 1px solid var(--card-border); border-radius: 14px;
-      padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+
+    .dias-horarios-lista {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .dia-horario-row {
+      display: grid; grid-template-columns: 120px 1fr 1fr; gap: 10px; align-items: center;
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 12px;
+    }
+    .dia-horario-row.inativo {
+      opacity: 0.62;
+    }
+    .dia-toggle {
+      display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 700;
+      color: var(--text); text-transform: none; letter-spacing: 0; cursor: pointer;
+    }
+    .dia-toggle input { accent-color: var(--primary); width: 16px; height: 16px; }
+    .hora-campo {
+      display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--text-muted); font-weight: 600;
+    }
+    .hora-campo input[type="time"] {
+      padding: 7px 10px; font-size: 0.85rem;
+    }
+
+    .add-row { display: flex; gap: 8px; align-items: center; }
+    .add-row input { flex: 1; }
+
+    .chips-lista { display: flex; flex-wrap: wrap; gap: 8px; }
+    .prog-chip {
+      display: inline-flex; align-items: center; gap: 8px; background: var(--card-bg);
+      border: 1px solid var(--card-border); border-radius: 999px; padding: 6px 12px;
+      font-size: 0.82rem; font-weight: 600; color: var(--text);
+    }
+    .prog-chip button {
+      background: none; border: none; color: var(--danger); font-weight: 800;
+      cursor: pointer; font-size: 0.85rem; line-height: 1;
     }
 
     .search-results {
@@ -143,7 +184,11 @@
     .toast { display: none; position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: #FFFFFF; padding: 10px 18px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; z-index: 1200; }
     .toast.visivel { display: block; }
 
-    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .dia-horario-row { grid-template-columns: 1fr; }
+      .add-row { flex-direction: column; align-items: stretch; }
+    }
   </style>
   <link rel="stylesheet" href="tema-redes.css?v=1">
 
@@ -204,8 +249,8 @@
     <section class="menu-grid">
       <button type="button" class="menu-card ativo" id="cardModuloConsolidacao" onclick="abrirModulo('consolidacao')">
         <div class="menu-icon">🔐</div>
-        <h3>Acessos à Consolidação</h3>
-        <p>Adicionar, pausar ou remover os e-mails autorizados a acessar o painel de consolidação.</p>
+        <h3>Consolidação &amp; Acessos</h3>
+        <p>Gerenciar e-mails autorizados, horários por dia da ficha e lista de cultos/programações.</p>
       </button>
 
       <button type="button" class="menu-card" id="cardModuloCadastro" onclick="abrirModulo('cadastro')">
@@ -215,18 +260,54 @@
       </button>
     </section>
 
-    <!-- MÓDULO: ACESSOS À CONSOLIDAÇÃO -->
+    <!-- MÓDULO: CONSOLIDAÇÃO & ACESSOS -->
     <section class="panel-card" id="moduloConsolidacao">
       <div class="panel-header">
         <div>
-          <h2>Acessos à Consolidação</h2>
+          <h2>Consolidação &amp; Acessos</h2>
           <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
-            Pesquise pelo nome do membro para puxar o e-mail cadastrado e liberar o acesso ao painel.
+            Configure o horário de cada dia da ficha, as programações de "Qual Culto" e os membros autorizados.
           </p>
         </div>
-        <button type="button" class="btn-soft" onclick="carregarTudo()">↻ Atualizar lista</button>
+        <button type="button" class="btn-soft" onclick="carregarTudo()">↻ Atualizar dados</button>
       </div>
 
+      <!-- CONFIGURAÇÃO DA FICHA DE CONSOLIDAÇÃO -->
+      <div class="sub-divider">Disponibilidade da Ficha de Consolidação (por dia)</div>
+      <form id="formConfigFicha" onsubmit="salvarConfigFicha(event)" class="escopo-box">
+        <div class="checks-row">
+          <label class="check-pill destaque">
+            <input type="checkbox" id="chkRestricaoAtiva" onchange="sincronizarVisualRestricao()">
+            Restringir preenchimento por dias e horários
+          </label>
+        </div>
+
+        <div id="blocoHorarioConfig" style="display: flex; flex-direction: column; gap: 10px;">
+          <div class="dias-horarios-lista" id="listaDiasHorarios"></div>
+
+          <div class="form-group">
+            <label for="msgFechadaFicha">Mensagem quando estiver fora do horário (opcional)</label>
+            <input type="text" id="msgFechadaFicha" placeholder="Ex.: A ficha está disponível apenas nos dias e horários de culto.">
+          </div>
+        </div>
+
+        <div class="sub-divider" style="margin-top: 8px;">Programações de "Qual Culto"</div>
+        <div class="form-group">
+          <label for="novaProgramacaoInput">Adicionar culto / programação</label>
+          <div class="add-row">
+            <input type="text" id="novaProgramacaoInput" placeholder="Ex.: Domingo, Noite da Unção, Topo, Conferência...">
+            <button type="button" class="btn-soft" onclick="adicionarProgramacao()">+ Adicionar</button>
+          </div>
+        </div>
+        <div class="chips-lista" id="listaProgramacoes"></div>
+
+        <div class="btn-row" style="margin-top: 4px;">
+          <button type="submit" class="btn-primary" id="btnSalvarConfigFicha">💾 Salvar configurações da ficha</button>
+        </div>
+      </form>
+
+      <!-- ACESSOS AO PAINEL -->
+      <div class="sub-divider">Membros Autorizados no Painel</div>
       <form id="formAcesso" onsubmit="salvarAcesso(event)" style="display: flex; flex-direction: column; gap: 12px;">
         <div class="form-group" id="boxBuscaMembro">
           <label for="buscaMembroAcesso">Buscar Membro pelo Nome *</label>
@@ -384,14 +465,38 @@
   const SENHA_MASTER = '740tejipio';
   const STORAGE_KEY_MASTER = 'master_desbloqueado_iftejipio';
 
-  // Preencha com os e-mails Master em minúsculas antes de publicar
   const EMAILS_MASTER = [];
+  const PROGRAMACOES_PADRAO = ['Domingo', 'Noite da Unção', 'Topo', 'Eles', 'Elas'];
+  const DIAS_SEMANA = [
+    { dia: 0, label: 'Domingo' },
+    { dia: 1, label: 'Segunda' },
+    { dia: 2, label: 'Terça' },
+    { dia: 3, label: 'Quarta' },
+    { dia: 4, label: 'Quinta' },
+    { dia: 5, label: 'Sexta' },
+    { dia: 6, label: 'Sábado' }
+  ];
 
   let usuarioAtual = null;
   let membrosCache = [];
   let membroSelecionado = null;
   let acessosCache = [];
   let editandoEmailId = null;
+  let programacoesCache = [...PROGRAMACOES_PADRAO];
+
+  function criarHorariosPadrao(diasAtivos = [0, 3, 6]) {
+    const mapa = {};
+    DIAS_SEMANA.forEach(({ dia }) => {
+      mapa[String(dia)] = {
+        ativo: diasAtivos.includes(dia),
+        inicio: '18:00',
+        fim: '22:00'
+      };
+    });
+    return mapa;
+  }
+
+  let horariosPorDiaCache = criarHorariosPadrao();
 
   function normalizarTexto(txt) {
     return String(txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
@@ -426,6 +531,180 @@
     modCad.style.display = isCadastro ? 'flex' : 'none';
 
     (isCadastro ? modCad : modCons).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderizarDiasHorarios() {
+    const container = document.getElementById('listaDiasHorarios');
+    container.innerHTML = DIAS_SEMANA.map(({ dia, label }) => {
+      const cfg = horariosPorDiaCache[String(dia)] || { ativo: false, inicio: '18:00', fim: '22:00' };
+      return `
+        <div class="dia-horario-row ${cfg.ativo ? '' : 'inativo'}" id="rowDia_${dia}">
+          <label class="dia-toggle">
+            <input type="checkbox" id="chkDia_${dia}" ${cfg.ativo ? 'checked' : ''} onchange="toggleDiaHorario(${dia})">
+            ${label}
+          </label>
+          <div class="hora-campo">
+            <span>Das</span>
+            <input type="time" id="inicioDia_${dia}" value="${escapeHtml(cfg.inicio || '18:00')}">
+          </div>
+          <div class="hora-campo">
+            <span>Até</span>
+            <input type="time" id="fimDia_${dia}" value="${escapeHtml(cfg.fim || '22:00')}">
+          </div>
+        </div>
+      `;
+    }).join('');
+    sincronizarVisualRestricao();
+  }
+
+  function toggleDiaHorario(dia) {
+    const ativo = document.getElementById(`chkDia_${dia}`).checked;
+    const row = document.getElementById(`rowDia_${dia}`);
+    const ini = document.getElementById(`inicioDia_${dia}`);
+    const fim = document.getElementById(`fimDia_${dia}`);
+    row?.classList.toggle('inativo', !ativo);
+    if (ini) ini.disabled = !ativo || !document.getElementById('chkRestricaoAtiva').checked;
+    if (fim) fim.disabled = !ativo || !document.getElementById('chkRestricaoAtiva').checked;
+  }
+
+  function sincronizarVisualRestricao() {
+    const restricaoAtiva = document.getElementById('chkRestricaoAtiva').checked;
+    const bloco = document.getElementById('blocoHorarioConfig');
+    bloco.style.opacity = restricaoAtiva ? '1' : '0.55';
+
+    const msg = document.getElementById('msgFechadaFicha');
+    if (msg) msg.disabled = !restricaoAtiva;
+
+    DIAS_SEMANA.forEach(({ dia }) => {
+      const chk = document.getElementById(`chkDia_${dia}`);
+      const ini = document.getElementById(`inicioDia_${dia}`);
+      const fim = document.getElementById(`fimDia_${dia}`);
+      if (chk) chk.disabled = !restricaoAtiva;
+      if (ini) ini.disabled = !restricaoAtiva || !chk?.checked;
+      if (fim) fim.disabled = !restricaoAtiva || !chk?.checked;
+    });
+  }
+
+  function renderizarProgramacoes() {
+    const container = document.getElementById('listaProgramacoes');
+    if (!programacoesCache.length) {
+      container.innerHTML = '<span class="field-warn">Nenhuma programação cadastrada ainda.</span>';
+      return;
+    }
+    container.innerHTML = programacoesCache.map((nome, idx) => `
+      <span class="prog-chip">
+        ${escapeHtml(nome)}
+        <button type="button" onclick="removerProgramacao(${idx})" title="Remover">×</button>
+      </span>
+    `).join('');
+  }
+
+  function adicionarProgramacao() {
+    const input = document.getElementById('novaProgramacaoInput');
+    const nome = input.value.trim();
+    if (!nome) return;
+    if (programacoesCache.some(p => normalizarTexto(p) === normalizarTexto(nome))) {
+      mostrarToast('Essa programação já está na lista.');
+      return;
+    }
+    programacoesCache.push(nome);
+    input.value = '';
+    renderizarProgramacoes();
+  }
+
+  function removerProgramacao(idx) {
+    programacoesCache.splice(idx, 1);
+    renderizarProgramacoes();
+  }
+
+  async function carregarConfigFicha() {
+    try {
+      const snap = await db.collection('configuracoes').doc('consolidacao').get();
+      if (snap.exists) {
+        const d = snap.data() || {};
+        document.getElementById('chkRestricaoAtiva').checked = d.restricaoHorarioAtiva === true;
+        document.getElementById('msgFechadaFicha').value = d.mensagemFechada || '';
+
+        horariosPorDiaCache = criarHorariosPadrao([]);
+        if (d.horariosPorDia && typeof d.horariosPorDia === 'object') {
+          DIAS_SEMANA.forEach(({ dia }) => {
+            const item = d.horariosPorDia[String(dia)];
+            if (item) {
+              horariosPorDiaCache[String(dia)] = {
+                ativo: item.ativo === true,
+                inicio: item.inicio || d.horaInicio || '18:00',
+                fim: item.fim || d.horaFim || '22:00'
+              };
+            }
+          });
+        } else if (Array.isArray(d.diasPermitidos)) {
+          d.diasPermitidos.map(Number).forEach(dia => {
+            if (horariosPorDiaCache[String(dia)]) {
+              horariosPorDiaCache[String(dia)].ativo = true;
+              horariosPorDiaCache[String(dia)].inicio = d.horaInicio || '18:00';
+              horariosPorDiaCache[String(dia)].fim = d.horaFim || '22:00';
+            }
+          });
+        }
+
+        programacoesCache = Array.isArray(d.programacoes) && d.programacoes.length
+          ? d.programacoes.filter(Boolean)
+          : [...PROGRAMACOES_PADRAO];
+      } else {
+        document.getElementById('chkRestricaoAtiva').checked = false;
+        horariosPorDiaCache = criarHorariosPadrao([0, 3, 6]);
+        programacoesCache = [...PROGRAMACOES_PADRAO];
+      }
+      renderizarDiasHorarios();
+      renderizarProgramacoes();
+    } catch (err) {
+      console.error('Erro ao carregar configurações da ficha:', err);
+    }
+  }
+
+  async function salvarConfigFicha(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSalvarConfigFicha');
+    const restricaoHorarioAtiva = document.getElementById('chkRestricaoAtiva').checked;
+    const mensagemFechada = document.getElementById('msgFechadaFicha').value.trim();
+
+    const horariosPorDia = {};
+    const diasPermitidos = [];
+
+    DIAS_SEMANA.forEach(({ dia }) => {
+      const ativo = document.getElementById(`chkDia_${dia}`).checked;
+      const inicio = document.getElementById(`inicioDia_${dia}`).value || '18:00';
+      const fim = document.getElementById(`fimDia_${dia}`).value || '22:00';
+      horariosPorDia[String(dia)] = { ativo, inicio, fim };
+      if (ativo) diasPermitidos.push(dia);
+    });
+
+    if (restricaoHorarioAtiva && !diasPermitidos.length) {
+      alert('Ative pelo menos um dia com horário para restringir a ficha.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Salvando...';
+    try {
+      await db.collection('configuracoes').doc('consolidacao').set({
+        restricaoHorarioAtiva,
+        horariosPorDia,
+        diasPermitidos,
+        mensagemFechada,
+        programacoes: programacoesCache,
+        atualizadoPor: normalizarEmail(usuarioAtual.email),
+        atualizadoEm: new Date().toISOString()
+      }, { merge: true });
+      horariosPorDiaCache = horariosPorDia;
+      mostrarToast('Configurações da ficha salvas!');
+    } catch (err) {
+      console.error('Erro ao salvar configurações da ficha:', err);
+      alert('Não foi possível salvar as configurações da ficha.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '💾 Salvar configurações da ficha';
+    }
   }
 
   function temAcessoTodas(item) {
@@ -551,6 +830,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    renderizarDiasHorarios();
     if (senhaMasterValidada()) {
       document.getElementById('loading').style.display = 'block';
       iniciarSessaoMaster();
@@ -561,7 +841,7 @@
   });
 
   async function carregarTudo() {
-    await Promise.all([carregarMembros(), carregarAcessos()]);
+    await Promise.all([carregarConfigFicha(), carregarMembros(), carregarAcessos()]);
   }
 
   async function carregarMembros() {
@@ -616,7 +896,6 @@
         criadoEm: firebase.firestore.FieldValue.serverTimestamp()
       });
 
-      // Atualiza o cache local para aparecer na busca de Acessos à Consolidação imediatamente
       membrosCache.push({
         id: docRef.id,
         nome,
