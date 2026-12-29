@@ -258,21 +258,29 @@
     .chevron-secao {
       font-size: 0.78rem;
       color: var(--text-muted);
-      transition: transform 0.15s;
+      transition: transform 0.2s ease;
+    }
+
+    .cards-list {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.2s ease;
+    }
+
+    .cards-list-inner {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 0;
     }
 
     .secao-bloco.recolhida .cards-list {
-      display: none;
+      grid-template-rows: 0fr;
     }
 
     .secao-bloco.recolhida .chevron-secao {
       transform: rotate(-90deg);
-    }
-
-    .cards-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
     }
 
     .ficha-row {
@@ -843,7 +851,6 @@
     return base;
   }
 
-  // Regra solicitada: só pode encaminhar se não foi encaminhada ainda OU se foi devolvida 1 única vez
   function podeEncaminharFicha(ficha) {
     const st = resolverStatusEfetivo(ficha);
     if (st === 'ENCAMINHADA' || st === 'ESGOTADA' || st === 'ARQUIVADA') return false;
@@ -1011,10 +1018,16 @@
     renderizarFichas();
   }
 
-  function alternarSecao(status) {
-    if (secoesRecolhidas.has(status)) secoesRecolhidas.delete(status);
-    else secoesRecolhidas.add(status);
-    renderizarFichas();
+  function alternarSecao(status, elCabecalho) {
+    const bloco = elCabecalho?.closest('.secao-bloco');
+    if (!bloco) return;
+
+    const vaiRecolher = !bloco.classList.contains('recolhida');
+    bloco.classList.toggle('recolhida', vaiRecolher);
+    bloco.setAttribute('aria-expanded', String(!vaiRecolher));
+
+    if (vaiRecolher) secoesRecolhidas.add(status);
+    else secoesRecolhidas.delete(status);
   }
 
   async function sairPainel() {
@@ -1241,15 +1254,17 @@
       if (!grupo.length) return '';
       const recolhida = filtroStatusAtivo === 'TODAS' && secoesRecolhidas.has(status);
       return `
-        <section class="secao-bloco ${recolhida ? 'recolhida' : ''}">
-          <div class="secao-cabecalho" onclick="alternarSecao('${status}')">
+        <section class="secao-bloco ${recolhida ? 'recolhida' : ''}" aria-expanded="${!recolhida}">
+          <div class="secao-cabecalho" role="button" tabindex="0" onclick="alternarSecao('${status}', this)">
             <div class="secao-titulo"><span class="dot ${status}"></span>${META_STATUS[status].titulo}</div>
             <div class="secao-meta">
               <span class="contador-secao">${grupo.length}</span>
               <span class="chevron-secao">▾</span>
             </div>
           </div>
-          <div class="cards-list">${grupo.map(f => renderizarRowFicha(f, status)).join('')}</div>
+          <div class="cards-list">
+            <div class="cards-list-inner">${grupo.map(f => renderizarRowFicha(f, status)).join('')}</div>
+          </div>
         </section>
       `;
     }).join('');
